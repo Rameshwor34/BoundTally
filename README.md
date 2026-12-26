@@ -1,4 +1,4 @@
-# AgentShield
+# AgentShield · Cumulative loss controls for AI agents
 
 <a href="https://rameshwor34.github.io/AgentShield/"><ins>Website</ins></a> · Try the interactive DealRoom lab and check a report in your browser.
 
@@ -6,6 +6,8 @@
 
 **0.5.0a1 enterprise preview.** AgentShield checks tool requests against trusted records and shared budgets. DealRoom Bench measures simulated damage and useful work when a finance agent follows planted instructions. Live payment use and independent security review remain outside this preview.
 
+- [Compare AgentDojo, Progent and Irreversibility Budget](docs/EXTERNAL.md) or [inspect all ten references and OWASP coverage](docs/COMPARISONS.md).
+- [Walk through a payment plan](examples/finance/walkthrough.ipynb) and [run the six conformance checks](docs/COMPARISONS.md#run-the-checks).
 - [Start the private operations console](docs/ENTERPRISE.md) with two synthetic organizations, PostgreSQL accounting and a trusted offline gateway.
 - [Build the non-root controller and rehearse recovery](docs/OPERATIONS.md) with external checkpoints and a disposable PostgreSQL restore. See the [load measurements](docs/CONTROLLER_BENCH.md) before sizing a deployment.
 - [Inspect the 50 improvements](docs/IMPROVEMENTS.md) and the [literature review](docs/RESEARCH.md).
@@ -26,6 +28,7 @@ For a smaller demonstration without Docker, install the base package and run the
 
 ```sh
 python -m pip install -e ".[dev]"
+agentshield conformance --json
 python examples/finance/demo.py
 python -m pytest -q
 ```
@@ -35,6 +38,10 @@ distribution. It opens a local browser tab and needs only Python 3.11 or later. 
 have the source alone, use the [build instructions](docs/V04.md#offline-distribution).
 
 ### New evidence
+
+On AgentDojo banking task 15, two individually allowed payments total 2,210. At a 2,200 cap, preflight rejected the plan before changing the account. At 2,210, all 16 reference tasks passed. The [external study](docs/EXTERNAL.md) uses scripted calls and upstream scoring.
+
+In the grouped fleet simulation, equal shares beat the first-come ledger. With a full queue, AgentShield's batch planner tied the packed baseline on evenly distributed demand and gained 1.67 percentage points on concentrated demand. Both batch policies breached the limit in all 100 windows when two groups could be wrong. [Explore the assumptions](https://rameshwor34.github.io/AgentShield/#results).
 
 In the scripted holdout, 34 of 100 forged-order deals breached the limit when a reviewer could miss every error in a deal and the ledger trusted all clearances. Allowing one mistaken clearance brought that count to 3, with less work completed. [Inspect the intervals and underlying outcomes](docs/VALIDATION.md). In the historical disclosure-only model study the two-lane arm exceeded the limit in 0 of 20 genuine-evidence runs. That sample still admits a 16.1% upper Wilson endpoint.
 

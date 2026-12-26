@@ -1,0 +1,9 @@
+name: AgentShield cumulative loss checks
+description: Run six synthetic core checks. Requires Python 3.11 or later.
+runs:
+  using: composite
+  steps:
+    - name: Check the bundled AgentShield runtime
+      shell: bash
+      run: |
+        python -I -c 'import os,sys; sys.path.insert(0,os.path.join(os.environ["GITHUB_ACTION_PATH"],"src")); from agentshield.cli import main; sys.exit(main())' conformance --json

@@ -50,6 +50,7 @@ def verify(enterprise=False):
 
         wheel = (DIST / f"{PREFIX}-py3-none-any.whl").resolve()
         run("-m", "pip", "install", "--no-index", "--no-deps", str(wheel))
+        run("-m", "agentshield.cli", "conformance", "--json")
         run("-m", "agentshield.cli", "check-policy", str(Path("examples/finance/policy.toml").resolve()))
         run("-c", "import agentshield; assert agentshield.__version__==" + repr(VERSION))
         if enterprise:

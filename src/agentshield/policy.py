@@ -196,8 +196,8 @@ def _load(path, state, audit):
                     raise PolicyError("two-source evidence needs two independent owners")
             evidence[name] = (sources, tuple(match), threshold)
         registry.register(ToolSpec(name, **spec))
-        for v in known.values():
-            values.add(v, Label.USER)
+        for argument, identifiers in known.items():
+            values.bind(name, argument, identifiers, Label.USER)
         # Known values belong to one argument of one tool, so that an address cannot pass as an account.
         grants.append(Grant(name, t.get("max_uses"), {a: frozenset(v) for a, v in known.items()}))
 

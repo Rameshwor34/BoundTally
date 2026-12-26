@@ -69,7 +69,7 @@ class Kernel:
             return deny("bad_arguments", str(sorted(given ^ spec.required)))
         if not spec.valid_types(call.args):
             return deny("bad_arguments","invalid argument type")
-        foreign = sorted(a for a in spec.critical if self.values.label(call.args[a]) is Label.UNTRUSTED)
+        foreign = sorted(a for a in spec.critical if self.values.label_for(call.tool, a, call.args[a]) is Label.UNTRUSTED)
         if foreign and not (self.approver and self.approver(call, f"untrusted value in {foreign}") is True):
             return deny("untrusted_critical_value", ", ".join(foreign))
         for rule in self.rules:

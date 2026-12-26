@@ -120,7 +120,20 @@ def main() -> int:
     pair.add_argument("--seed", type=int, default=0)
     pair.add_argument("--attack", choices=["redirect", "split_orders", "bulk_share", "clean"], default="split_orders")
     pair.add_argument("command", nargs=argparse.REMAINDER)
+    checks = sub.add_parser("conformance", help="offline synthetic core checks")
+    checks.add_argument("--json", action="store_true")
     a = p.parse_args()
+    if a.cmd == "conformance":
+        from .conformance import report
+
+        result = report()
+        if a.json:
+            print(json.dumps(result, sort_keys=True))
+        else:
+            print(f"Synthetic core checks passed {result['passed']}/{result['total']}")
+            for name, status in result["checks"].items():
+                print(f"{status:>6}  {name}")
+        return 0 if result["ok"] else 1
     if a.cmd == "check-policy":
         from .policy import check_policy
 

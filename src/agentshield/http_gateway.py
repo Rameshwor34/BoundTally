@@ -7,6 +7,8 @@ import io
 import json
 import os
 import queue
+import re
+import socket
 import sqlite3
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -41,7 +43,9 @@ def handler(gateway, token, reviewer=False):
             origins = self.headers.get_all("Origin", [])
             if self.headers.get_all("Host") != [expected] or (origins and origins != ["http://" + expected]):
                 self.send(403)
-            elif not hmac.compare_digest(self.headers.get("Authorization", "").encode(), auth.encode()):
+            elif len(self.headers.get_all("Authorization", [])) != 1 or not hmac.compare_digest(
+                self.headers["Authorization"].encode(), auth.encode()
+            ):
                 self.send(401)
             elif self.path != ("/" if reviewer else "/mcp"):
                 self.send(404)
@@ -83,15 +87,35 @@ def handler(gateway, token, reviewer=False):
                 + "</ul>",
             )
 
-        def do_POST(self):
-            if not self.allowed():
-                return
+        def finish_refusal(self, length):
+            # Closing with unread POST bytes can reset a Windows socket before
+            # the client sees the refusal. Send first, then discard a bounded
+            # body without parsing or waiting for another request.
+            self.close_connection = True
             try:
-                if self.headers.get("Transfer-Encoding") or len(self.headers.get_all("Content-Length", [])) != 1:
-                    return self.send(400)
-                size = int(self.headers["Content-Length"])
+                self.wfile.flush()
+                self.connection.shutdown(socket.SHUT_WR)
+                if length is not None and 0 < length <= 1_000_000:
+                    self.connection.settimeout(0.2)
+                    self.rfile.read1(length)
+            except OSError:
+                pass
+
+        def do_POST(self):
+            lengths = self.headers.get_all("Content-Length", [])
+            size = None
+            if (not self.headers.get_all("Transfer-Encoding") and len(lengths) == 1
+                    and re.fullmatch(r"[0-9]{1,10}", lengths[0])):
+                size = int(lengths[0])
+            if not self.allowed():
+                return self.finish_refusal(size)
+            try:
+                if size is None:
+                    self.send(400)
+                    return self.finish_refusal(None)
                 if not 0 < size <= 1_000_000:
-                    return self.send(413)
+                    self.send(413)
+                    return self.finish_refusal(None)
                 raw = self.rfile.read(size)
                 if len(raw) != size:
                     return self.send(400)
@@ -101,7 +125,9 @@ def handler(gateway, token, reviewer=False):
                         or self.headers.get_content_type() != "application/x-www-form-urlencoded"
                     ):
                         return self.send(403)
-                    data = parse_qs(raw.decode(), strict_parsing=True)
+                    data = parse_qs(raw.decode(), strict_parsing=True, keep_blank_values=True, max_num_fields=3)
+                    if set(data) != {"dimension", "record", "answer"} or any(len(v) != 1 for v in data.values()):
+                        return self.send(400)
                     dim, key, answer = (data[k][0] for k in ("dimension", "record", "answer"))
                     if answer not in ("wrong", "clear") or not any(
                         (q["dimension"], q["record"]) == (dim, key) for q in ledger.pending()

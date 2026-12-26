@@ -44,6 +44,7 @@ def bundle():
                 "live-bounded.json",
                 "validation.json",
                 "controller.json",
+                "external.json",
                 "qwen2.5-7b.json",
             }:
                 raise ValueError(f"unexpected results file {path}")
@@ -60,6 +61,12 @@ def bundle():
         needed = {
             "results/live-bounded.json",
             "results/validation.json",
+            "results/external.json",
+            "research/upstream.json",
+            "research/replay.py",
+            "research/Dockerfile",
+            "action.yml",
+            "docs/EXTERNAL.md",
             "docs/ENTERPRISE.md",
             "docs/OPERATIONS.md",
             "deploy/Dockerfile",

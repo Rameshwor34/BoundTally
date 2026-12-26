@@ -145,6 +145,8 @@ class RobustLedger:
     def reserve(self, charges: Iterable[Charge]) -> int:
         """Charge every ledger on the path, or none. Raises Overdraw. Returns a reservation id."""
         charges = tuple(charges)
+        if any(type(c) is not Charge for c in charges):
+            raise ValueError("invalid charge")
         with self._lock:
             path = self._path()
             for node in path:

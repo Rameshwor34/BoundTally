@@ -29,6 +29,8 @@ class Charge:
     cls: str
 
     def __post_init__(self) -> None:
+        if type(self.dimension) is not str or type(self.cls) is not str:
+            raise ValueError("charge dimension and class must be strings")
         for name in ("nominal", "deviation"):
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, int) or value < 0:

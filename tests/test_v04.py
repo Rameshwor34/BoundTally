@@ -161,6 +161,14 @@ def endpoints(configured):
             server.server_close()
 
 
+def test_http_refusal_is_readable_and_does_not_change_state(endpoints):
+    policy, request = endpoints
+    initial = policy.ledger.snapshots()
+    for i in range(40):
+        assert request(body="x" * (64 + i * 67), auth="")[0] == 401
+    assert policy.ledger.snapshots() == initial
+
+
 def test_http_boundaries(endpoints):
     p, request = endpoints
     body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "read_file"}})
@@ -174,6 +182,7 @@ def test_http_boundaries(endpoints):
     auth = "Basic " + base64.b64encode(b"review:owner").decode()
     assert b"ACC-1001" in request(True, "GET", auth=auth)[1]
     data = "dimension=money_cents&record=ACC-1001&answer=wrong"
+    assert request(True, body=data + "&answer=clear", auth=auth)[0] == 400
     assert request(True, body=data, auth=auth)[0] == 200
     assert request(True, body=data, auth=auth)[0] == 400
     assert payment(p).allowed

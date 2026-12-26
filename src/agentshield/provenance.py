@@ -26,6 +26,26 @@ def canonical(value: Any) -> str:
 class ValueStore:
     def __init__(self) -> None:
         self._labels: dict[str, Label] = {}
+        self._bindings: dict[tuple[str, str], dict[str, Label]] = {}
+
+    def bind(self, tool: str, argument: str, values: Iterable[str], label: Label) -> None:
+        """Limit a critical field to exact identifiers from its own source."""
+        if not tool or not argument or not isinstance(label, Label):
+            raise ValueError("invalid binding")
+        identifiers = tuple(values)
+        if any(type(v) is not str or not v.strip() for v in identifiers):
+            raise ValueError("invalid identifier")
+        binding = self._bindings.setdefault((tool, argument), {})
+        for value in identifiers:
+            binding[value] = max(label, binding.get(value, Label.UNTRUSTED))
+
+    def label_for(self, tool: str, argument: str, value: Any) -> Label:
+        binding = self._bindings.get((tool, argument))
+        if binding is None:
+            return self.label(value)
+        if type(value) is not str:
+            return Label.UNTRUSTED
+        return binding.get(value, Label.UNTRUSTED)
 
     def add(self, values: Iterable[Any], label: Label) -> None:
         for v in values:
