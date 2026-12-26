@@ -1,4 +1,4 @@
-# AgentShield enterprise preview 0.5.0a1
+# BoundTally enterprise preview 0.6.0a1
 
 The controller keeps one authoritative set of budgets per organization. Use the synthetic demo to inspect a policy, answer a review, investigate an uncertain outcome or verify a report. This is an engineering preview. Do not attach live payment credentials or confidential files.
 
@@ -11,7 +11,7 @@ python -m pip install -e ".[dev,enterprise]"
 python scripts/enterprise_demo.py
 ```
 
-Open [the local console](http://127.0.0.1:8789/) and paste the value for `Northstar/viewer` from `.agentshield/demo/credentials.json`. Sign out to switch roles. Never paste a console token into the [public browser lab](https://rameshwor34.github.io/AgentShield/). The public site has no connection to the controller.
+Open [the local console](http://127.0.0.1:8789/) and paste the value for `Northstar/viewer` from `.boundtally/demo/credentials.json`. Sign out to switch roles. Never paste a console token into the [public browser lab](https://rameshwor34.github.io/BoundTally/). The public site has no connection to the controller.
 
 The demonstration creates a named PostgreSQL 17 container bound to a random loopback port and two synthetic organizations. The private directory holds both database credentials and demo tokens. Keep it outside source archives and backups of public content. Protect it with a user-only filesystem ACL. The demo reuses its database on the next launch. A deliberately unsettled allocation stays reserved after expiry. Use Ctrl+C to stop the foreground service. Run `python scripts/enterprise_demo.py --stop` to stop the demo database without deleting it.
 
@@ -43,7 +43,7 @@ A cached balance is insufficient. Only specifically approved intents marked `off
 The following example is for a trusted host. Supply typed `Request` objects, a unique path for this batch, an authenticated gateway connection and a trusted local callback. The callback must synchronously confirm a committed effect by returning the boolean `True`. Any other outcome is treated as uncertain.
 
 ```python
-from agentshield.enterprise.edge import Edge, Remote
+from boundtally.enterprise.edge import Edge, Remote
 
 def use_reserved(url, token, path, approved_requests, request, dispatch):
     remote = Remote(url, token)
@@ -90,13 +90,13 @@ Use a fixed Content-Length, application/json and Authorization bearer header. JS
 }
 ```
 
-The example is specific to the initial synthetic catalog. A fresh catalog uses its own references. Follow the `Request` and `Rules` schemas in [model.py](../src/agentshield/enterprise/model.py).
+The example is specific to the initial synthetic catalog. A fresh catalog uses its own references. Follow the `Request` and `Rules` schemas in [model.py](../src/boundtally/enterprise/model.py).
 
 ## Deployment boundaries
 
 See [staging operations](OPERATIONS.md) for the non-root controller image, database pool, mounted secrets, credential rotation and independent recovery checks.
 
-For a private staging system use a dedicated PostgreSQL database and a non-owner login named `shield_runtime` without superuser or BYPASSRLS privileges. A separate provisioning process calls `migrate(owner_dsn)` then `provision(owner_dsn, tenant, rules)` from [authority.py](../src/agentshield/enterprise/authority.py). Do not pass the owner DSN to the serving process. Set `AGENTSHIELD_DATABASE` to the runtime connection string and run `agentshield-hub --config PATH --origin https://console.example.org` behind a trusted TLS reverse proxy preserving the expected Host. Only the ingress should reach the loopback listener. Configure connection limits, request deadlines, logging redaction and tenant-level rate limits there.
+For a private staging system use a dedicated PostgreSQL database and a non-owner login named `shield_runtime` without superuser or BYPASSRLS privileges. A separate provisioning process calls `migrate(owner_dsn)` then `provision(owner_dsn, tenant, rules)` from [authority.py](../src/boundtally/enterprise/authority.py). Do not pass the owner DSN to the serving process. Set `BOUNDTALLY_DATABASE` to the runtime connection string and run `boundtally-hub --config PATH --origin https://console.example.org` behind a trusted TLS reverse proxy preserving the expected Host. Only the ingress should reach the loopback listener. Configure connection limits, request deadlines, logging redaction and tenant-level rate limits there.
 
 The protected configuration file holds a members list with tenant, actor, role and one or more SHA-256 hashes of randomly generated high-entropy bearer credentials. Add an overlapping hash, deploy the replacement, then remove the old hash. Disable a membership or set an expiry in Unix seconds. Use atomic file replacement and owner-only permissions. A configured identity block may pin an RS256 public key, issuer and audience. A signed token must identify an enabled membership by subject and organization. Role comes from that membership. Key rotation and identity-provider availability are operational responsibilities.
 
@@ -114,14 +114,14 @@ npm ci --prefix site
 python scripts/site.py
 node site/enterprise.cjs chrome
 python -m pip install build
-python -m build --outdir dist/enterprise
+python -m build --outdir dist/release
 python scripts/package_release.py
 python scripts/verify_release.py --enterprise
 ```
 
 The integration helper creates and drops only a randomly named test database inside the local demo container. The browser check expects a freshly seeded demo on port 8789 with the example queues still pending. The lab check uses `node site/smoke.cjs chrome` against a local server on port 8124. `build-inputs.json` records release source hashes, the installed Python environment and npm lockfile integrity entries. This inventory does not capture the isolated build subprocess or attest to a trusted builder. SHA256SUMS is unsigned.
 
-A v2 export uses pseudonyms but retains times, amounts and group linkage. Treat it as sensitive. The export head authenticates a specific snapshot only if obtained via an independent trusted channel. Use `agentshield verify report.json --head DIGEST` on a trusted machine. Do not upload confidential reports to a hosted deployment. The verifier recomputes the windows and grouped arithmetic. It cannot independently establish true prices, identity, completeness or provider execution.
+A v2 export uses pseudonyms but retains times, amounts and group linkage. Treat it as sensitive. The export head authenticates a specific snapshot only if obtained via an independent trusted channel. Use `boundtally verify report.json --head DIGEST` on a trusted machine. Do not upload confidential reports to a hosted deployment. The verifier recomputes the windows and grouped arithmetic. It cannot independently establish true prices, identity, completeness or provider execution.
 
 The PostgreSQL integration tests stop a real loopback HTTP service, execute only reserved work during the outage and retry settlement after a restart. With both local servers running, `node site/roundtrip.cjs` exports a synthetic report from the auditor console, interrupts the lab engine download, then checks the retried report against its independent head. It connects only to loopback services.
 

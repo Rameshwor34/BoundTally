@@ -11,9 +11,9 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from check_public import check, check_asset
 
-DIST = Path("dist/enterprise")
+DIST = Path("dist/release")
 VERSION = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf8"))["project"]["version"]
-PREFIX = f"agentshield_core-{VERSION}"
+PREFIX = f"boundtally-{VERSION}"
 
 
 def write(archive, name, data):
@@ -25,9 +25,9 @@ def write(archive, name, data):
 def bundle():
     sdist = DIST / f"{PREFIX}.tar.gz"
     wheel = DIST / f"{PREFIX}-py3-none-any.whl"
-    source = DIST / f"AgentShield-{VERSION}.zip"
-    site = DIST / "AgentShield-lab.zip"
-    launcher = DIST / "AgentShield-Lab.pyz"
+    source = DIST / f"BoundTally-{VERSION}.zip"
+    site = DIST / "BoundTally-lab.zip"
+    launcher = DIST / "BoundTally-Lab.pyz"
     with tarfile.open(sdist) as tar, ZipFile(source, "w") as z:
         paths = set()
         for item in sorted(tar.getmembers(), key=lambda entry: entry.name):
@@ -46,6 +46,7 @@ def bundle():
                 "controller.json",
                 "external.json",
                 "demand.json",
+                "banking.json",
                 "qwen2.5-7b.json",
             }:
                 raise ValueError(f"unexpected results file {path}")
@@ -58,13 +59,22 @@ def bundle():
             paths.add(str(path))
             data = tar.extractfile(item).read()
             check(str(path), data)
-            write(z, f"AgentShield/{path}", data)
+            write(z, f"BoundTally/{path}", data)
         needed = {
             "results/live-bounded.json",
             "results/validation.json",
             "results/external.json",
             "results/demand.json",
             "research/demand.py",
+            "research/banking_check.py",
+            "research/banking-inputs.json",
+            "results/banking.json",
+            "docs/BANKING.md",
+            "docs/INTEGRATIONS.md",
+            "src/boundtally/session.py",
+            "src/boundtally/langchain.py",
+            "src/boundtally/inspection.py",
+            "SECURITY.md",
             "docs/DEMAND.md",
             "research/upstream.json",
             "research/replay.py",
@@ -87,14 +97,14 @@ def bundle():
             "scripts/check_public.py",
             "scripts/restore_drill.py",
             "docs/PROTOCOL.md",
-            "src/agentshield/enterprise/ui/index.html",
-            "src/agentshield/enterprise/schema.sql",
+            "src/boundtally/enterprise/ui/index.html",
+            "src/boundtally/enterprise/schema.sql",
             "docs/LIVE.md",
             "scripts/site.py",
             "tests/toy_mcp_server.py",
             "examples/finance/approved_invoices.csv",
             "site/package-lock.json",
-            "src/agentshield/cli.py",
+            "src/boundtally/cli.py",
         }
         if needed - paths:
             raise ValueError(f"incomplete source archive: {needed - paths}")
@@ -119,7 +129,7 @@ def bundle():
                 raise ValueError(f"unreadable archive: {path}")
     with ZipFile(wheel) as archive:
         for part in ("schema.sql", "ui/index.html", "ui/console.js", "ui/console.css"):
-            if archive.read("agentshield/enterprise/" + part) != Path("src/agentshield/enterprise", part).read_bytes():
+            if archive.read("boundtally/enterprise/" + part) != Path("src/boundtally/enterprise", part).read_bytes():
                 raise ValueError("wheel content differs")
     with ZipFile(site) as archive, ZipFile(source) as tree:
         if set(archive.namelist()) != set(files):

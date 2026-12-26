@@ -1,0 +1,40 @@
+name: Publish reviewed BoundTally Python release
+on:
+  workflow_dispatch:
+    inputs:
+      manifest_digest:
+        description: Reviewed SHA-256 of the release SHA256SUMS file
+        required: true
+        type: string
+permissions: {}
+jobs:
+  publish:
+    if: github.repository == 'Rameshwor34/BoundTally' && github.ref == 'refs/tags/v0.6.0a1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Retrieve only the reviewed wheel and source distribution
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MANIFEST_DIGEST: ${{ inputs.manifest_digest }}
+        run: |
+          set -euo pipefail
+          wheel=boundtally-0.6.0a1-py3-none-any.whl
+          source=boundtally-0.6.0a1.tar.gz
+          [[ "$MANIFEST_DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          gh release download "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" \
+            -p SHA256SUMS -p "$wheel" -p "$source"
+          printf '%s  SHA256SUMS\n' "$MANIFEST_DIGEST" | sha256sum -c -
+          for file in "$wheel" "$source"; do
+            hash=$(awk -v name="$file" '$2 == name {print $1}' SHA256SUMS)
+            [[ "$hash" =~ ^[a-f0-9]{64}$ ]]
+            printf '%s  %s\n' "$hash" "$file" | sha256sum -c -
+          done
+          mkdir dist
+          mv "$wheel" "$source" dist/
+      - name: Publish via PyPI trusted publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1

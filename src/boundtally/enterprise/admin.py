@@ -6,7 +6,7 @@ from pathlib import Path
 import psycopg
 from pydantic import TypeAdapter
 
-from agentshield.rpc import decode
+from boundtally.rpc import decode
 
 from .authority import migrate, provision
 from .model import Key, Rules

@@ -20,7 +20,7 @@ shutil.copy("LICENSE", out / "LICENSE.txt")
 shutil.copy("site/NOTICE.txt", out / "NOTICE.txt")
 with ZipFile(out / "engine.zip", "w") as z:
     modules = {
-        "agentshield": (
+        "boundtally": (
             "__init__",
             "audit",
             "capabilities",
@@ -38,13 +38,25 @@ with ZipFile(out / "engine.zip", "w") as z:
         for name in names:
             relative = f"{package}/{name}.py"
             z.writestr(ZipInfo(relative), Path("src", relative).read_text(encoding="utf8").encode())
-studies = ("bench", "pilot", "reviews", "adaptive", "validation", "external", "demand")
+studies = ("bench", "pilot", "reviews", "adaptive", "validation", "external", "demand", "banking")
 for name in studies:
     shutil.copy(f"results/{name}.json", out)
-documents = ("BENCH", "THEORY", "RESULTS", "THREAT_MODEL", "V04", "LIVE", "PROTOCOL", "VALIDATION", "EXTERNAL", "DEMAND")
+documents = (
+    "BENCH",
+    "THEORY",
+    "RESULTS",
+    "THREAT_MODEL",
+    "V04",
+    "LIVE",
+    "PROTOCOL",
+    "VALIDATION",
+    "EXTERNAL",
+    "DEMAND",
+    "BANKING",
+)
 for name in documents:
     body = Path(f"docs/{name}.md").read_text(encoding="utf8").replace("](../results/", "](")
-    body = body.replace("](ENTERPRISE.md)", "](https://github.com/Rameshwor34/AgentShield)")
+    body = body.replace("](ENTERPRISE.md)", "](https://github.com/Rameshwor34/BoundTally)")
     (out / f"{name}.md").write_text(body, encoding="utf8", newline="\n")
 demo = runpy.run_path("site/demo.py")["simulate"]()
 (out / "initial.json").write_text(json.dumps(demo), encoding="utf8")

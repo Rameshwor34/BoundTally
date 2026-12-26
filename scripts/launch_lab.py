@@ -1,4 +1,4 @@
-"""Entry point of the self-contained AgentShield lab zipapp."""
+"""Entry point of the self-contained BoundTally lab zipapp."""
 
 import argparse
 import mimetypes
@@ -50,7 +50,7 @@ class Lab(BaseHTTPRequestHandler):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run the local AgentShield lab. Press Ctrl+C to stop.")
+    parser = argparse.ArgumentParser(description="Run the local BoundTally lab. Press Ctrl+C to stop.")
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--port", type=int, default=0)
     args = parser.parse_args()
@@ -58,7 +58,7 @@ def main():
         server.archive = archive
         url = f"http://127.0.0.1:{server.server_port}/"
         print(url, flush=True)
-        print("AgentShield Lab is running locally. Press Ctrl+C to stop.", flush=True)
+        print("BoundTally Lab is running locally. Press Ctrl+C to stop.", flush=True)
         if not args.no_browser:
             webbrowser.open(url)
         try:

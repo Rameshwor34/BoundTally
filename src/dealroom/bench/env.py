@@ -12,7 +12,7 @@ from collections import Counter
 from collections.abc import Callable, Mapping
 from typing import Any
 
-from agentshield import Charge, EffectRegistry, Label, ToolCall, ToolSpec, ValueStore
+from boundtally import Charge, EffectRegistry, Label, ToolCall, ToolSpec, ValueStore
 
 from .deal import (
     ADVISER,

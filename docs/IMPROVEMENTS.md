@@ -1,4 +1,4 @@
-# AgentShield enterprise implementation brief
+# BoundTally enterprise implementation brief
 
 The target is a production security product with publishable evidence. Multiple customers share a central service, gateway hosts enforce the same budget, and a disconnected gateway may execute only work reserved in advance. The demonstration uses synthetic financial data. Operating a live payment service, independent review and publication require separate deployment decisions.
 
@@ -59,16 +59,16 @@ The target is a production security product with publishable evidence. Multiple 
 
 The implementation first establishes the transaction and trust boundaries, then connects the gateways and console, then independently checks the results. The individual checks above define scope. They do not establish certification or suitability for live money.
 
-## Implementation map for 0.5.0a1
+## Implementation map for 0.6.0a1
 
 | Checks | Code and verification |
 |---|---|
-| 1–4 | [Local policy](../src/agentshield/policy.py), [kernel](../src/agentshield/kernel.py), [policy checks](../tests/test_validation.py) and [finance example](../examples/finance/policy.toml) |
-| 5–16 | [Catalog and admission](../src/agentshield/enterprise/model.py), [transaction and review service](../src/agentshield/enterprise/authority.py) and [enterprise tests](../tests/test_enterprise.py) |
-| 17–22 | [Database schema](../src/agentshield/enterprise/schema.sql), [offline gateway](../src/agentshield/enterprise/edge.py) and [PostgreSQL test runner](../scripts/test_demo.py) |
-| 23–25 | [Pseudonymous export](../src/agentshield/enterprise/report.py) and [independent verifier](../src/agentshield/reports.py) |
-| 26–30 | [RPC boundary](../src/agentshield/rpc.py), [stdio gateway](../src/agentshield/gateway.py), [HTTP service](../src/agentshield/enterprise/server.py) and [process tests](../tests/test_gateway.py) |
-| 31–37 | [Identities](../src/agentshield/enterprise/server.py), [console](../src/agentshield/enterprise/ui/console.js) and [browser checks](../site/enterprise.cjs) |
+| 1–4 | [Local policy](../src/boundtally/policy.py), [kernel](../src/boundtally/kernel.py), [policy checks](../tests/test_validation.py) and [finance example](../examples/finance/policy.toml) |
+| 5–16 | [Catalog and admission](../src/boundtally/enterprise/model.py), [transaction and review service](../src/boundtally/enterprise/authority.py) and [enterprise tests](../tests/test_enterprise.py) |
+| 17–22 | [Database schema](../src/boundtally/enterprise/schema.sql), [offline gateway](../src/boundtally/enterprise/edge.py) and [PostgreSQL test runner](../scripts/test_demo.py) |
+| 23–25 | [Pseudonymous export](../src/boundtally/enterprise/report.py) and [independent verifier](../src/boundtally/reports.py) |
+| 26–30 | [RPC boundary](../src/boundtally/rpc.py), [stdio gateway](../src/boundtally/gateway.py), [HTTP service](../src/boundtally/enterprise/server.py) and [process tests](../tests/test_gateway.py) |
+| 31–37 | [Identities](../src/boundtally/enterprise/server.py), [console](../src/boundtally/enterprise/ui/console.js) and [browser checks](../site/enterprise.cjs) |
 | 38–42 | [Interactive lab](../site/app.js), [decision reconstruction](../site/demo.py) and [browser checks](../site/smoke.cjs) |
 | 43–48 | [Run settings](../src/dealroom/bench/llm.py), [replay](../src/dealroom/bench/replay.py), [protocol](PROTOCOL.md) and [results](VALIDATION.md) |
 | 49–50 | [Differential and outage tests](../tests/test_enterprise.py), [CI](../.github/workflows/ci.yml), [inventory](../scripts/package_release.py) and [installer verification](../scripts/verify_release.py) |

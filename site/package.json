@@ -1,5 +1,5 @@
 {
-  "name": "agentshield-lab",
+  "name": "boundtally-lab",
   "private": true,
   "dependencies": {
     "playwright": "1.66.1",

@@ -3,9 +3,9 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from agentshield import ToolCall
-from agentshield.policy import load
-from agentshield.reports import make_report, verify_report
+from boundtally import ToolCall
+from boundtally.policy import load
+from boundtally.reports import make_report, verify_report
 
 
 def main():

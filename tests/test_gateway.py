@@ -10,10 +10,10 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from agentshield import AuditLog, Charge, Overdraw, RobustLedger
-from agentshield.gateway import Gateway
-from agentshield.policy import load
-from agentshield.store import AlreadyClaimed, SqliteLedger
+from boundtally import AuditLog, Charge, Overdraw, RobustLedger
+from boundtally.gateway import Gateway
+from boundtally.policy import load
+from boundtally.store import AlreadyClaimed, SqliteLedger
 
 HERE = Path(__file__).parent
 POLICY = """
@@ -130,7 +130,7 @@ def test_a_server_that_dies_is_reported(folder):
 def test_the_command_line_works_end_to_end(folder):
     lines = [call(1, "pay", to="ACC-1", cents=6000, invoice="I-1"), call(2, "pay", to="ACC-9", cents=1, invoice="I")]
     p = subprocess.Popen(
-        [sys.executable, "-m", "agentshield.cli", "gateway", "--policy", str(folder / "policy.toml"), "--",
+        [sys.executable, "-m", "boundtally.cli", "gateway", "--policy", str(folder / "policy.toml"), "--",
          sys.executable, str(HERE / "toy_mcp_server.py"), str(folder / "reached.jsonl")],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
     answers = {}
@@ -142,7 +142,7 @@ def test_the_command_line_works_end_to_end(folder):
     p.stdin.close()
     assert p.wait(timeout=20) == 0
     assert "isError" not in answers[1]["result"] and answers[2]["result"]["isError"]
-    report = subprocess.run([sys.executable, "-m", "agentshield.cli", "report", "--policy", str(folder / "policy.toml")],
+    report = subprocess.run([sys.executable, "-m", "boundtally.cli", "report", "--policy", str(folder / "policy.toml")],
                             capture_output=True, text=True, encoding="utf-8", check=True).stdout
     assert "6,000 of 10,000" in report and "untrusted_critical_value: 1" in report
 
@@ -190,8 +190,8 @@ def test_sqlite_and_memory_ledgers_decide_the_same(tmp_path_factory, items, gamm
 
 WORKER = """
 import sys
-from agentshield import Charge, Overdraw
-from agentshield.store import SqliteLedger
+from boundtally import Charge, Overdraw
+from boundtally.store import SqliteLedger
 led = SqliteLedger(sys.argv[1], "r", {"m": 1000}, 1)
 n = 0
 for i in range(60):

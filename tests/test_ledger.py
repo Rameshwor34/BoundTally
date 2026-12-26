@@ -5,7 +5,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from agentshield import Charge, Overdraw, RobustLedger, robust_exposure, two_lanes
+from boundtally import Charge, Overdraw, RobustLedger, robust_exposure, two_lanes
 
 charges = st.lists(st.tuples(st.integers(0, 50), st.integers(0, 50), st.sampled_from("abcdef")), max_size=30)
 

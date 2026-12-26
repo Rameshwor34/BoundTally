@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
-from agentshield import CapabilitySet, Grant, Kernel, RobustLedger, ToolCall, two_lanes
+from boundtally import CapabilitySet, Grant, Kernel, RobustLedger, ToolCall, two_lanes
 
 from .deal import ADVISER
 from .env import LIMIT, DealEnv, Guard, registry, trusted_values

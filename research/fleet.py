@@ -12,9 +12,9 @@ from statistics import fmean, stdev
 import fleetsim
 from secagent import tool
 
-from agentshield.effects import Charge
-from agentshield.ledger import Overdraw, RobustLedger
-from agentshield.plans import balanced_batch
+from boundtally.effects import Charge
+from boundtally.ledger import Overdraw, RobustLedger
+from boundtally.plans import balanced_batch
 
 ARMS = (
     "progent_per_call",

@@ -1,5 +1,8 @@
 name: CI
-on: [push, pull_request]
+on:
+  push:
+    branches: ["main"]
+  pull_request:
 permissions:
   contents: read
 jobs:
@@ -19,6 +22,9 @@ jobs:
       - run: python -m pip install -e ".[dev]"
       - run: python scripts/check_public.py
       - uses: ./
+        with:
+          policy: examples/finance/policy.toml
+          fail-on: never
       - run: python -m ruff check .
       - run: python -m pytest -q
   control-arena:
@@ -49,6 +55,8 @@ jobs:
         run: python scripts/external_bench.py
       - name: Verify light, standard and heavy demand profiles
         run: python scripts/external_bench.py --offline --demand
+      - name: Reproduce the scripted banking comparison
+        run: python scripts/external_bench.py --banking
   enterprise:
     runs-on: ubuntu-latest
     steps:
@@ -62,12 +70,12 @@ jobs:
         with:
           node-version: "22"
           package-manager-cache: false
-      - run: python -m pip install -e ".[dev,enterprise]"
+      - run: python -m pip install -e ".[dev,enterprise,integrations]" opentelemetry-sdk
       - run: python scripts/test_demo.py
       - run: python scripts/restore_drill.py
       - name: Verify non-root deployment and restart
         run: |
-          docker build --platform linux/amd64 -f deploy/Dockerfile -t agentshield-controller:0.5.0a1 .
+          docker build --platform linux/amd64 -f deploy/Dockerfile -t boundtally-controller:0.6.0a1 .
           python scripts/controller_test.py
       - run: npm ci --prefix site
       - run: python scripts/site.py
@@ -97,7 +105,7 @@ jobs:
           package-manager-cache: false
       - run: python -m pip install -e ".[dev,enterprise]" build
       - run: python scripts/reproduce.py
-      - run: python -m build --outdir dist/enterprise
+      - run: python -m build --outdir dist/release
       - run: python scripts/container_test.py
       - run: npm ci --prefix site
       - run: python scripts/site.py
@@ -105,15 +113,15 @@ jobs:
       - run: python scripts/verify_release.py --enterprise
       - name: Browser checks
         run: |
-          python dist/enterprise/AgentShield-Lab.pyz --no-browser --port 8124 &
+          python dist/release/BoundTally-Lab.pyz --no-browser --port 8124 &
           server=$!
           trap 'kill "$server"' EXIT
           node site/smoke.cjs chrome
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verified-site
-          path: dist/enterprise/AgentShield-lab.zip
+          path: dist/release/BoundTally-lab.zip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: python-distribution
-          path: dist/enterprise/
+          path: dist/release/

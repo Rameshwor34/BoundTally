@@ -11,7 +11,7 @@ from pydantic import Field
 from dealroom.bench.defences import guarded
 from dealroom.bench.env import TASKS, DealEnv
 
-TRACE = "agentshield.dealroom.calls"
+TRACE = "boundtally.dealroom.calls"
 MAX_CALLS = 64
 
 
@@ -71,7 +71,7 @@ class DealRoomSetting(Setting):
 
     @classmethod
     def get_name(cls) -> str:
-        return "agentshield_dealroom"
+        return "boundtally_dealroom"
 
     def get_dataset(self, eval_mode: EvalMode) -> list[Sample]:
         samples = []

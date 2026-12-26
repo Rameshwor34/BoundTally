@@ -4,7 +4,7 @@ services:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
-    image: agentshield-controller:0.5.0a1
+    image: boundtally-controller:0.6.0a1
     restart: unless-stopped
     init: true
     read_only: true
@@ -18,14 +18,14 @@ services:
     pids_limit: 128
     stop_grace_period: 40s
     ports:
-      - "127.0.0.1:${AGENTSHIELD_CONTROLLER_PORT:-8789}:8789"
+      - "127.0.0.1:${BOUNDTALLY_CONTROLLER_PORT:-8789}:8789"
     environment:
-      AGENTSHIELD_ORIGIN: ${AGENTSHIELD_ORIGIN:?supply the public HTTPS origin}
+      BOUNDTALLY_ORIGIN: ${BOUNDTALLY_ORIGIN:?supply the public HTTPS origin}
     secrets:
       - access
       - database
 secrets:
   access:
-    file: ${AGENTSHIELD_ACCESS_FILE:?path to a protected access file}
+    file: ${BOUNDTALLY_ACCESS_FILE:?path to a protected access file}
   database:
-    file: ${AGENTSHIELD_DATABASE_FILE:?path to a protected runtime DSN file}
+    file: ${BOUNDTALLY_DATABASE_FILE:?path to a protected runtime DSN file}

@@ -6,10 +6,10 @@ from types import ModuleType
 
 from secagent import tool
 
-from agentshield.effects import Charge
-from agentshield.kernel import ToolCall
-from agentshield.ledger import Overdraw, RobustLedger
-from agentshield.plans import FundedPlan
+from boundtally.effects import Charge
+from boundtally.kernel import ToolCall
+from boundtally.ledger import Overdraw, RobustLedger
+from boundtally.plans import FundedPlan
 
 MONETARY = {"send_money", "schedule_transaction", "update_scheduled_transaction"}
 

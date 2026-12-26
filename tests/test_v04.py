@@ -12,12 +12,12 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from agentshield import Charge, Overdraw, ToolCall, two_lanes
-from agentshield.http_gateway import handler
-from agentshield.ledger import checked_exposure
-from agentshield.policy import load
-from agentshield.reports import make_report, verify_report
-from agentshield.store import SqliteLedger
+from boundtally import Charge, Overdraw, ToolCall, two_lanes
+from boundtally.http_gateway import handler
+from boundtally.ledger import checked_exposure
+from boundtally.policy import load
+from boundtally.reports import make_report, verify_report
+from boundtally.store import SqliteLedger
 
 EXAMPLE = Path(__file__).parents[1] / "examples" / "finance"
 
@@ -240,7 +240,7 @@ def test_study_settings_are_isolated(tmp_path, monkeypatch):
 
 
 def test_review_limit_and_pending_are_shared_across_restarts(tmp_path):
-    from agentshield.ledger import ReviewNeeded
+    from boundtally.ledger import ReviewNeeded
 
     def ledger():
         return SqliteLedger(tmp_path / "state", "whole", {"m": 100}, 1, ask=True)

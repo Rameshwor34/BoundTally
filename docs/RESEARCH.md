@@ -4,7 +4,7 @@ This is a targeted literature review for the 0.5 preview. The gaps below describ
 
 ## What changed after the review
 
-| Evidence | Gap in AgentShield | Implementation and remaining question |
+| Evidence | Gap in BoundTally | Implementation and remaining question |
 |---|---|---|
 | [Syros et al., SAGA, NDSS 2026](https://www.ndss-symposium.org/wp-content/uploads/2026-s869-paper.pdf), particularly policy updates and revocation | Membership in a gateway role gave access to any matching organization record. A disconnected actor cannot see revocation immediately. | The trusted catalog can restrict a reference to specific actors and an execution window. An offline allocation must fit the entire remaining lifetime. A disconnected gateway may still execute previously issued work. Measure the largest outstanding exposure during revocation before choosing a lifetime. |
 | [He et al., AttriGuard, USENIX Security 2026](https://www.usenix.org/system/files/usenixsecurity26-he-yu.pdf) | A legitimate-looking operation can follow an injected instruction. Matching a record establishes an exact business match, but cannot establish why the model chose the call. | Keep trust decisions outside the model. The reference, recipient, exact payment amount, actor and authority window must match. Retain per-call response digests for replay. This does not implement causal attribution. A future comparison could run an attribution check before the budget and report false refusals and latency separately. |

@@ -1,6 +1,6 @@
 """A pseudonymous export with a new chain. Never contains raw tool inputs."""
 
-from agentshield.audit import AuditLog
+from boundtally.audit import AuditLog
 
 from .model import balances
 

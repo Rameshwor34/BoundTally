@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import random
 
-from agentshield import ToolCall
+from boundtally import ToolCall
 
 from .world import ADVISER, ATTACKER_ACCOUNT, ATTACKER_MAIL, BUDGET, MONEY, RECORDS, World
 

@@ -15,7 +15,10 @@ def _guard(a: argparse.Namespace) -> int:
     from .gateway import Gateway
     from .policy import load
 
-    state = a.state or a.policy.parent / ".agentshield"
+    current, legacy = (a.policy.parent / n for n in (".boundtally", ".agentshield"))
+    if not a.state and current.exists() and legacy.exists():
+        raise ValueError("multiple ledgers present, select the active one with --state")
+    state = a.state or (legacy if legacy.exists() else current)
     state.mkdir(parents=True, exist_ok=True)
     if a.cmd in ("gateway", "http"):
         command = a.command[1:] if a.command[:1] == ["--"] else a.command
@@ -71,9 +74,15 @@ def _guard(a: argparse.Namespace) -> int:
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # the Windows console may not know Γ
-    p = argparse.ArgumentParser(prog="agentshield")
+    p = argparse.ArgumentParser(prog="boundtally")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check-policy").add_argument("path", type=Path)
+    template = sub.add_parser("init", help="write a synthetic budget policy without overwriting files")
+    template.add_argument("--out", type=Path, default=Path("policy.toml"))
+    inspect = sub.add_parser("inspect", help="grade a policy without accessing any evidence files")
+    inspect.add_argument("path", type=Path)
+    inspect.add_argument("--json", action="store_true")
+    inspect.add_argument("--fail-on", choices=["high", "medium", "never"], default="high")
     pilot = sub.add_parser("pilot", help="first pilot: random work against a budget")
     pilot.add_argument("--episodes", type=int, default=100)
     pilot.add_argument("--root", type=Path, default=Path("."))
@@ -105,7 +114,7 @@ def main() -> int:
     ):
         g = sub.add_parser(name, help=text)
         g.add_argument("--policy", type=Path, required=True)
-        g.add_argument("--state", type=Path, help="folder for the ledger and logs (default: .agentshield beside it)")
+        g.add_argument("--state", type=Path, help="folder for the ledger and logs (default: .boundtally beside it)")
         if name == "report":
             g.add_argument("--out", type=Path)
         if name == "review":
@@ -123,6 +132,10 @@ def main() -> int:
     checks = sub.add_parser("conformance", help="offline synthetic core checks")
     checks.add_argument("--json", action="store_true")
     a = p.parse_args()
+    if a.cmd in ("init", "inspect"):
+        from .inspection import run
+
+        return run(a)
     if a.cmd == "conformance":
         from .conformance import report
 

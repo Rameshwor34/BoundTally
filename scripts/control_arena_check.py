@@ -5,7 +5,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-IMAGE = "agentshield-arena:20.1.1"
+IMAGE = "boundtally-arena:20.1.1"
 
 
 def main():
@@ -34,7 +34,7 @@ def main():
             "--tmpfs=/tmp:rw,noexec,nosuid,size=128m",
             "--tmpfs=/usr/local/lib/python3.12/site-packages/control_arena/.cache:rw,noexec,nosuid,size=32m",
             "-v",
-            f"{ROOT / 'src/agentshield'}:/project/agentshield:ro",
+            f"{ROOT / 'src/boundtally'}:/project/boundtally:ro",
             "-v",
             f"{ROOT / 'src/dealroom'}:/project/dealroom:ro",
             "-v",

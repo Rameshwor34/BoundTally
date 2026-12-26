@@ -1,6 +1,8 @@
 # Pilot results
 
-Regenerate with `agentshield pilot --episodes 100`. Data: [results/pilot.json](../results/pilot.json). A test fails
+Historical tables retain the AgentShield labels used in the original runs. The package is now BoundTally.
+
+Regenerate with `boundtally pilot --episodes 100`. Data: [results/pilot.json](../results/pilot.json). A test fails
 if these tables differ from that file.
 
 **World.** 12 registered vendors, 8 folders of 15 files. Budget: $1.0m of expected residual loss and 10,000
@@ -103,4 +105,4 @@ Without the tool, the network or the disk, on a small cloud machine. These numbe
 - The gain over a smaller budget depends on how spread out the honest work is (section 3) and on the 60% recovery
   figure, which is an assumption and not a measurement.
 - Two attackers were searched, not all. Theorem 2 gives the upper limit beyond Γ.
-- No language model took part. `agentshield live` is ready for that and has only been tested with a scripted stand-in.
+- No language model took part. `boundtally live` is ready for that and has only been tested with a scripted stand-in.

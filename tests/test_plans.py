@@ -6,8 +6,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from agentshield import Charge, Label, Overdraw, RobustLedger, ToolCall, ValueStore, cli, conformance
-from agentshield.plans import FundedPlan, balanced_batch
+from boundtally import Charge, Label, Overdraw, RobustLedger, ToolCall, ValueStore, cli, conformance
+from boundtally.plans import FundedPlan, balanced_batch
 
 
 def pay(value):
@@ -138,7 +138,7 @@ def test_bound_fields_ignore_global_labels_and_empty_bindings():
 
 
 def test_conformance_exit_status(monkeypatch, capsys):
-    monkeypatch.setattr(sys, "argv", ["agentshield", "conformance", "--json"])
+    monkeypatch.setattr(sys, "argv", ["boundtally", "conformance", "--json"])
     assert cli.main() == 0
     assert json.loads(capsys.readouterr().out)["passed"] == 6
     monkeypatch.setitem(conformance.CHECKS, "failure", lambda: False)

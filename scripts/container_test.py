@@ -9,8 +9,8 @@ import subprocess
 import time
 
 agent, owner = secrets.token_hex(24), secrets.token_hex(24)
-env = dict(os.environ, AGENTSHIELD_TOKEN=agent, AGENTSHIELD_REVIEW_TOKEN=owner)
-project = "agentshield-check-" + secrets.token_hex(4)
+env = dict(os.environ, BOUNDTALLY_TOKEN=agent, BOUNDTALLY_REVIEW_TOKEN=owner)
+project = "boundtally-check-" + secrets.token_hex(4)
 
 
 def compose(*args):

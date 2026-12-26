@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from agentshield.policy import PolicyError, check_policy
-from agentshield.rpc import decode, frames
+from boundtally.policy import PolicyError, check_policy
+from boundtally.rpc import decode, frames
 from dealroom.bench import llm, validation
 from dealroom.bench.replay import verify_episode
 
@@ -78,7 +78,7 @@ def test_quality_denominators():
 
 
 def test_tool_type_and_fixed_price(tmp_path):
-    from agentshield import ToolSpec
+    from boundtally import ToolSpec
 
     t = ToolSpec("send", frozenset({"size"}), types={"size": "integer"})
     assert not t.valid_types({"size": True}) and t.valid_types({"size": 5})

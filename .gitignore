@@ -10,6 +10,7 @@ build/
 private/
 *.log
 .agentshield/
+.boundtally/
 results/live-old-*.json
 node_modules/
 results/live*.json

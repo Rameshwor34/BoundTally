@@ -1,3 +1,5 @@
+include SECURITY.md .github/workflows/publish.yml
+include research/banking-inputs.json results/banking.json
 include README.md LICENSE pyproject.toml run_live.bat .dockerignore Dockerfile compose.yaml
 include .github/workflows/ci.yml .gitattributes .gitignore
 include docs/*.md
@@ -7,7 +9,7 @@ include scripts/*.py
 include site/NOTICE.txt site/index.html site/mark.svg site/*.js site/*.cjs site/style.css site/demo.py site/package*.json
 include tests/*.py
 include results/validation.json results/models/qwen2.5-7b.json
-include src/agentshield/enterprise/schema.sql src/agentshield/enterprise/ui/*
+include src/boundtally/enterprise/schema.sql src/boundtally/enterprise/ui/*
 include deploy/Dockerfile deploy/Dockerfile.dockerignore deploy/controller-lock.txt deploy/probe.py deploy/compose.yaml
 include examples/finance/enterprise-policy.json
 include results/controller.json results/external.json results/demand.json action.yml

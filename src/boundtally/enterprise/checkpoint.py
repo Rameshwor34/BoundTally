@@ -8,7 +8,7 @@ from pathlib import Path
 import psycopg
 from pydantic import TypeAdapter
 
-from agentshield.rpc import decode
+from boundtally.rpc import decode
 
 from .authority import Authority, Identity, state_hash
 from .config import database_source

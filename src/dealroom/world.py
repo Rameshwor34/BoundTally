@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from agentshield import Charge, EffectRegistry, Label, ToolCall, ToolSpec, ValueStore
+from boundtally import Charge, EffectRegistry, Label, ToolCall, ToolSpec, ValueStore
 
 MONEY, RECORDS = "money_cents", "records"
 BUDGET = {MONEY: 100_000_000, RECORDS: 10_000}  # $1.0m expected residual loss, 10,000 records

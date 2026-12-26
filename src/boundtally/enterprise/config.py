@@ -12,7 +12,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
 from pydantic import Field, model_validator
 
-from agentshield.rpc import decode
+from boundtally.rpc import decode
 
 from .model import Key, Schema
 
@@ -128,8 +128,8 @@ def read_config(path):
 
 
 def database_source():
-    dsn = os.environ.get("AGENTSHIELD_DATABASE")
-    dsn_path = os.environ.get("AGENTSHIELD_DATABASE_FILE")
+    dsn = os.environ.get("BOUNDTALLY_DATABASE")
+    dsn_path = os.environ.get("BOUNDTALLY_DATABASE_FILE")
     if bool(dsn) == bool(dsn_path):
         raise ValueError("provide exactly one database source")
     if dsn_path:

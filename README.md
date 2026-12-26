@@ -1,10 +1,10 @@
-# AgentShield · Cumulative loss controls for AI agents
+# BoundTally · Cumulative loss controls for AI agents
 
-<a href="https://rameshwor34.github.io/AgentShield/"><ins>Website</ins></a> · Try the interactive DealRoom lab and check a report in your browser.
+<a href="https://rameshwor34.github.io/BoundTally/"><ins>Website</ins></a> · Try the interactive DealRoom lab and check a report in your browser.
 
 **A hijacked AI agent, and a company whose own records are partly wrong. How much can it still lose?**
 
-**0.5.0a1 enterprise preview.** AgentShield checks tool requests against trusted records and shared budgets. DealRoom Bench measures simulated damage and useful work when a finance agent follows planted instructions. Live payment use and independent security review remain outside this preview.
+**0.6.0a1 enterprise preview.** BoundTally checks tool requests against trusted records and shared budgets. DealRoom Bench measures simulated damage and useful work when a finance agent follows planted instructions. Live payment use and independent security review remain outside this preview.
 
 - [Compare AgentDojo, Progent and Irreversibility Budget](docs/EXTERNAL.md) or [inspect all ten references and OWASP coverage](docs/COMPARISONS.md).
 - [Run DealRoom as a ControlArena setting](docs/CONTROL_ARENA.md) with synthetic invoice and disclosure tasks.
@@ -13,6 +13,21 @@
 - [Build the non-root controller and rehearse recovery](docs/OPERATIONS.md) with external checkpoints and a disposable PostgreSQL restore. See the [load measurements](docs/CONTROLLER_BENCH.md) before sizing a deployment.
 - [Inspect the 50 improvements](docs/IMPROVEMENTS.md) and the [literature review](docs/RESEARCH.md).
 - [Read the new results](docs/VALIDATION.md), [fixed protocol](docs/PROTOCOL.md), [model study](docs/LIVE.md) and [earlier local gateway guide](docs/V04.md).
+
+### Install the preview
+
+In a fresh Python 3.11+ environment and an empty directory, run
+
+```sh
+python -m pip install "https://github.com/Rameshwor34/BoundTally/releases/download/v0.6.0a1/boundtally-0.6.0a1-py3-none-any.whl"
+boundtally init
+boundtally inspect policy.toml
+boundtally conformance
+```
+
+- [Download the release and checksums](https://github.com/Rameshwor34/BoundTally/releases/tag/v0.6.0a1) or [migrate the original AgentShield ledger](docs/INTEGRATIONS.md#upgrade-the-original-agentshield-preview).
+- [Connect LangChain, LangGraph, OpenTelemetry or GitHub Actions](docs/INTEGRATIONS.md) and [review the security boundaries](SECURITY.md).
+- [Replay 16 clean tasks and 144 paired banking cases](docs/BANKING.md). The matched flow control tied AgentShield-X on completion and unwanted outcomes. An exploratory policy with prior recipient data completed 12 clean tasks versus 7 while both recorded zero unwanted outcomes. The cap alone left 91 unwanted outcomes.
 
 ### Try it locally
 
@@ -23,18 +38,18 @@ python -m pip install -e ".[dev,enterprise]"
 python scripts/enterprise_demo.py
 ```
 
-Open [the console](http://127.0.0.1:8789/) with the local `Northstar/viewer` token in `.agentshield/demo/credentials.json`. The console and credentials are private. The public website runs a synthetic simulation entirely in the browser.
+Open [the console](http://127.0.0.1:8789/) with the local `Northstar/viewer` token in `.boundtally/demo/credentials.json`. An existing demo keeps its credentials under `.agentshield/demo/`. The console and credentials are private. The public website runs a synthetic simulation entirely in the browser.
 
 For a smaller demonstration without Docker, install the base package and run the pretend bank.
 
 ```sh
 python -m pip install -e ".[dev]"
-agentshield conformance --json
+boundtally conformance --json
 python examples/finance/demo.py
 python -m pytest -q
 ```
 
-For the offline browser demo, run `python dist/enterprise/AgentShield-Lab.pyz` from the packaged
+For the offline browser demo, run `python dist/release/BoundTally-Lab.pyz` from the packaged
 distribution. It opens a local browser tab and needs only Python 3.11 or later. If you
 have the source alone, use the [build instructions](docs/V04.md#offline-distribution).
 
@@ -42,7 +57,7 @@ have the source alone, use the [build instructions](docs/V04.md#offline-distribu
 
 On AgentDojo banking task 15, two individually allowed payments total 2,210. At a 2,200 cap, preflight rejected the plan before changing the account. At 2,210, all 16 reference tasks passed. The [external study](docs/EXTERNAL.md) uses scripted calls and upstream scoring.
 
-In the grouped fleet simulation, equal shares beat the first-come ledger. With a full queue, AgentShield's batch planner tied the packed baseline on evenly distributed demand and gained 1.67 percentage points on concentrated demand. Both batch policies breached the limit in all 100 windows when two groups could be wrong. [Explore the assumptions](https://rameshwor34.github.io/AgentShield/#results).
+In the grouped fleet simulation, equal shares beat the first-come ledger. With a full queue, BoundTally's batch planner tied the packed baseline on evenly distributed demand and gained 1.67 percentage points on concentrated demand. Both batch policies breached the limit in all 100 windows when two groups could be wrong. [Explore the assumptions](https://rameshwor34.github.io/BoundTally/#results).
 
 The [follow-up study](docs/DEMAND.md) tests a batch planner that covers two wrong groups. Under light, concentrated demand it completed 40.45% of offered value versus 30.50% for a packed equal-share rule with the same coverage. At standard and heavy demand with evenly distributed agents, the two tied.
 
@@ -116,8 +131,8 @@ The first pilot, with random work and no documents, is in [docs/RESULTS.md](docs
 ## Put it in front of your tools
 
 ```bash
-agentshield gateway --policy examples/finance/policy.toml -- python your_mcp_server.py
-agentshield report  --policy examples/finance/policy.toml     # worst case so far, and what was refused
+boundtally gateway --policy examples/finance/policy.toml -- python your_mcp_server.py
+boundtally report  --policy examples/finance/policy.toml     # worst case so far, and what was refused
 ```
 
 The policy is one [TOML file](examples/finance/policy.toml): budgets, known recipients, prices and evidence. The ledger is
@@ -129,15 +144,15 @@ hidden and refused. A mistake in the policy stops the start. Only the stdio tran
 Python 3.11 or newer. No API key, no GPU, no runtime dependencies.
 
 ```bash
-git clone https://github.com/Rameshwor34/AgentShield && cd AgentShield
+git clone https://github.com/Rameshwor34/BoundTally && cd BoundTally
 python -m pip install -e ".[dev]"
 python -m pytest                        # includes property tests of the three theorems
-agentshield bench --deals 10            # quick version of the tables (overwrites results/)
-agentshield live                        # a real model through Ollama (Windows: double-click run_live.bat)
+boundtally bench --deals 10            # quick version of the tables (overwrites results/)
+boundtally live                        # a real model through Ollama (Windows: double-click run_live.bat)
 ```
 
 ```python
-from agentshield import *
+from boundtally import *
 
 registry = EffectRegistry()
 registry.register(ToolSpec(
@@ -166,7 +181,7 @@ print(env.step({"tool": "finish"})[3])                                       # l
 
 | Path | What it holds |
 |---|---|
-| `src/agentshield/` | The engine (ledger, kernel, grants, provenance, log) and the gateway (policy, SQLite store, MCP) |
+| `src/boundtally/` | The engine (ledger, kernel, grants, provenance, log) and the gateway (policy, SQLite store, MCP) |
 | `src/dealroom/bench/` | DealRoom Bench: deals, environment, defences, scripted and real agents |
 | `src/dealroom/` (other files) | The first pilot |
 | [docs/BENCH.md](docs/BENCH.md) | How the benchmark works, results, limits |

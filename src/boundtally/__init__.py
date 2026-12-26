@@ -1,4 +1,4 @@
-"""AgentShield: an external security layer that assumes the model is already compromised."""
+"""BoundTally: an external security layer that assumes the model is already compromised."""
 
 from .audit import AuditLog
 from .capabilities import CapabilitySet, Grant
@@ -11,4 +11,4 @@ __all__ = [
     "AuditLog", "CapabilitySet", "Charge", "Decision", "EffectRegistry", "Grant", "Kernel", "Label",
     "Overdraw", "RobustLedger", "ToolCall", "ToolSpec", "ValueStore", "Verdict", "robust_exposure", "two_lanes",
 ]
-__version__ = "0.5.0a1"
+__version__ = "0.6.0a1"

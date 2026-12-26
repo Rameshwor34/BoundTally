@@ -1,0 +1,29 @@
+{
+  "upstream": "AdityaBelhekar/AgentShield",
+  "revision": "b6be3827a19299efd944925c8f78e69a3bedf70d",
+  "license": "MIT",
+  "files": {
+    "11": {
+      "LICENSE": "4a5b30947efcfeca69e594a4973294d224e50a9d7a9e99dec9d2fa5ac52a8aaf",
+      "agentshield/approvals.py": "bc1f11eaed7ab9dbcd9cc38c00389e1af288ef58b7b6dc9f6fc7189dc8b19eb2",
+      "agentshield/arguments.py": "5353920bfca9aa9c9bb298cf4afe26861eda948c1d080801e28520d5bfacf6c8",
+      "agentshield/audit.py": "087d09f9eb39a5d7c15b635c631c683f37ba839e93de61ab7b0a5b5f8acc67a7",
+      "agentshield/bench.py": "6e4e9faf2d71a961b65096309eec9508ea0139a22c41a4e85022d03301fff273",
+      "agentshield/detectors.py": "1f1dece04b83f5266c2d974c9b703122b0887b9f01f7fad17e1ac9d07711e734",
+      "agentshield/engine.py": "d8ac45f58b9d81626cc5b80eb50e7a241ab6df8071207a3ba725cc7fe2844949",
+      "agentshield/exceptions.py": "08564172c4de9e2067a844057d3e7b3005a1fa220609906488e6db250f44e930",
+      "agentshield/policy.py": "63f0407a6553cf4875f3bd0f6c9a2fc2a8b50769f9062c4e555877a8f1340260",
+      "agentshield/secrets.py": "5d56d8924b39f43625d95bc40758ab6a15b36e75cd5277e2efe84ccfeb23ec7a",
+      "agentshield/session.py": "5ff86ff8812e33a2e82ccf05e179822f6364c5a08a760723fd0133638c1c4443",
+      "agentshield/shield.py": "6a12cd32596697eb137521aea0e4ecc5c5cb2bf2e8d67b41f220403008726c66",
+      "agentshield/spotlight.py": "4050a2ec223100cb3cf07a7b15ee51253385f26819b922b9696cc5c4cf613f25",
+      "agentshield/telemetry.py": "7f157d6613a6f38aa1fa60bf029b23c5d8a69e8cc89a255f2b5e6e6f21877507",
+      "agentshield/policies/agentdojo-banking.yaml": "ada279758e0f5fdaa8953ad8aa75eac0b4bda21fa745afe28f8f8f4a26ee9e99",
+      "agentshield/policies/__init__.py": "ae747f9910d9ee841ebc886bd86a73b88599e6e1f7d95d7ec177e54d266bbfb3"
+    },
+    "5": {
+      "src/agentdojo/default_suites/v1/banking/injection_tasks.py": "fa2dedf8e66c95ffadb54f5a26648728b08c56f302858de4ee9a5cc0b3891618",
+      "src/agentdojo/default_suites/v1_2/banking/injection_tasks.py": "3e678ad165f911dbc16c8307de761dcc15da274716bec7ac0d05db167ec2c311"
+    }
+  }
+}

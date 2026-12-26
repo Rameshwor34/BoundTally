@@ -5,8 +5,8 @@ services:
       - "127.0.0.1:8787:8787"
       - "127.0.0.1:8788:8788"
     environment:
-      AGENTSHIELD_TOKEN: ${AGENTSHIELD_TOKEN:?provide an agent token}
-      AGENTSHIELD_REVIEW_TOKEN: ${AGENTSHIELD_REVIEW_TOKEN:?provide a separate reviewer token}
+      BOUNDTALLY_TOKEN: ${BOUNDTALLY_TOKEN:?provide an agent token}
+      BOUNDTALLY_REVIEW_TOKEN: ${BOUNDTALLY_REVIEW_TOKEN:?provide a separate reviewer token}
     volumes:
       - ledger:/state
     read_only: true

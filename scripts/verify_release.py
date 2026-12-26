@@ -17,9 +17,9 @@ def verify(enterprise=False):
     wanted = {
         f"{PREFIX}-py3-none-any.whl",
         f"{PREFIX}.tar.gz",
-        f"AgentShield-{VERSION}.zip",
-        "AgentShield-lab.zip",
-        "AgentShield-Lab.pyz",
+        f"BoundTally-{VERSION}.zip",
+        "BoundTally-lab.zip",
+        "BoundTally-Lab.pyz",
         "build-inputs.json",
     }
     for row in (DIST / "SHA256SUMS").read_text(encoding="ascii").splitlines():
@@ -30,11 +30,11 @@ def verify(enterprise=False):
     if wanted:
         raise ValueError(f"missing {wanted}")
     inventory = json.loads((DIST / "build-inputs.json").read_text(encoding="utf8"))
-    with ZipFile(DIST / f"AgentShield-{VERSION}.zip") as z:
+    with ZipFile(DIST / f"BoundTally-{VERSION}.zip") as z:
         hashes = {k: hashlib.sha256(z.read(k)).hexdigest() for k in z.namelist()}
         if hashes != inventory["source_sha256"]:
             raise ValueError("source file mismatch")
-    with ZipFile(DIST / "AgentShield-lab.zip") as z:
+    with ZipFile(DIST / "BoundTally-lab.zip") as z:
         if {f for f in z.namelist() if f.startswith(".") or "/" in f or "credential" in f or "live-bounded" in f}:
             raise ValueError("non-public file")
         with z.open("engine.zip") as data, ZipFile(data) as engine:
@@ -50,21 +50,23 @@ def verify(enterprise=False):
 
         wheel = (DIST / f"{PREFIX}-py3-none-any.whl").resolve()
         run("-m", "pip", "install", "--no-index", "--no-deps", str(wheel))
-        run("-m", "agentshield.cli", "conformance", "--json")
-        run("-m", "agentshield.cli", "check-policy", str(Path("examples/finance/policy.toml").resolve()))
-        run("-c", "import agentshield; assert agentshield.__version__==" + repr(VERSION))
+        run("-m", "boundtally.cli", "conformance", "--json")
+        run("-m", "boundtally.cli", "init")
+        run("-m", "boundtally.cli", "inspect", "policy.toml", "--json")
+        run("-m", "boundtally.cli", "check-policy", str(Path("examples/finance/policy.toml").resolve()))
+        run("-c", "import boundtally; assert boundtally.__version__==" + repr(VERSION))
         if enterprise:
-            run("-m", "pip", "install", "agentshield-core[enterprise] @ " + wheel.as_uri())
+            run("-m", "pip", "install", "boundtally[enterprise] @ " + wheel.as_uri())
             run("-m", "pip", "check")
-            run("-m", "agentshield.enterprise.server", "--help")
-            run("-m", "agentshield.enterprise.checkpoint", "--help")
+            run("-m", "boundtally.enterprise.server", "--help")
+            run("-m", "boundtally.enterprise.checkpoint", "--help")
             run(
                 "-m",
-                "agentshield.enterprise.admin",
+                "boundtally.enterprise.admin",
                 "check",
                 str(Path("examples/finance/enterprise-policy.json").resolve()),
             )
-            run("-c", "from agentshield.enterprise.server import UI; assert (UI/'index.html').is_file()")
+            run("-c", "from boundtally.enterprise.server import UI; assert (UI/'index.html').is_file()")
     print("Verified all release digests, source inventory, public archive boundaries and isolated wheel.")
 
 

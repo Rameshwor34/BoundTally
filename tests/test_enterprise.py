@@ -23,10 +23,10 @@ import uvicorn
 from cryptography.hazmat.primitives.asymmetric import rsa
 from pydantic import ValidationError
 
-from agentshield.audit import AuditLog
-from agentshield.enterprise.authority import Authority, Identity, migrate, provision
-from agentshield.enterprise.edge import Edge
-from agentshield.enterprise.model import (
+from boundtally.audit import AuditLog
+from boundtally.enterprise.authority import Authority, Identity, migrate, provision
+from boundtally.enterprise.edge import Edge
+from boundtally.enterprise.model import (
     DAY,
     Evidence,
     Fault,
@@ -40,8 +40,8 @@ from agentshield.enterprise.model import (
     initial,
     price,
 )
-from agentshield.enterprise.server import authenticate, create_app
-from agentshield.reports import verify_report
+from boundtally.enterprise.server import authenticate, create_app
+from boundtally.reports import verify_report
 
 
 @contextmanager
@@ -83,10 +83,10 @@ def policy(**kw):
 
 @pytest.fixture(scope="session")
 def database():
-    owner = os.getenv("AGENTSHIELD_TEST_OWNER")
-    runtime = os.getenv("AGENTSHIELD_TEST_DB")
+    owner = os.getenv("BOUNDTALLY_TEST_OWNER")
+    runtime = os.getenv("BOUNDTALLY_TEST_DB")
     if not owner or not runtime:
-        pytest.skip("requires a dedicated AgentShield test database")
+        pytest.skip("requires a dedicated BoundTally test database")
     migrate(owner)
     return owner, runtime
 
@@ -394,8 +394,8 @@ def test_record_scope_is_enforced_before_review_or_offline_spend(org):
 
 
 def test_differential_ledger(org, tmp_path):
-    from agentshield import Charge, Overdraw, RobustLedger
-    from agentshield.store import SqliteLedger
+    from boundtally import Charge, Overdraw, RobustLedger
+    from boundtally.store import SqliteLedger
 
     a, u = org
     lim = Limits(daily=280, monthly_open=280, open_pct=100)
@@ -450,7 +450,7 @@ def test_journal_and_state_rollback(org, monkeypatch):
 
 
 def test_gateway_over_http_and_concurrent_review(org, tmp_path):
-    from agentshield.enterprise.edge import Remote
+    from boundtally.enterprise.edge import Remote
 
     a, u = org
     rules = policy(questions=1, rho=0)
@@ -500,7 +500,7 @@ def test_revoked_admission_retains_grant(org, tmp_path):
 
 
 def test_actual_hub_outage_and_return(org, tmp_path):
-    from agentshield.enterprise.edge import Remote
+    from boundtally.enterprise.edge import Remote
 
     a, u = org
     cfg = tmp_path / "membership.json"
@@ -562,7 +562,7 @@ def test_store_detects_partial_restore(org):
 
 
 def test_gateway_origin():
-    from agentshield.enterprise.edge import Remote
+    from boundtally.enterprise.edge import Remote
 
     for url in ("http://other.invalid", "http://127.0.0.1:80" + "@other.invalid", "https://host/sub", "https://host?q=1"):
         with pytest.raises(ValueError):
@@ -612,7 +612,7 @@ def test_busy_tenant_does_not_exhaust_another(org, database, tmp_path):
 
 
 def test_simulated_expiry_during_reservation(org, tmp_path, monkeypatch):
-    from agentshield.enterprise import edge
+    from boundtally.enterprise import edge
 
     a, u = org
     timer = [11.0]
@@ -657,7 +657,7 @@ def test_pool_reuse_after_commit_and_rollback(org, database):
 
 
 def test_checkpoint_verification(org, tmp_path):
-    from agentshield.enterprise.checkpoint import capture, save, verify
+    from boundtally.enterprise.checkpoint import capture, save, verify
 
     a, u = org
     tenants = [u("admin").tenant]
@@ -689,7 +689,7 @@ def test_checkpoint_detects_db_rollback(org, database):
 
 
 def test_access_validation_and_redaction(tmp_path):
-    from agentshield.enterprise.config import check_url, read_config
+    from boundtally.enterprise.config import check_url, read_config
 
     path = tmp_path / "config.json"
     dummy = hashlib.sha256(b"example").hexdigest()
@@ -741,20 +741,20 @@ def test_service_refuses_invalid_reload_and_recovers(org, tmp_path):
 
 
 def test_mounted_database_file(tmp_path, monkeypatch):
-    from agentshield.enterprise.config import database_source
+    from boundtally.enterprise.config import database_source
 
     source = tmp_path / "database"
     source.write_text("dbname=test\n")
-    monkeypatch.delenv("AGENTSHIELD_DATABASE", raising=False)
-    monkeypatch.setenv("AGENTSHIELD_DATABASE_FILE", str(source))
+    monkeypatch.delenv("BOUNDTALLY_DATABASE", raising=False)
+    monkeypatch.setenv("BOUNDTALLY_DATABASE_FILE", str(source))
     assert database_source() == "dbname=test"
-    monkeypatch.setenv("AGENTSHIELD_DATABASE", "dbname=other")
+    monkeypatch.setenv("BOUNDTALLY_DATABASE", "dbname=other")
     with pytest.raises(ValueError):
         database_source()
 
 
 def test_legacy_inline_catalog_moves_without_checkpoint_change(org):
-    from agentshield.enterprise.checkpoint import capture
+    from boundtally.enterprise.checkpoint import capture
 
     a, u = org
     view = u("viewer")
@@ -791,7 +791,7 @@ def test_checkpoint_still_covers_separate_policy(org):
 
 
 def test_provision_only_creates_once_and_redacts_dsn(database, tmp_path, capsys):
-    from agentshield.enterprise.admin import main
+    from boundtally.enterprise.admin import main
 
     tenant = "T" + uuid.uuid4().hex
     policy = "examples/finance/enterprise-policy.json"

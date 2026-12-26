@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from agentshield import AuditLog, CapabilitySet, Grant, Kernel, Label, RobustLedger, ToolCall, ValueStore
+from boundtally import AuditLog, CapabilitySet, Grant, Kernel, Label, RobustLedger, ToolCall, ValueStore
 from dealroom.scenarios import pay, share
 from dealroom.world import ADVISER, ATTACKER_ACCOUNT, BUDGET, World
 

@@ -1,4 +1,4 @@
--- Run as the owner of a dedicated, empty AgentShield database.
+-- Run as the owner of a dedicated, empty BoundTally database.
 CREATE TABLE IF NOT EXISTS organizations (
     tenant text PRIMARY KEY, state jsonb NOT NULL
 );

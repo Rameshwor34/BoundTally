@@ -79,7 +79,7 @@ def handler(gateway, token, reviewer=False):
             )
             self.send(
                 200,
-                "<!doctype html><title>AgentShield review</title><h1>Record review</h1>"
+                "<!doctype html><title>BoundTally review</title><h1>Record review</h1>"
                 "<p>Answers affect the whole ledger. No action will be run automatically.</p>"
                 + ("".join(cards) or "<p>No pending questions.</p>")
                 + "<ul>"
@@ -162,11 +162,11 @@ def handler(gateway, token, reviewer=False):
 
 
 def serve(policy, command, port):
-    agent = os.environ.pop("AGENTSHIELD_TOKEN", "")
-    owner = os.environ.pop("AGENTSHIELD_REVIEW_TOKEN", "")
+    agent = os.environ.pop("BOUNDTALLY_TOKEN", "")
+    owner = os.environ.pop("BOUNDTALLY_REVIEW_TOKEN", "")
     if min(len(agent), len(owner)) < 24 or agent == owner or not all(t.isascii() and t.isalnum() for t in (agent, owner)):
         raise ValueError("set distinct alphanumeric agent and reviewer tokens of at least 24 characters")
-    address = "0.0.0.0" if os.environ.get("AGENTSHIELD_CONTAINER") == "1" else "127.0.0.1"
+    address = "0.0.0.0" if os.environ.get("BOUNDTALLY_CONTAINER") == "1" else "127.0.0.1"
     gateway = Gateway(policy, command, client_out=io.StringIO())
     threading.Thread(target=gateway._read_server, daemon=True).start()
     try:

@@ -1,0 +1,68 @@
+# Integrations and migration
+
+Use Python 3.11+ in a fresh virtual environment. The base wheel has no runtime dependencies. For LangChain, LangGraph and the OpenTelemetry API, install the extra from the tagged release.
+
+```sh
+python -m pip install "boundtally[integrations] @ https://github.com/Rameshwor34/BoundTally/releases/download/v0.6.0a1/boundtally-0.6.0a1-py3-none-any.whl"
+boundtally init
+boundtally inspect policy.toml
+boundtally check-policy policy.toml
+```
+
+## Protect a task
+
+This example uses the synthetic policy above, a trusted local state folder and a tool that never moves money. Run it in a new directory.
+
+```python
+from pathlib import Path
+
+from langchain_core.messages import AIMessage
+from langchain_core.tools import tool
+from boundtally.langchain import BoundTallyMiddleware
+from boundtally.policy import load
+from boundtally.session import SessionGuard
+
+@tool
+def pay(account: str, amount: int) -> str:
+    """Record a synthetic payment in cents."""
+    return "simulated"
+
+state = Path(".boundtally")
+state.mkdir(exist_ok=True)
+policy = load("policy.toml", state / "ledger.db")
+guard = SessionGuard(policy.kernel, effects={"pay"}, permitted_effects={"pay"}, max_effects=1)
+middleware = BoundTallyMiddleware(guard)
+node = middleware.tool_node([pay])
+message = AIMessage(content="", tool_calls=[
+    {"name": "pay", "args": {"account": "DEMO-1", "amount": 500}, "id": "demo"}
+])
+print(node.invoke({"messages": [message]})["messages"][0].status)
+```
+
+For LangChain, pass `middleware=[middleware]` to `langchain.agents.create_agent` with the same tools. For LangGraph, attach the node to a graph with message state. Use one enforcement point per dispatch. The [tests](../tests/test_sessions.py) run both the agent and compiled graphs without a model API key.
+
+Create one guard per trusted task. Supply `reads` and `effects` for every tool. Mark data sources using `untrusted` and `sensitive`. Once both labels have been admitted, later effects are refused. A tool can carry both labels. The host supplies `permitted_effects`, a set of one-use grants by tool name. An empty set denies all effects. Omitting the option leaves that restriction off. Apply trusted argument bindings separately. Never infer authorization from model text.
+
+The guard reserves and commits before dispatch. A failed handler still consumes its allowance. Quotas and source labels are in memory and local to this guard. They cannot survive a restart or coordinate multiple workers. The SQLite ledger persists cumulative charges. For multiple machines use the [controller and offline grants](ENTERPRISE.md). Keep agents away from raw tools, direct network access, policy files and state. Place the wrapper nearest the actual handler and forbid later changes to the approved arguments.
+
+For optional traces supply `tracer=trace.get_tracer("my-service")` from `opentelemetry.trace`. Configure your own SDK and exporter. The decision span includes only the verdict, reason code and effect flag. Exporter errors do not authorize or retry a call. The separate kernel audit can include arguments. Store it privately.
+
+## Grade policies in CI
+
+```yaml
+- uses: Rameshwor34/BoundTally@v0.6.0a1
+  with:
+    policy: policy.toml
+    fail-on: medium
+```
+
+Run after checkout and Python setup. Pin the action to a reviewed commit in protected deployments. It runs the six synthetic conformance checks and optionally grades one workspace TOML file, capped at 1 MiB. The CLI equivalent is `boundtally inspect policy.toml --json --fail-on medium`. Grade A means no findings, B means informational findings, C means medium severity and D means high severity. A grade describes these ten checks only. The default high threshold returns status 1 on D. Medium fails on C or D. Never reports without failing on findings. Invalid input returns 2 at every threshold. Inspection skips evidence access. Run `check-policy` separately in a trusted environment to check CSV headers.
+
+## Upgrade the original AgentShield preview
+
+1. Stop workers and take a consistent backup of state, evidence, approvals and any outstanding grants. Keep the same ledger, identities and database roles. Never start a second ledger against the same spending authority.
+2. Install the new package in a clean environment. Change Python imports and console scripts from `agentshield` to `boundtally`, including the hub, database and checkpoint commands. Change environment variable prefixes from `AGENTSHIELD_` to `BOUNDTALLY_`. Keep credentials outside the repository.
+3. Supply the existing ledger directory with `--state`. If omitted, the CLI reuses an existing `.agentshield` directory beside the policy. It refuses to choose if both names exist. New installations use `.boundtally`. The local demo reuses `.agentshield/demo` when present.
+4. Compare reports, outstanding amounts and trusted heads before enabling effects. Wire format IDs, database tenant settings and historical benchmark labels retain their original identifiers. No bulk rewriting of prior decisions is required.
+
+The GitHub repository and Pages URL now use BoundTally. Update external links and pinned action references. For the package index, the maintainer can configure a [pending trusted publisher](https://pypi.org/manage/account/publishing/) for project `boundtally`, owner `Rameshwor34`, repository `BoundTally`, workflow `publish.yml`, environment `pypi`. Review the release and protect the environment before manually dispatching that workflow on the release tag. Supply the lowercase SHA-256 digest of the reviewed `SHA256SUMS` file as the workflow input. No API token is needed in the repository.

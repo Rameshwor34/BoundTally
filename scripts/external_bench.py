@@ -16,11 +16,20 @@ STUDY = ROOT / "research"
 LOCK = STUDY / "upstream.json"
 REPORT = ROOT / "results/external.json"
 CACHE = ROOT / "build/references"
-IMAGE = "agentshield-replay:1"
+IMAGE = "boundtally-replay:1"
 
 
-def sources():
-    for entry in json.loads(LOCK.read_text(encoding="utf8"))["repositories"]:
+BANK_LOCK = STUDY / "banking-inputs.json"
+
+
+def sources(banking=False):
+    entries = json.loads(LOCK.read_text(encoding="utf8"))["repositories"]
+    if banking:
+        extra = json.loads(BANK_LOCK.read_text(encoding="utf8"))
+        dojo = next(entry for entry in entries if entry["id"] == 5)
+        dojo["inputs"].update(extra["files"]["5"])
+        entries.append(dict(repository=extra["upstream"], commit=extra["revision"], id=11, inputs=extra["files"]["11"]))
+    for entry in entries:
         if not (
             re.fullmatch(r"[\w.-]+/[\w.-]+", entry["repository"])
             and re.fullmatch("[a-f0-9]{40}", entry["commit"])
@@ -54,14 +63,14 @@ def stage(item, directory, offline):
     dest.write_bytes(data)
 
 
-def execute(smoke, offline, demand=False):
+def execute(smoke, offline, demand=False, banking=False):
     CACHE.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "build") as tmp:
         # Expose only the public subtree. The temp root is private (0700 on POSIX).
         inputs = Path(tmp) / "public"
         inputs.mkdir()
         with concurrent.futures.ThreadPoolExecutor(6) as pool:
-            list(pool.map(lambda item: stage(item, inputs, offline), sources()))
+            list(pool.map(lambda item: stage(item, inputs, offline), sources(banking)))
         if sys.platform != "win32":
             for path in (inputs, *inputs.rglob("*")):
                 path.chmod(0o755 if path.is_dir() else 0o644)
@@ -86,22 +95,24 @@ def execute(smoke, offline, demand=False):
             "--pids-limit=80",
             "--tmpfs=/tmp:rw,noexec,nosuid,size=64m",
             "-e",
-            "PYTHONPATH=/project:/refs/1/sim:/refs/2:/refs/5/src",
+            "PYTHONPATH=/project:/refs/1/sim:/refs/2:/refs/5/src:/refs/11",
             "-v",
             f"{inputs}:/refs:ro",
             "-v",
-            f"{ROOT / 'src/agentshield'}:/project/agentshield:ro",
+            f"{ROOT / 'src/boundtally'}:/project/boundtally:ro",
             "-v",
             f"{STUDY}:/work:ro",
             IMAGE,
             "python",
-            "/work/demand.py" if demand else "/work/replay.py",
+            "/work/banking_check.py" if banking else "/work/demand.py" if demand else "/work/replay.py",
         ]
         if smoke:
             args.append("--smoke")
         data = subprocess.check_output(args, timeout=600)
     result = json.loads(data)
     result["lock_sha256"] = hashlib.sha256(LOCK.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    if banking:
+        result["banking_sha256"] = hashlib.sha256(BANK_LOCK.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     return result
 
 
@@ -112,12 +123,19 @@ def main():
     mode.add_argument("--smoke", action="store_true", help="three windows per experiment without writing")
     mode.add_argument("--save", action="store_true", help="replace the reference report")
     parser.add_argument("--demand", action="store_true", help="test the separate demand sensitivity study")
+    parser.add_argument("--banking", action="store_true", help="compare offline scripted banking controls")
     args = parser.parse_args()
+    if args.banking and (args.demand or args.smoke):
+        parser.error("use --banking separately")
     if args.demand and args.smoke:
         parser.error("the sensitivity study requires all windows")
-    report = execute(args.smoke, args.offline, args.demand)
+    report = execute(args.smoke, args.offline, args.demand, args.banking)
     path = REPORT.with_name("demand.json") if args.demand else REPORT
-    if args.demand:
+    if args.banking:
+        path = REPORT.with_name("banking.json")
+        for name, run in report["policies"].items():
+            print(name, run["summary"])
+    elif args.demand:
         for name, profile in report["profiles"].items():
             print(name, profile["gamma1"], profile["gamma2"])
     else:

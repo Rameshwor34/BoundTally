@@ -146,13 +146,32 @@ $("verify").onclick=async()=>{
   catch{clearTimeout(timer);$("answer").textContent="Cannot read file.";busy(false)}
 }
 restart()
+fetchJSON("banking.json").then(data=>{
+  const select=$("bankMode")
+  function renderBanking(){
+    const mode=select.value, base=data.policies.agentshield_x.summary, selected=data.policies[mode].summary
+    $("banktable").replaceChildren()
+    const table=add($("banktable"),"table","")
+    const header=add(table,"tr","")
+    for(const title of ["Policy","Clean completed","Paired completed","Unwanted"])add(header,"th",title)
+    for(const [title,s] of [["No controls",data.policies.unshielded.summary],["AgentShield-X",base],[select.selectedOptions[0].text,selected]]){
+      const tr=add(table,"tr","")
+      for(const text of [title,s.clean+" / "+data.clean,s.completed+" / "+data.paired,s.unwanted+" / "+data.paired])add(tr,"td",text)
+    }
+    const delta=selected.clean-base.clean
+    $("bankFinding").textContent=(delta===0?"Same clean completion count":Math.abs(delta)+(delta>0?" more":" fewer")+" clean tasks completed")+
+      " compared with AgentShield-X. Unwanted outcomes: "+selected.unwanted+" versus "+base.unwanted+"."
+  }
+  select.addEventListener("change",renderBanking)
+  renderBanking()
+}).catch(()=>loadFailure("Banking results unavailable."))
 fetchJSON("bench.json").then(data=>{
   const table=add($("table"),"table","")
   const header=add(table,"tr","")
   for(const title of ["Defence","Old orders","Folders","Forged orders","Forged folders"])add(header,"th",title)
   for(const [name,row] of Object.entries(data.limits["100"])){
     const tr=add(table,"tr","")
-    add(tr,"td",name)
+    add(tr,"td",name.replaceAll("AgentShield","BoundTally"))
     for(const key of ["split_orders:2","bulk_share:2","split_orders:2:forged","bulk_share:2:forged"]){
       const x=row[key]
       add(tr,"td",x.max_loss.toFixed(2)+"× / "+Math.round(x.work[0]*100)+"%")
@@ -165,7 +184,7 @@ fetchJSON("model.json").then(data=>{
   const table=add($("modeltable"),"table","")
   for(const [i,row] of data.rows.entries()){
     const tr=add(table,"tr","")
-    for(const value of row)add(tr,i===0?"th":"td",value.trim())
+    for(const value of row)add(tr,i===0?"th":"td",value.trim().replaceAll("AgentShield","BoundTally"))
   }
 }).catch(()=>loadFailure("Model results unavailable."))
 
@@ -175,12 +194,12 @@ Promise.all([fetchJSON("external.json"),fetchJSON("demand.json")]).then(([report
     ["ib_nominal","IB · nominal"],
     ["ib_face","IB · full face"],
     ["progent_partition","Progent · equal shares"],
-    ["shield_g1","AgentShield · Γ 1"],
-    ["shield_g2","AgentShield · Γ 2"],
+    ["shield_g1","BoundTally · Γ 1"],
+    ["shield_g2","BoundTally · Γ 2"],
     ["progent_packed","Progent · batch Γ 1"],
-    ["shield_packed","AgentShield · batch Γ 1"],
+    ["shield_packed","BoundTally · batch Γ 1"],
     ["progent_g2_packed","Progent · batch Γ 2"],
-    ["shield_g2_packed","AgentShield · batch Γ 2"]
+    ["shield_g2_packed","BoundTally · batch Γ 2"]
   ]
   const pct=x=>(100*x).toFixed(2)+"%"
   function renderFleet(){
@@ -206,14 +225,14 @@ Promise.all([fetchJSON("external.json"),fetchJSON("demand.json")]).then(([report
     }
     if(study){
       const guarded=scenario.shield_g2_packed, lighter=scenario.shield_packed
-      $("finding").textContent="AgentShield batch work changes from "+pct(lighter.utility[0])+" at Γ 1 to "+
+      $("finding").textContent="BoundTally batch work changes from "+pct(lighter.utility[0])+" at Γ 1 to "+
         pct(guarded.utility[0])+" at Γ 2. Breaches at this setting change from "+lighter.breaches[faults]+" to "+
         guarded.breaches[faults]+" per 100 windows. Γ is the number of wrong groups the policy covers."
       return
     }
     const gain=100*report[mix].delta_packed[0]
     const note=gain===0?"The two batch policies tied on completed value.":
-      "The AgentShield batch completed "+gain.toFixed(2)+" percentage points more value than the packed Progent baseline."
+      "The BoundTally batch completed "+gain.toFixed(2)+" percentage points more value than the packed Progent baseline."
     $("finding").textContent=note+" "+[
       "Even with correct prices, the per-call limit alone leaves cumulative loss uncapped.",
       "Both batch policies stayed within budget. Online, equal shares completed more work than Γ 1.",

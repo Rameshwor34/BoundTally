@@ -105,7 +105,12 @@ def load(path: str | Path, state: str | Path, audit: AuditLog | None = None) -> 
 
 def _load(path, state, audit):
     path = Path(path)
-    data = _only(tomllib.loads(path.read_text(encoding="utf-8")), TOP, "policy")
+    data = tomllib.loads(path.read_text(encoding="utf-8"))
+    return _compile(data, path, state, audit)
+
+
+def _compile(data, path, state, audit, *, schema_only=False):
+    data = _only(data, TOP, "policy")
     budgets, cfg = data.get("budgets") or {}, _only(data.get("ledger", {}), LEDGER, "[ledger]")
     if not budgets or not data.get("tools"):
         raise PolicyError("the policy needs [budgets] and at least one [tools.NAME]")
@@ -175,12 +180,14 @@ def _load(path, state, audit):
                 _only(item, {"owner", "csv"}, "source")
                 if not all(isinstance(item.get(k), str) and item[k].strip() for k in ("owner", "csv")):
                     raise PolicyError("each source needs an owner and csv")
-                file = (path.parent / item["csv"]).resolve()
+                file = path.parent / item["csv"]
+                if not schema_only:
+                    file = file.resolve()
                 owner = item["owner"].strip().casefold()
                 if file in sources and sources[file] != owner:
                     raise PolicyError("a source cannot have two owners")
                 sources[file] = owner
-                if state is None:
+                if state is None and not schema_only:
                     with file.open(encoding="utf-8-sig", newline="") as f:
                         fields = csv.DictReader(f).fieldnames or []
                     if missing := sorted(required - set(fields)):

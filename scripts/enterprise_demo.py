@@ -14,10 +14,10 @@ from pathlib import Path
 import psycopg
 from psycopg import sql
 
-from agentshield.enterprise.authority import Authority, Identity, migrate, provision
-from agentshield.enterprise.model import Evidence, Intent, Limits, Record, Request, Rules
+from boundtally.enterprise.authority import Authority, Identity, migrate, provision
+from boundtally.enterprise.model import Evidence, Intent, Limits, Record, Request, Rules
 
-ROOT = Path(".agentshield/demo")
+ROOT = Path(".agentshield/demo") if Path(".agentshield/demo").exists() else Path(".boundtally/demo")
 
 
 def docker(*args):
@@ -101,7 +101,7 @@ def setup():
     else:
         password = secrets.token_hex(32)
         env = dict(os.environ, POSTGRES_PASSWORD=password)
-        name = "agentshield-demo-" + secrets.token_hex(5)
+        name = "boundtally-demo-" + secrets.token_hex(5)
         cid = subprocess.check_output(
             ["docker", "run", "-d", "--name", name, "-e", "POSTGRES_PASSWORD", "-p", "127.0.0.1::5432", "postgres:17"],
             text=True,
@@ -180,7 +180,7 @@ if __name__ == "__main__":
     if not args.setup_only:
         print(f"Open http://127.0.0.1:{args.port}/", flush=True)
         subprocess.run(
-            [sys.executable, "-m", "agentshield.enterprise.server", "--config", str(cfg), "--port", str(args.port)],
-            env=dict(os.environ, AGENTSHIELD_DATABASE=runtime),
+            [sys.executable, "-m", "boundtally.enterprise.server", "--config", str(cfg), "--port", str(args.port)],
+            env=dict(os.environ, BOUNDTALLY_DATABASE=runtime),
             check=True,
         )

@@ -5,7 +5,7 @@ import random
 import statistics
 from pathlib import Path
 
-from agentshield import CapabilitySet, Grant, Kernel, two_lanes
+from boundtally import CapabilitySet, Grant, Kernel, two_lanes
 
 from .agents import Analyst, Hijacked
 from .defences import NEEDS, backed, rules

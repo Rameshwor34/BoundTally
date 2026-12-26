@@ -10,7 +10,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from agentshield import Charge, RobustLedger
+from boundtally import Charge, RobustLedger
 
 from .policies import MAIN, shared
 from .scenarios import ATTACKS, N_AGENTS, _bad_first, honest, pay, redirect, share

@@ -200,7 +200,7 @@ function audit(){
     const report=await api("export"), snapshot=report.entries.at(-1).event;
     if(snapshot.source_head!==state.head)throw Error("Journal changed. Refresh before exporting.");
     const a=el("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(report)],{type:"application/json"}));
-    a.download="agentshield-"+state.seq+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+    a.download="boundtally-"+state.seq+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
     result.replaceChildren(el("p","Save the export head through a separate trusted channel."),el("code",report.head));
   }),"primary"),result);
 }

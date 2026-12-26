@@ -24,11 +24,11 @@ limit and still leave budget for the work that was asked for?
 
 ## Two tracks, kept apart
 
-| | AgentShield (this repository) | DealRoom Bench (a later, separate repository) |
+| | BoundTally (this repository) | DealRoom Bench (a later, separate repository) |
 |---|---|---|
 | What | The enforcement engine | A benchmark of long finance tasks that scores loss and honest work together |
-| Seeds here | `src/agentshield` | `src/dealroom` is a development version |
-| Link | Installed as a package, as one baseline among several | Must run without AgentShield |
+| Seeds here | `src/boundtally` | `src/dealroom` is a development version |
+| Link | Installed as a package, as one baseline among several | Must run without BoundTally |
 
 The benchmark must not depend on the engine: a benchmark that needs its author's defence is a weak benchmark.
 

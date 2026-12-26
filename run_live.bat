@@ -29,8 +29,8 @@ if errorlevel 1 goto end
 echo Running %SEEDS% deals with model: %MODEL%. This can take hours. You can close this window and
 echo start again later: it continues where it stopped. Progress is also written to private\live_log.txt
 if not exist private mkdir private
-".venv\Scripts\python.exe" -u -m agentshield.cli live --model %MODEL% --seeds %SEEDS% > private\live_log.txt 2>&1
-".venv\Scripts\python.exe" -u -m agentshield.cli live --model %MODEL% --plan deep --seeds 20 --max-tokens 2048 --out results\live-bounded.json >> private\live_log.txt 2>&1
+".venv\Scripts\python.exe" -u -m boundtally.cli live --model %MODEL% --seeds %SEEDS% > private\live_log.txt 2>&1
+".venv\Scripts\python.exe" -u -m boundtally.cli live --model %MODEL% --plan deep --seeds 20 --max-tokens 2048 --out results\live-bounded.json >> private\live_log.txt 2>&1
 type private\live_log.txt
 :end
 pause

@@ -1,9 +1,41 @@
-name: AgentShield cumulative loss checks
-description: Run six synthetic core checks. Requires Python 3.11 or later.
+name: BoundTally cumulative loss checks
+description: Run six synthetic checks and optionally review a policy. Requires Python 3.11 or later.
+inputs:
+  policy:
+    description: Optional TOML file relative to the workspace. Evidence files are never accessed.
+    required: false
+    default: ""
+  fail-on:
+    description: Minimum finding level for failure (high, medium or never).
+    required: false
+    default: high
 runs:
   using: composite
   steps:
-    - name: Check the bundled AgentShield runtime
+    - name: Check the bundled BoundTally runtime
       shell: bash
       run: |
-        python -I -c 'import os,sys; sys.path.insert(0,os.path.join(os.environ["GITHUB_ACTION_PATH"],"src")); from agentshield.cli import main; sys.exit(main())' conformance --json
+        python -I -c 'import os,sys; sys.path.insert(0,os.path.join(os.environ["GITHUB_ACTION_PATH"],"src")); from boundtally.cli import main; sys.exit(main())' conformance --json
+
+    - name: Grade the selected policy
+      if: inputs.policy != ''
+      shell: bash
+      env:
+        POLICY_PATH: ${{ inputs.policy }}
+        FAIL_LEVEL: ${{ inputs.fail-on }}
+      run: |
+        python -I - <<'PY'
+        import os, sys
+        from pathlib import Path
+        sys.path.insert(0, os.path.join(os.environ["GITHUB_ACTION_PATH"], "src"))
+        from boundtally.cli import main
+        root = Path(os.environ["GITHUB_WORKSPACE"]).resolve()
+        path = (root / os.environ["POLICY_PATH"]).resolve()
+        if not path.is_relative_to(root) or not path.is_file() or path.suffix != ".toml":
+            sys.exit("Expected a TOML policy inside the workspace")
+        level = os.environ["FAIL_LEVEL"]
+        if level not in ("high", "medium", "never"):
+            sys.exit("Invalid fail-on setting")
+        sys.argv = ["boundtally", "inspect", str(path), "--json", "--fail-on", level]
+        sys.exit(main())
+        PY

@@ -1,7 +1,8 @@
 const {chromium}=require("playwright")
 const assert=require("node:assert/strict")
 const fs=require("node:fs")
-const credentials=JSON.parse(fs.readFileSync(".agentshield/demo/credentials.json","utf8"))
+const demoPath=fs.existsSync(".agentshield/demo")?".agentshield/demo/":".boundtally/demo/"
+const credentials=JSON.parse(fs.readFileSync(demoPath+"credentials.json","utf8"))
 async function smoke(channel,width){
   const browser=await chromium.launch({channel})
   try{

@@ -6,7 +6,19 @@ import subprocess
 from pathlib import PurePosixPath
 from zipfile import ZipFile
 
-HIDDEN_DIRS = {"private", ".agentshield", ".git", ".ssh", ".aws", "node_modules", ".venv", "build", "dist", "secrets"}
+HIDDEN_DIRS = {
+    "private",
+    ".boundtally",
+    ".agentshield",
+    ".git",
+    ".ssh",
+    ".aws",
+    "node_modules",
+    ".venv",
+    "build",
+    "dist",
+    "secrets",
+}
 RESTRICTED = re.compile(
     r"(?i)(?:^|[./_-])(?:credentials?|secrets?|fellowship|application[ _-]draft|id_rsa|id_ed25519)(?:[./_ -]|$)"
     r"|\.(?:pdf|docx?|pfx|key|pem|kdbx|p12|sqlite3?|db|dump|pgpass|log|bak|tar|gz|7z|zip|pyz|env)$"

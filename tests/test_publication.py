@@ -22,6 +22,7 @@ guard = runpy.run_path(str(Path(__file__).parents[1] / "scripts" / "check_public
         "notes/proposal.pdf",
         "results/example.sqlite",
         "../test.py",
+        ".boundtally/demo/access.json",
         ".agentshield/demo/access.json",
         "src/notes/fellowship-draft.md",
     ],
@@ -50,10 +51,10 @@ def test_private_contents_do_not_appear_in_errors(body):
 def test_browser_archive_boundaries():
     data = io.BytesIO()
     with ZipFile(data, "w") as z:
-        z.writestr("agentshield/enterprise/server.py", "")
+        z.writestr("boundtally/enterprise/server.py", "")
     with pytest.raises(ValueError):
         guard["check_asset"]("engine.zip", data.getvalue())
-    guard["check"]("src/agentshield/kernel.py", b"def decide(): pass")
+    guard["check"]("src/boundtally/kernel.py", b"def decide(): pass")
 
 def test_ci_uses_pinned_dependencies_and_discards_checkout_credentials():
     workflow = (Path(__file__).parents[1] / ".github/workflows/ci.yml").read_text(encoding="utf8")

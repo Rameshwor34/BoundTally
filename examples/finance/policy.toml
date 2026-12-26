@@ -1,5 +1,5 @@
 # A finance agent that may pay two vendors and send files to one adviser.
-# Try it:  agentshield gateway --policy examples/finance/policy.toml -- python your_mcp_server.py
+# Try it:  boundtally gateway --policy examples/finance/policy.toml -- python your_mcp_server.py
 
 [budgets]                 # the most you accept losing in one window
 money_cents = 5_000_000   # $50,000

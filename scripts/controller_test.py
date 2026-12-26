@@ -13,8 +13,8 @@ import httpx
 import psycopg
 from psycopg import sql
 
-from agentshield.enterprise.authority import migrate, provision
-from agentshield.enterprise.model import Intent, Limits, Record, Request, Rules
+from boundtally.enterprise.authority import migrate, provision
+from boundtally.enterprise.model import Intent, Limits, Record, Request, Rules
 
 ORIGIN = "https://console.example.invalid"
 
@@ -54,11 +54,11 @@ def check(root):
     )
     env = dict(
         os.environ,
-        AGENTSHIELD_ORIGIN=ORIGIN,
-        AGENTSHIELD_CONTROLLER_PORT="0",
-        AGENTSHIELD_ACCESS_FILE=write("access", json.dumps(cfg)),
+        BOUNDTALLY_ORIGIN=ORIGIN,
+        BOUNDTALLY_CONTROLLER_PORT="0",
+        BOUNDTALLY_ACCESS_FILE=write("access", json.dumps(cfg)),
         PG_OWNER_FILE=write("owner", owner),
-        AGENTSHIELD_DATABASE_FILE=write("database", f"postgresql://shield_runtime:{runtime}@db:5432/postgres"),
+        BOUNDTALLY_DATABASE_FILE=write("database", f"postgresql://shield_runtime:{runtime}@db:5432/postgres"),
     )
     override = write(
         "test.yaml",

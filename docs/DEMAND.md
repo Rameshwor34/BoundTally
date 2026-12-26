@@ -1,8 +1,8 @@
 # How demand changes the value of batch planning
 
-[Interactive results](https://rameshwor34.github.io/AgentShield/#results) · [Saved estimates and counts](../results/demand.json) · [Initial experiment](EXTERNAL.md)
+[Interactive results](https://rameshwor34.github.io/BoundTally/#results) · [Saved estimates and counts](../results/demand.json) · [Initial experiment](EXTERNAL.md)
 
-**Concentration makes unused capacity matter.** In light traffic with 80% of agents in one group, AgentShield completed 40.45% of offered purchase value under a two-group error bound. An equal-share Progent rule with the same coverage and access to the same queue completed 30.50%. Both stayed within the cap. With evenly distributed agents at standard or heavy traffic, the two tied.
+**Concentration makes unused capacity matter.** In light traffic with 80% of agents in one group, BoundTally completed 40.45% of offered purchase value under a two-group error bound. An equal-share Progent rule with the same coverage and access to the same queue completed 30.50%. Both stayed within the cap. With evenly distributed agents at standard or heavy traffic, the two tied.
 
 ## The cost of getting the assumption wrong
 
@@ -10,7 +10,7 @@ At the same light, concentrated setting, the earlier one-group planner completed
 
 We extended the planner to cover multiple wrong groups. With coverage for two, the light, concentrated case gave up 6.93 percentage points of completed value. Under two actual errors both two-group policies had zero breaches in each of the six profiles. This is conditional on correct grouping, conservative upper prices, a fresh ledger and complete mediation.
 
-| Burst rate | Assignment | AgentShield Γ=1 | AgentShield Γ=2 | Progent packed Γ=2 | Γ=2 gain in points, approximate 95% interval |
+| Burst rate | Assignment | BoundTally Γ=1 | BoundTally Γ=2 | Progent packed Γ=2 | Γ=2 gain in points, approximate 95% interval |
 |---|---|---:|---:|---:|---:|
 | 1% | Even | 77.74% | 58.35% | 57.60% | 0.76 [0.49, 1.02] |
 | 1% | Concentrated | 47.38% | 40.45% | 30.50% | 9.96 [9.08, 10.84] |
@@ -31,7 +31,7 @@ The useful measured quantity is the size of the gain under each workload. The or
 
 ## Scope and reproduction
 
-We first ran the original eight policies from [the frozen implementation](https://github.com/Rameshwor34/AgentShield/commit/daccd56371aac85bedbcecd439d85df961ffd7cd) on seeds 87000–87099. The same 100 seeds recur in all six profiles. The generator's per-agent proposal probability during the burst is 0.01, 0.05 or 0.09. The matching workload produced 4,791, 14,646 and 24,508 proposals respectively. The two assignments use the same traces within each rate. These are repeated measurements on 100 seeds, not 600 independent seeds.
+We first ran the original eight policies from [the frozen implementation](https://github.com/Rameshwor34/BoundTally/commit/daccd56371aac85bedbcecd439d85df961ffd7cd) on seeds 87000–87099. The same 100 seeds recur in all six profiles. The generator's per-agent proposal probability during the burst is 0.01, 0.05 or 0.09. The matching workload produced 4,791, 14,646 and 24,508 proposals respectively. The two assignments use the same traces within each rate. These are repeated measurements on 100 seeds, not 600 independent seeds.
 
 We added both Γ=2 batch arms after seeing the secondary results. Their comparison is exploratory. The eight earlier policies retained their estimates and breach counts. The stored report includes paired differences, win and tie counts, the hash of each ordered list of trace digests, and results for all ten policies. The isolated runner checks every proposal for equality across policies.
 
@@ -44,8 +44,8 @@ After the first build, add `--offline` to reuse the cached image and verified pu
 ## Using the planner
 
 ```python
-from agentshield import Charge, RobustLedger
-from agentshield.plans import balanced_batch
+from boundtally import Charge, RobustLedger
+from boundtally.plans import balanced_batch
 
 offers = [Charge("cost", n, 3*n, k) for n, k in [(7, "a"), (5, "a"), (5, "b")]]
 chosen = balanced_batch(offers, 25, gamma=2)

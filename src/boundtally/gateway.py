@@ -1,6 +1,6 @@
 """An MCP gateway: the agent talks to this process, and this process talks to the real tool server.
 
-    agentshield gateway --policy policy.toml -- python my_server.py
+    boundtally gateway --policy policy.toml -- python my_server.py
 
 It works on the stdio transport, one JSON message a line. Tools that the policy does not name are hidden and
 refused. A refused call never reaches the server.
@@ -88,7 +88,7 @@ class Gateway:
             if answer and (waiter := self._waiting.pop(key, None)) is not None:
                 waiter.put(message)
                 continue
-            if answer and isinstance(message.get("id"), str) and message["id"].startswith("agentshield-"):
+            if answer and isinstance(message.get("id"), str) and message["id"].startswith("boundtally-"):
                 continue  # came after the timeout
             if answer and key in self._lists:
                 self._lists.discard(key)
@@ -109,7 +109,7 @@ class Gateway:
     def request(self, method, params):
         with self._in:
             self._next += 1
-            key = f"agentshield-{self._next}"
+            key = f"boundtally-{self._next}"
         box = queue.Queue()
         encoded = json.dumps(key)
         self._waiting[encoded] = box
@@ -183,7 +183,7 @@ class Gateway:
                 {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "send one JSON object a line"}}
             )
         method = message.get("method")
-        if isinstance(message.get("id"), str) and message["id"].startswith("agentshield-"):
+        if isinstance(message.get("id"), str) and message["id"].startswith("boundtally-"):
             return self._to_client(
                 {"jsonrpc": "2.0", "id": message["id"], "error": {"code": -32600, "message": "reserved request id"}}
             )

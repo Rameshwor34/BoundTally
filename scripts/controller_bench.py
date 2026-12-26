@@ -1,4 +1,4 @@
-"""Local PostgreSQL admission benchmark for AgentShield. Workload uses synthetic data only."""
+"""Local PostgreSQL admission benchmark for BoundTally. Workload uses synthetic data only."""
 
 import argparse
 import json
@@ -12,9 +12,9 @@ from pathlib import Path
 
 from enterprise_demo import scratch_database, setup
 
-from agentshield.enterprise.authority import Authority, Identity, migrate, provision
-from agentshield.enterprise.model import Intent, Limits, Record, Request, Rules
-from agentshield.reports import verify_report
+from boundtally.enterprise.authority import Authority, Identity, migrate, provision
+from boundtally.enterprise.model import Intent, Limits, Record, Request, Rules
+from boundtally.reports import verify_report
 
 
 def measure(owner, a, n, active, tenants, workers):

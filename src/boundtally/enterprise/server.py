@@ -21,7 +21,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import Field, ValidationError
 
-from agentshield.rpc import decode, request_object
+from boundtally.rpc import decode, request_object
 
 from .authority import Authority, Identity
 from .config import check_url, database_source, read_config
@@ -323,7 +323,7 @@ def main():
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--port", type=int, default=8789)
     parser.add_argument("--bind", default="127.0.0.1")
-    parser.add_argument("--origin", default=os.environ.get("AGENTSHIELD_ORIGIN"))
+    parser.add_argument("--origin", default=os.environ.get("BOUNDTALLY_ORIGIN"))
     parser.add_argument("--pool-size", type=int, choices=range(1, 65), metavar="N", default=12)
     parser.add_argument(
         "--check-config", action="store_true", help="Validate configuration and quit without database access"

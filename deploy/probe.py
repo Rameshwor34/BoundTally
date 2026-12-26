@@ -4,7 +4,7 @@ import http.client
 import os
 from urllib.parse import urlsplit
 
-host = urlsplit(os.environ.get("AGENTSHIELD_ORIGIN", "http://127.0.0.1:8789")).netloc
+host = urlsplit(os.environ.get("BOUNDTALLY_ORIGIN", "http://127.0.0.1:8789")).netloc
 conn = http.client.HTTPConnection("127.0.0.1", 8789, timeout=3)
 try:
     conn.request("GET", "/health", headers={"Host": host})

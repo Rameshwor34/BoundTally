@@ -1,15 +1,15 @@
 # Operating the enterprise preview
 
-AgentShield 0.5.0a1 is a staging build. Its deployment tests use synthetic providers. Do not route live payments to this image. A real rollout still needs independent security and domain review, end-to-end adapter tests, a capacity plan, backup infrastructure and a tested identity provider.
+BoundTally 0.6.0a1 is a staging build. Its deployment tests use synthetic providers. Do not route live payments to this image. A real rollout still needs independent security and domain review, end-to-end adapter tests, a capacity plan, backup infrastructure and a tested identity provider.
 
 ## Provision and upgrade a database
 
 Run these commands on an operator machine with the enterprise package installed. Create a dedicated database and a restricted login named `shield_runtime` first. The database owner and runtime login must be separate. The owner file contains only the provisioning connection string. Keep it outside the application container and the source tree.
 
 ```sh
-agentshield-db check examples/finance/enterprise-policy.json
-agentshield-db migrate --owner-file "$OWNER_FILE"
-agentshield-db provision --owner-file "$OWNER_FILE" --tenant Training examples/finance/enterprise-policy.json
+boundtally-db check examples/finance/enterprise-policy.json
+boundtally-db migrate --owner-file "$OWNER_FILE"
+boundtally-db provision --owner-file "$OWNER_FILE" --tenant Training examples/finance/enterprise-policy.json
 ```
 
 The example authorizes the actor `staging-gateway` on two synthetic records. Create the corresponding membership separately. The check command requires no database and the provision command refuses to replace an existing organization. Use revision-checked policy updates for later changes.
@@ -23,7 +23,7 @@ Use a dedicated PostgreSQL database provisioned as described in the [enterprise 
 The deployment target is Linux amd64. The [controller Dockerfile](../deploy/Dockerfile) pins a Python image by digest and installs the exact wheels in [controller-lock.txt](../deploy/controller-lock.txt) with hash checks. The deployment uses UID and GID 65534, a read-only root, no Linux capabilities, a small temporary filesystem and a loopback port. Its build context allows only controller sources, UI, schema, probe and dependency lock. The legacy root Compose file serves a separate synthetic finance example.
 
 ```sh
-docker build --platform linux/amd64 -f deploy/Dockerfile -t agentshield-controller:0.5.0a1 .
+docker build --platform linux/amd64 -f deploy/Dockerfile -t boundtally-controller:0.6.0a1 .
 python scripts/controller_test.py
 ```
 
@@ -37,21 +37,21 @@ Set the following environment variables in a protected deployment environment.
 
 | Variable | Value |
 |---|---|
-| AGENTSHIELD_ACCESS_FILE | Absolute path to the private JSON membership and adapter file |
-| AGENTSHIELD_DATABASE_FILE | Absolute path to a one-line restricted PostgreSQL DSN, with certificate verification for remote databases |
-| AGENTSHIELD_ORIGIN | The public HTTPS origin exactly as the ingress forwards it, without a path or trailing slash |
-| AGENTSHIELD_CONTROLLER_PORT | Optional host loopback port, default 8789 |
+| BOUNDTALLY_ACCESS_FILE | Absolute path to the private JSON membership and adapter file |
+| BOUNDTALLY_DATABASE_FILE | Absolute path to a one-line restricted PostgreSQL DSN, with certificate verification for remote databases |
+| BOUNDTALLY_ORIGIN | The public HTTPS origin exactly as the ingress forwards it, without a path or trailing slash |
+| BOUNDTALLY_CONTROLLER_PORT | Optional host loopback port, default 8789 |
 
 The two files must be readable by the container identity and inaccessible to other local users. Place them outside the repository. Compose uses secret file mounts. Recreate the service after replacing the host files to avoid retaining a mount of the old inode. Use TLS at a trusted reverse proxy, preserve the Host header, block direct access to the container and do not log authorization headers, credential files, DSNs or request bodies.
 
 ```sh
-agentshield-hub --check-config --config "$AGENTSHIELD_ACCESS_FILE" --origin "$AGENTSHIELD_ORIGIN"
+boundtally-hub --check-config --config "$BOUNDTALLY_ACCESS_FILE" --origin "$BOUNDTALLY_ORIGIN"
 docker compose -f deploy/compose.yaml up --no-build -d
 ```
 
 The check validates the access file without contacting the database or provider. The server also validates it on each authenticated request. A malformed replacement closes access with a generic 503 response. Overlap token hashes on one membership for planned rotation, then remove the old hash. Duplicate actors, duplicate hashes, ambiguous issuer subjects, unknown roles and mixing simulated and external adapters are rejected. Pin the identity provider's HTTPS issuer, audience and RSA public key. The provider must enforce the right organization and subject. Test revocation in staging.
 
-For a native service provide one of AGENTSHIELD_DATABASE_FILE or AGENTSHIELD_DATABASE. Prefer a mounted file. The default pool has zero idle connections at startup and a maximum of twelve per process. Set `--pool-size` between 1 and 64. Allow for the number of replicas, migration tasks and database administration when sizing PostgreSQL. Waiting requests have a four-second checkout deadline and the queue holds at most twice the pool size. Per-request tenant context is transaction-local. Mutations use a row lock. Exports stream the complete journal in batches within a consistent read-only transaction.
+For a native service provide one of BOUNDTALLY_DATABASE_FILE or BOUNDTALLY_DATABASE. Prefer a mounted file. The default pool has zero idle connections at startup and a maximum of twelve per process. Set `--pool-size` between 1 and 64. Allow for the number of replicas, migration tasks and database administration when sizing PostgreSQL. Waiting requests have a four-second checkout deadline and the queue holds at most twice the pool size. Per-request tenant context is transaction-local. Mutations use a row lock. Exports stream the complete journal in batches within a consistent read-only transaction.
 
 ## Health and incident handling
 
@@ -71,7 +71,7 @@ For a protected staging backup, follow this sequence.
 2. Use a separate trusted operator host and the restricted database login. Enumerate every expected organization from the protected inventory. Capture a fresh reference while writes are stopped.
 
 ```sh
-agentshield-checkpoint capture /secure/location/reference.json --tenant Northstar --tenant Summit
+boundtally-checkpoint capture /secure/location/reference.json --tenant Northstar --tenant Summit
 ```
 
 3. The file contains organization IDs, journal positions, heads and state hashes. Keep it protected and independently versioned. The command refuses to overwrite it. A trusted external reference is essential because an older database and its own matching checkpoint can both look internally consistent.
@@ -79,7 +79,7 @@ agentshield-checkpoint capture /secure/location/reference.json --tenant Northsta
 5. Point the operator's runtime connection at the restored database and verify against the independently retained file using the same complete tenant list.
 
 ```sh
-agentshield-checkpoint verify /secure/location/reference.json --tenant Northstar --tenant Summit
+boundtally-checkpoint verify /secure/location/reference.json --tenant Northstar --tenant Summit
 ```
 
 6. Any error must halt reopening. The comparison covers the explicitly supplied tenants. A runtime login cannot discover undisclosed tenants through row security. A match establishes correspondence with the checkpoint at capture time. Later external effects, outstanding grants or a missed tenant still require reconciliation. Confirm that the old primary cannot resume writes before controlled cutover.

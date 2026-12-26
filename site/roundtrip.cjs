@@ -2,10 +2,11 @@
 const {chromium}=require("playwright")
 const assert=require("node:assert/strict")
 const fs=require("node:fs")
+const demoPath=fs.existsSync(".agentshield/demo")?".agentshield/demo/":".boundtally/demo/"
 const lab="http://127.0.0.1:"+(Number(process.argv[2])||8124)+"/"
 const hub="http://127.0.0.1:8789/"
 async function main(){
-  const cfg=JSON.parse(fs.readFileSync(".agentshield/demo/access.json","utf8"))
+  const cfg=JSON.parse(fs.readFileSync(demoPath+"access.json","utf8"))
   assert.equal(cfg.synthetic,true)
   const browser=await chromium.launch({channel:"chrome"})
   try{
@@ -23,7 +24,7 @@ async function main(){
       return route.continue()
     })
     await page.goto(hub)
-    const credentials=JSON.parse(fs.readFileSync(".agentshield/demo/credentials.json","utf8"))
+    const credentials=JSON.parse(fs.readFileSync(demoPath+"credentials.json","utf8"))
     await page.fill("#credential",credentials["Northstar/auditor"])
     await page.press("#credential","Enter")
     await page.getByRole("button",{name:"Audit export"}).click()

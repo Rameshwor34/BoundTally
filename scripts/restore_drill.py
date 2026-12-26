@@ -7,11 +7,11 @@ from pathlib import Path
 
 from enterprise_demo import ROOT, scratch_database, setup
 
-from agentshield.enterprise.authority import Authority, Identity, migrate, provision
-from agentshield.enterprise.checkpoint import capture, save, verify
-from agentshield.enterprise.edge import Edge
-from agentshield.enterprise.model import Fault, Intent, Limits, Record, Request, Rules
-from agentshield.reports import verify_report
+from boundtally.enterprise.authority import Authority, Identity, migrate, provision
+from boundtally.enterprise.checkpoint import capture, save, verify
+from boundtally.enterprise.edge import Edge
+from boundtally.enterprise.model import Fault, Intent, Limits, Record, Request, Rules
+from boundtally.reports import verify_report
 
 
 def drill():

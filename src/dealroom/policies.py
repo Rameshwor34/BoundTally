@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from agentshield import CapabilitySet, Grant, Kernel, RobustLedger, ToolCall
+from boundtally import CapabilitySet, Grant, Kernel, RobustLedger, ToolCall
 
 from .scenarios import N_AGENTS
 from .world import BUDGET, World
