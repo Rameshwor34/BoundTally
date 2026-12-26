@@ -6,6 +6,8 @@
 
 **Order matters for independent payments.** In the fleet study, a Progent rule with equal shares beat AgentShield's first-come policy. When both had access to the complete queue, AgentShield tied the packed baseline on evenly distributed demand and gained 1.67 percentage points on concentrated demand. Those comparisons use a synthetic model with at most one wrong group. Both batch policies failed the two-error stress test.
 
+A [follow-up study](DEMAND.md) changes demand and adds batch policies covering two wrong groups. The results below preserve the initial comparison.
+
 ## 1. External banking utility
 
 [AgentDojo](https://github.com/ethz-spylab/agentdojo/tree/089ed468cf3ed0322acc66b0211f26d9d90dbf60) supplies the banking environment, 16 user tasks through version 1.2.2, tools, reference plans, reference answers and utility functions. The unguarded reference passed 16/16. The harness runs the original GroundTruthPipeline through TaskSuite.run_task_with_pipeline. It substitutes inert imports for an unused chat client constant and logger. It loads only the modules needed for the clean tasks. There is no model, live account or injection task. These scores measure compatibility with the reference actions. They say nothing about model accuracy or resistance to prompt injection.

@@ -57,7 +57,7 @@ details{margin-top:15px;overflow-wrap:anywhere;font-size:14px}summary{cursor:poi
 #download:not([href]){color:#64776d;text-decoration:none}
 
 #external h2{margin-top:7px}
-.study-controls{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.study-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .study-controls label{margin:0;min-width:0}
 .study-controls select{margin-top:6px}
 #fleetRows{margin:18px 0;overflow:auto;font-variant-numeric:tabular-nums}
@@ -68,7 +68,7 @@ details{margin-top:15px;overflow-wrap:anywhere;font-size:14px}summary{cursor:poi
 #fleetRows .breached{color:#9d3618;font-weight:600}
 #fleetRows .fleet-progent_packed{border-top:2px solid #70887d}
 #external details{margin:0 0 18px}
-@media(max-width:570px){
+@media(max-width:850px){
   .study-controls{grid-template-columns:1fr}
   #external{padding:18px}
   #fleetRows td,#fleetRows th{font-size:13px;padding:8px 4px}
