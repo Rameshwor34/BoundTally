@@ -7,6 +7,7 @@
 **0.5.0a1 enterprise preview.** AgentShield checks tool requests against trusted records and shared budgets. DealRoom Bench measures simulated damage and useful work when a finance agent follows planted instructions. Live payment use and independent security review remain outside this preview.
 
 - [Compare AgentDojo, Progent and Irreversibility Budget](docs/EXTERNAL.md) or [inspect all ten references and OWASP coverage](docs/COMPARISONS.md).
+- [Run DealRoom as a ControlArena setting](docs/CONTROL_ARENA.md) with synthetic invoice and disclosure tasks.
 - [Walk through a payment plan](examples/finance/walkthrough.ipynb) and [run the six conformance checks](docs/COMPARISONS.md#run-the-checks).
 - [Start the private operations console](docs/ENTERPRISE.md) with two synthetic organizations, PostgreSQL accounting and a trusted offline gateway.
 - [Build the non-root controller and rehearse recovery](docs/OPERATIONS.md) with external checkpoints and a disposable PostgreSQL restore. See the [load measurements](docs/CONTROLLER_BENCH.md) before sizing a deployment.

@@ -19,6 +19,19 @@ jobs:
       - uses: ./
       - run: python -m ruff check .
       - run: python -m pytest -q
+  control-arena:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check DealRoom tools and scoring against ControlArena
+        run: python scripts/control_arena_check.py
   external:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
