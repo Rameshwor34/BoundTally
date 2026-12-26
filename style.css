@@ -55,3 +55,21 @@ details{margin-top:15px;overflow-wrap:anywhere;font-size:14px}summary{cursor:poi
 #events summary{font-weight:600}
 #source{letter-spacing:.04em}
 #download:not([href]){color:#64776d;text-decoration:none}
+
+#external h2{margin-top:7px}
+.study-controls{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.study-controls label{margin:0;min-width:0}
+.study-controls select{margin-top:6px}
+#fleetRows{margin:18px 0;overflow:auto;font-variant-numeric:tabular-nums}
+#fleetRows th[scope=row]{font-weight:500;width:41%}
+#fleetRows td:last-child,#fleetRows th:last-child{text-align:right;white-space:nowrap}
+#fleetRows meter{max-width:270px;height:14px}
+#fleetRows .within{color:#126454}
+#fleetRows .breached{color:#9d3618;font-weight:600}
+#fleetRows .fleet-progent_packed{border-top:2px solid #70887d}
+#external details{margin:0 0 18px}
+@media(max-width:570px){
+  .study-controls{grid-template-columns:1fr}
+  #external{padding:18px}
+  #fleetRows td,#fleetRows th{font-size:13px;padding:8px 4px}
+}

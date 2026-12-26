@@ -168,3 +168,47 @@ fetchJSON("model.json").then(data=>{
     for(const value of row)add(tr,i===0?"th":"td",value.trim())
   }
 }).catch(()=>loadFailure("Model results unavailable."))
+
+fetchJSON("external.json").then(report=>{
+  const policies=[
+    ["progent_per_call","Progent · per call"],
+    ["ib_nominal","IB · nominal"],
+    ["ib_face","IB · full face"],
+    ["progent_partition","Progent · equal shares"],
+    ["shield_g1","AgentShield · Γ 1"],
+    ["shield_g2","AgentShield · Γ 2"],
+    ["progent_packed","Progent · packed batch"],
+    ["shield_packed","AgentShield · batch"]
+  ]
+  const pct=x=>(100*x).toFixed(2)+"%"
+  function renderFleet(){
+    const scenario=report[$("mix").value], faults=Number($("faults").value)
+    const rows=$("fleetRows")
+    rows.replaceChildren()
+    const table=add(rows,"table","")
+    const heading=add(add(table,"thead",""),"tr","")
+    for(const item of ["Policy","Work","Breaches"])add(heading,"th",item).scope="col"
+    const body=add(table,"tbody","")
+    for(const [id,label] of policies){
+      const record=scenario.summary[id], count=record.breaches[faults]
+      const row=add(body,"tr","","fleet-"+id)
+      add(row,"th",label).scope="row"
+      const work=add(row,"td",pct(record.utility[0]))
+      const meter=add(work,"meter","")
+      meter.value=record.utility[0]
+      meter.setAttribute("aria-label","Completed value")
+      add(row,"td",count+" / "+report.runs,count?"breached":"within")
+    }
+    const gain=100*scenario.delta_packed[0]
+    const note=gain===0?"The two batch policies tied on completed value.":
+      "The AgentShield batch completed "+gain.toFixed(2)+" percentage points more value than the packed Progent baseline."
+    $("finding").textContent=note+" "+[
+      "Even with correct prices, the per-call limit alone leaves cumulative loss uncapped.",
+      "Both batch policies stayed within budget. Online, equal shares completed more work than Γ 1.",
+      "Both batch policies exceeded the limit in all 100 windows. Γ 2 stayed within budget and completed less work."
+    ][faults]
+  }
+  $("mix").addEventListener("change",renderFleet)
+  $("faults").addEventListener("change",renderFleet)
+  renderFleet()
+}).catch(()=>{$("finding").textContent="Comparison unavailable. Open the study for the saved results."})
