@@ -45,6 +45,8 @@ jobs:
           python-version: "3.12"
       - name: Reproduce pinned external task and simulator results
         run: python scripts/external_bench.py
+      - name: Verify light, standard and heavy demand profiles
+        run: python scripts/external_bench.py --offline --demand
   enterprise:
     runs-on: ubuntu-latest
     steps:

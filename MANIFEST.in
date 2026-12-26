@@ -10,7 +10,7 @@ include results/validation.json results/models/qwen2.5-7b.json
 include src/agentshield/enterprise/schema.sql src/agentshield/enterprise/ui/*
 include deploy/Dockerfile deploy/Dockerfile.dockerignore deploy/controller-lock.txt deploy/probe.py deploy/compose.yaml
 include examples/finance/enterprise-policy.json
-include results/controller.json results/external.json action.yml
+include results/controller.json results/external.json results/demand.json action.yml
 include research/*.py research/upstream.json research/Dockerfile
 include research/arena-linux.txt research/arena.Dockerfile research/arena.Dockerfile.dockerignore
 include examples/finance/walkthrough.ipynb

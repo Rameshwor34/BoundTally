@@ -95,3 +95,23 @@ def test_notebook_runs_without_services():
         if cell["cell_type"] == "code":
             assert cell["outputs"] == [] and cell["execution_count"] is None
             exec("".join(cell["source"]), scope)
+
+
+def test_demand_profiles_are_paired_and_respect_the_selected_bound():
+    data = json.loads((ROOT / "results/demand.json").read_text(encoding="utf8"))
+    assert data["lock_sha256"] == REPORT["lock_sha256"]
+    assert data["runs"] == 100 and data["first_seed"] == 87000
+    assert len(data["profiles"]) == 6
+    for rate in ("0.01", "0.05", "0.09"):
+        uniform, skew = (data["profiles"][f"{rate}_{key}"] for key in ("uniform", "skew"))
+        assert uniform["traces_sha256"] == skew["traces_sha256"]
+        assert uniform["proposals"] == skew["proposals"]
+        for entry in (uniform, skew):
+            for gamma, suffix in ((1, "_packed"), (2, "_g2_packed")):
+                shield = entry["policies"]["shield" + suffix]
+                progent = entry["policies"]["progent" + suffix]
+                assert shield["breaches"][gamma] == progent["breaches"][gamma] == 0
+                pair = entry[f"gamma{gamma}"]
+                assert pair["wins"] + pair["ties"] == data["runs"]
+                assert pair["losses"] == 0
+                assert pair["delta"][0] == pytest.approx(shield["utility"][0] - progent["utility"][0], abs=0.0000016)

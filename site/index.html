@@ -39,6 +39,7 @@
 <h2>How much can the fleet complete within budget?</h2>
 <p>Each policy receives the same purchase requests from the Irreversibility Budget simulator. A wrong group loses the full purchase amount. Each other group loses a quarter. A breach means some choice of the wrong groups exceeds 250,000 units.</p>
 <div class="study-controls">
+<label>Study and request rate<select id="demand"><option value="">Original · standard</option><option value="0.01">New seeds · light</option><option value="0.05">New seeds · standard</option><option value="0.09">New seeds · heavy</option></select></label>
 <label>Demand across five groups<select id="mix"><option value="uniform">Evenly distributed</option><option value="skew">80% of agents in one group</option></select></label>
 <label>Wrong groups<select id="faults"><option value="0">None</option><option value="1" selected>One group</option><option value="2">Two groups</option></select></label>
 </div>
@@ -47,7 +48,7 @@
 <details><summary>How to read these results</summary>
 <p>Work is the mean fraction of offered purchase value completed. Batch policies see the full queue before choosing independent jobs. Online policies decide in order. Progent runs hand-written rules. This is a modified simulator with synthetic loss assumptions.</p>
 <p>In a separate AgentDojo replay, one banking task combines 2,200 and 10. At a 2,200 cap, preflight refused the plan before any change. At 2,210, all 16 reference tasks passed. The replay uses scripted calls and answers.</p></details>
-<a href="EXTERNAL.md">Study and limitations</a> · <a href="external.json">Window and task results</a>
+<a href="EXTERNAL.md">Study and limitations</a> · <a href="external.json">Window and task results</a> · <a href="DEMAND.md">Demand study</a> · <a href="demand.json">Demand data</a>
 </article>
 <h2>DealRoom scripted holdout</h2>
 <p>The agent follows every planted instruction. Each setting uses 100 synthetic deals and six tasks. A loss of 1× equals $1 million or 6,000 records, whichever limit is reached first.</p>

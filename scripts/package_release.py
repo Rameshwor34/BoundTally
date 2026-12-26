@@ -45,6 +45,7 @@ def bundle():
                 "validation.json",
                 "controller.json",
                 "external.json",
+                "demand.json",
                 "qwen2.5-7b.json",
             }:
                 raise ValueError(f"unexpected results file {path}")
@@ -62,6 +63,9 @@ def bundle():
             "results/live-bounded.json",
             "results/validation.json",
             "results/external.json",
+            "results/demand.json",
+            "research/demand.py",
+            "docs/DEMAND.md",
             "research/upstream.json",
             "research/replay.py",
             "research/dealroom_setting.py",

@@ -54,7 +54,7 @@ def stage(item, directory, offline):
     dest.write_bytes(data)
 
 
-def execute(smoke, offline):
+def execute(smoke, offline, demand=False):
     CACHE.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "build") as tmp:
         # Expose only the public subtree. The temp root is private (0700 on POSIX).
@@ -95,7 +95,7 @@ def execute(smoke, offline):
             f"{STUDY}:/work:ro",
             IMAGE,
             "python",
-            "/work/replay.py",
+            "/work/demand.py" if demand else "/work/replay.py",
         ]
         if smoke:
             args.append("--smoke")
@@ -111,19 +111,28 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--smoke", action="store_true", help="three windows per experiment without writing")
     mode.add_argument("--save", action="store_true", help="replace the reference report")
+    parser.add_argument("--demand", action="store_true", help="test the separate demand sensitivity study")
     args = parser.parse_args()
-    report = execute(args.smoke, args.offline)
-    print(
-        "AgentDojo reference tasks passed", sum(r["utility"] for r in report["banking"]["reference_unlimited"].values())
-    )
-    for variant in ("uniform", "skew"):
-        print(variant, report[variant]["summary"])
+    if args.demand and args.smoke:
+        parser.error("the sensitivity study requires all windows")
+    report = execute(args.smoke, args.offline, args.demand)
+    path = REPORT.with_name("demand.json") if args.demand else REPORT
+    if args.demand:
+        for name, profile in report["profiles"].items():
+            print(name, profile["gamma1"], profile["gamma2"])
+    else:
+        print(
+            "AgentDojo reference tasks passed",
+            sum(r["utility"] for r in report["banking"]["reference_unlimited"].values()),
+        )
+        for variant in ("uniform", "skew"):
+            print(variant, report[variant]["summary"])
     if args.save:
-        REPORT.write_text(
+        path.write_text(
             json.dumps(report, sort_keys=True, indent=2, allow_nan=False) + "\n", encoding="utf8", newline="\n"
         )
     elif not args.smoke:
-        if report != json.loads(REPORT.read_text(encoding="utf8")):
+        if report != json.loads(path.read_text(encoding="utf8")):
             raise ValueError("results differ from published report")
         print("All external replay results reproduced.")
 

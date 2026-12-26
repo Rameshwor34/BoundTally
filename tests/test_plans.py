@@ -91,11 +91,12 @@ def test_bad_batch_cannot_pollute_ledger():
     st.integers(1, 5),
     st.integers(1, 5),
 )
-def test_planner_matches_exhaustive_common_ceiling(items, budget, n, d):
+@pytest.mark.parametrize("gamma", [1, 2, 3, None])
+def test_planner_matches_exhaustive_common_ceiling(gamma, items, budget, n, d):
     charges = [Charge("cost", v * n, v * d, k) for v, k in items]
-    selected = balanced_batch(charges, budget)
+    selected = balanced_batch(charges, budget, gamma=gamma)
     assert tuple(sorted(set(selected))) == selected
-    ledger = RobustLedger("task", {"cost": budget}, 1)
+    ledger = RobustLedger("task", {"cost": budget}, gamma)
     ledger.commit(ledger.reserve(charges[i] for i in selected))
     reachable = {k: {0} for k in "abc"}
     for v, k in items:
@@ -103,7 +104,7 @@ def test_planner_matches_exhaustive_common_ceiling(items, budget, n, d):
     best = 0
     for cap in set.union(*reachable.values()):
         totals = [max(v for v in possible if v <= cap) for possible in reachable.values()]
-        if n * sum(totals) + d * max(totals) <= budget:
+        if n * sum(totals) + d * sum(sorted(totals, reverse=True)[:gamma]) <= budget:
             best = max(best, sum(totals))
     assert sum(items[i][0] for i in selected) == best
 
@@ -119,6 +120,9 @@ def test_planner_limits_and_scope():
     ):
         with pytest.raises(ValueError):
             balanced_batch(batch, 10**10)
+    for invalid in (-1, 0, True, 1.5):
+        with pytest.raises(ValueError):
+            balanced_batch([x], 50, gamma=invalid)
     assert balanced_batch([x], 10**10) == (0,)
 
 

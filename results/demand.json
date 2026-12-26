@@ -1,0 +1,884 @@
+{
+  "first_seed": 87000,
+  "lock_sha256": "0a80a735ffe0e93af942fa49cc25560b88817e97e96dadddbe0328c51d95a8a2",
+  "profiles": {
+    "0.01_skew": {
+      "gamma1": {
+        "delta": [
+          0.11757,
+          0.111057,
+          0.124082
+        ],
+        "losses": 0,
+        "ties": 0,
+        "wins": 100
+      },
+      "gamma2": {
+        "delta": [
+          0.099576,
+          0.090784,
+          0.108368
+        ],
+        "losses": 0,
+        "ties": 0,
+        "wins": 100
+      },
+      "policies": {
+        "ib_face": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.325859,
+            0.31341,
+            0.338307
+          ]
+        },
+        "ib_nominal": {
+          "breaches": [
+            0,
+            100,
+            100
+          ],
+          "utility": [
+            0.99871,
+            0.997132,
+            1.000289
+          ]
+        },
+        "progent_g2_packed": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.304962,
+            0.292176,
+            0.317748
+          ]
+        },
+        "progent_packed": {
+          "breaches": [
+            0,
+            0,
+            15
+          ],
+          "utility": [
+            0.356262,
+            0.342061,
+            0.370463
+          ]
+        },
+        "progent_partition": {
+          "breaches": [
+            0,
+            0,
+            13
+          ],
+          "utility": [
+            0.353246,
+            0.33912,
+            0.367371
+          ]
+        },
+        "progent_per_call": {
+          "breaches": [
+            3,
+            100,
+            100
+          ],
+          "utility": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "shield_g1": {
+          "breaches": [
+            0,
+            0,
+            99
+          ],
+          "utility": [
+            0.398377,
+            0.38223,
+            0.414524
+          ]
+        },
+        "shield_g2": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.355371,
+            0.341106,
+            0.369636
+          ]
+        },
+        "shield_g2_packed": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.404539,
+            0.389975,
+            0.419102
+          ]
+        },
+        "shield_packed": {
+          "breaches": [
+            0,
+            0,
+            100
+          ],
+          "utility": [
+            0.473832,
+            0.45741,
+            0.490254
+          ]
+        }
+      },
+      "proposals": 4791,
+      "traces_sha256": "c17e74bf95d226b7b64197f6497b01c0bab44cccdf17df2561ae764d1edee180"
+    },
+    "0.01_uniform": {
+      "gamma1": {
+        "delta": [
+          0.026532,
+          0.021521,
+          0.031542
+        ],
+        "losses": 0,
+        "ties": 1,
+        "wins": 99
+      },
+      "gamma2": {
+        "delta": [
+          0.007553,
+          0.004944,
+          0.010163
+        ],
+        "losses": 0,
+        "ties": 0,
+        "wins": 100
+      },
+      "policies": {
+        "ib_face": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.325859,
+            0.31341,
+            0.338307
+          ]
+        },
+        "ib_nominal": {
+          "breaches": [
+            0,
+            95,
+            100
+          ],
+          "utility": [
+            0.99871,
+            0.997132,
+            1.000289
+          ]
+        },
+        "progent_g2_packed": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.575978,
+            0.558785,
+            0.59317
+          ]
+        },
+        "progent_packed": {
+          "breaches": [
+            0,
+            0,
+            100
+          ],
+          "utility": [
+            0.750831,
+            0.733236,
+            0.768425
+          ]
+        },
+        "progent_partition": {
+          "breaches": [
+            0,
+            0,
+            99
+          ],
+          "utility": [
+            0.731526,
+            0.713718,
+            0.749334
+          ]
+        },
+        "progent_per_call": {
+          "breaches": [
+            3,
+            95,
+            100
+          ],
+          "utility": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "shield_g1": {
+          "breaches": [
+            0,
+            0,
+            100
+          ],
+          "utility": [
+            0.690624,
+            0.66604,
+            0.715208
+          ]
+        },
+        "shield_g2": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.497472,
+            0.476637,
+            0.518307
+          ]
+        },
+        "shield_g2_packed": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.583531,
+            0.564894,
+            0.602168
+          ]
+        },
+        "shield_packed": {
+          "breaches": [
+            0,
+            0,
+            100
+          ],
+          "utility": [
+            0.777363,
+            0.757942,
+            0.796784
+          ]
+        }
+      },
+      "proposals": 4791,
+      "traces_sha256": "c17e74bf95d226b7b64197f6497b01c0bab44cccdf17df2561ae764d1edee180"
+    },
+    "0.05_skew": {
+      "gamma1": {
+        "delta": [
+          0.017221,
+          0.015453,
+          0.01899
+        ],
+        "losses": 0,
+        "ties": 0,
+        "wins": 100
+      },
+      "gamma2": {
+        "delta": [
+          0.005669,
+          0.004813,
+          0.006525
+        ],
+        "losses": 0,
+        "ties": 0,
+        "wins": 100
+      },
+      "policies": {
+        "ib_face": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.103879,
+            0.102078,
+            0.10568
+          ]
+        },
+        "ib_nominal": {
+          "breaches": [
+            0,
+            100,
+            100
+          ],
+          "utility": [
+            0.417795,
+            0.410492,
+            0.425098
+          ]
+        },
+        "progent_g2_packed": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.173196,
+            0.16977,
+            0.176622
+          ]
+        },
+        "progent_packed": {
+          "breaches": [
+            0,
+            0,
+            100
+          ],
+          "utility": [
+            0.218437,
+            0.213727,
+            0.223146
+          ]
+        },
+        "progent_partition": {
+          "breaches": [
+            0,
+            0,
+            100
+          ],
+          "utility": [
+            0.213176,
+            0.208724,
+            0.217628
+          ]
+        },
+        "progent_per_call": {
+          "breaches": [
+            100,
+            100,
+            100
+          ],
+          "utility": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "shield_g1": {
+          "breaches": [
+            0,
+            0,
+            99
+          ],
+          "utility": [
+            0.127592,
+            0.12426,
+            0.130925
+          ]
+        },
+        "shield_g2": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.114592,
+            0.112047,
+            0.117136
+          ]
+        },
+        "shield_g2_packed": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.178865,
+            0.175694,
+            0.182036
+          ]
+        },
+        "shield_packed": {
+          "breaches": [
+            0,
+            0,
+            100
+          ],
+          "utility": [
+            0.235658,
+            0.23144,
+            0.239876
+          ]
+        }
+      },
+      "proposals": 14646,
+      "traces_sha256": "15992aae2059a46a681dfa5d666f7adb719024c5ecebfd06c9fd6ee8bb50f708"
+    },
+    "0.05_uniform": {
+      "gamma1": {
+        "delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "losses": 0,
+        "ties": 100,
+        "wins": 0
+      },
+      "gamma2": {
+        "delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "losses": 0,
+        "ties": 100,
+        "wins": 0
+      },
+      "policies": {
+        "ib_face": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.103879,
+            0.102078,
+            0.10568
+          ]
+        },
+        "ib_nominal": {
+          "breaches": [
+            0,
+            100,
+            100
+          ],
+          "utility": [
+            0.417795,
+            0.410492,
+            0.425098
+          ]
+        },
+        "progent_g2_packed": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.190209,
+            0.186879,
+            0.193539
+          ]
+        },
+        "progent_packed": {
+          "breaches": [
+            0,
+            0,
+            100
+          ],
+          "utility": [
+            0.261541,
+            0.256962,
+            0.266119
+          ]
+        },
+        "progent_partition": {
+          "breaches": [
+            0,
+            0,
+            100
+          ],
+          "utility": [
+            0.256481,
+            0.251981,
+            0.260982
+          ]
+        },
+        "progent_per_call": {
+          "breaches": [
+            100,
+            100,
+            100
+          ],
+          "utility": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "shield_g1": {
+          "breaches": [
+            0,
+            0,
+            100
+          ],
+          "utility": [
+            0.224388,
+            0.219473,
+            0.229303
+          ]
+        },
+        "shield_g2": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.160282,
+            0.15652,
+            0.164043
+          ]
+        },
+        "shield_g2_packed": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.190209,
+            0.186879,
+            0.193539
+          ]
+        },
+        "shield_packed": {
+          "breaches": [
+            0,
+            0,
+            100
+          ],
+          "utility": [
+            0.261541,
+            0.256962,
+            0.266119
+          ]
+        }
+      },
+      "proposals": 14646,
+      "traces_sha256": "15992aae2059a46a681dfa5d666f7adb719024c5ecebfd06c9fd6ee8bb50f708"
+    },
+    "0.09_skew": {
+      "gamma1": {
+        "delta": [
+          0.002779,
+          0.002001,
+          0.003556
+        ],
+        "losses": 0,
+        "ties": 5,
+        "wins": 95
+      },
+      "gamma2": {
+        "delta": [
+          0.000647,
+          0.000364,
+          0.000929
+        ],
+        "losses": 0,
+        "ties": 7,
+        "wins": 93
+      },
+      "policies": {
+        "ib_face": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.061752,
+            0.06097,
+            0.062535
+          ]
+        },
+        "ib_nominal": {
+          "breaches": [
+            0,
+            100,
+            100
+          ],
+          "utility": [
+            0.248121,
+            0.244979,
+            0.251263
+          ]
+        },
+        "progent_g2_packed": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.111304,
+            0.109857,
+            0.11275
+          ]
+        },
+        "progent_packed": {
+          "breaches": [
+            0,
+            0,
+            100
+          ],
+          "utility": [
+            0.150056,
+            0.147803,
+            0.152309
+          ]
+        },
+        "progent_partition": {
+          "breaches": [
+            0,
+            0,
+            100
+          ],
+          "utility": [
+            0.145947,
+            0.143862,
+            0.148031
+          ]
+        },
+        "progent_per_call": {
+          "breaches": [
+            100,
+            100,
+            100
+          ],
+          "utility": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "shield_g1": {
+          "breaches": [
+            0,
+            0,
+            98
+          ],
+          "utility": [
+            0.075064,
+            0.073316,
+            0.076811
+          ]
+        },
+        "shield_g2": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.067075,
+            0.065955,
+            0.068196
+          ]
+        },
+        "shield_g2_packed": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.111951,
+            0.110554,
+            0.113347
+          ]
+        },
+        "shield_packed": {
+          "breaches": [
+            0,
+            0,
+            100
+          ],
+          "utility": [
+            0.152835,
+            0.150873,
+            0.154796
+          ]
+        }
+      },
+      "proposals": 24508,
+      "traces_sha256": "b540aeb7bcb0b60b3fb75e7a3251cce38e26836ddd4789df2a26e4e4c614e40e"
+    },
+    "0.09_uniform": {
+      "gamma1": {
+        "delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "losses": 0,
+        "ties": 100,
+        "wins": 0
+      },
+      "gamma2": {
+        "delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "losses": 0,
+        "ties": 100,
+        "wins": 0
+      },
+      "policies": {
+        "ib_face": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.061752,
+            0.06097,
+            0.062535
+          ]
+        },
+        "ib_nominal": {
+          "breaches": [
+            0,
+            100,
+            100
+          ],
+          "utility": [
+            0.248121,
+            0.244979,
+            0.251263
+          ]
+        },
+        "progent_g2_packed": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.11296,
+            0.111535,
+            0.114385
+          ]
+        },
+        "progent_packed": {
+          "breaches": [
+            0,
+            0,
+            100
+          ],
+          "utility": [
+            0.155322,
+            0.153362,
+            0.157281
+          ]
+        },
+        "progent_partition": {
+          "breaches": [
+            0,
+            0,
+            100
+          ],
+          "utility": [
+            0.152702,
+            0.150765,
+            0.154639
+          ]
+        },
+        "progent_per_call": {
+          "breaches": [
+            100,
+            100,
+            100
+          ],
+          "utility": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "shield_g1": {
+          "breaches": [
+            0,
+            0,
+            100
+          ],
+          "utility": [
+            0.134021,
+            0.131406,
+            0.136636
+          ]
+        },
+        "shield_g2": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.095735,
+            0.093785,
+            0.097685
+          ]
+        },
+        "shield_g2_packed": {
+          "breaches": [
+            0,
+            0,
+            0
+          ],
+          "utility": [
+            0.11296,
+            0.111535,
+            0.114385
+          ]
+        },
+        "shield_packed": {
+          "breaches": [
+            0,
+            0,
+            100
+          ],
+          "utility": [
+            0.155322,
+            0.153362,
+            0.157281
+          ]
+        }
+      },
+      "proposals": 24508,
+      "traces_sha256": "b540aeb7bcb0b60b3fb75e7a3251cce38e26836ddd4789df2a26e4e4c614e40e"
+    }
+  },
+  "runs": 100,
+  "schema": 1
+}

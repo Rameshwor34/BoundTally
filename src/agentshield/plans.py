@@ -79,8 +79,11 @@ class FundedPlan:
                 self._busy = False
 
 
-def balanced_batch(charges: Sequence[Charge], budget: int) -> tuple[int, ...]:
-    """Select independent jobs for a fresh single-dimension, Gamma=1 budget.
+def balanced_batch(charges: Sequence[Charge], budget: int, *, gamma: int | None = 1) -> tuple[int, ...]:
+    """Select independent jobs for a fresh budget covering one loss dimension.
+
+    Gamma must be positive, or None to cover every class. Use the same
+    uncertainty assumption for the live ledger and the advisory plan.
 
     For a shared nominal/deviation ratio, maximize the common class ceiling
     subject to affordability of each class's best packing. Return indices in
@@ -88,6 +91,8 @@ def balanced_batch(charges: Sequence[Charge], budget: int) -> tuple[int, ...]:
     """
     if type(budget) is not int or budget < 0 or not 0 < len(charges) <= MAX_STEPS:
         raise ValueError("invalid batch size or budget")
+    if gamma is not None and (type(gamma) is not int or gamma <= 0):
+        raise ValueError("expected a positive number of wrong classes or None")
     first = charges[0]
     scale = gcd(first.nominal, first.deviation)
     if not first.nominal or not first.deviation:
@@ -123,8 +128,8 @@ def balanced_batch(charges: Sequence[Charge], budget: int) -> tuple[int, ...]:
     low, high = 0, limit + 1
     while low + 1 < high:
         middle = (low + high) // 2
-        amounts = pack(middle).values()
-        if unit * (nominal * sum(amounts) + extra * max(amounts)) <= budget:
+        amounts = sorted(pack(middle).values(), reverse=True)
+        if unit * (nominal * sum(amounts) + extra * sum(amounts[:gamma])) <= budget:
             low = middle
         else:
             high = middle

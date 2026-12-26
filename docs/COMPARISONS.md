@@ -49,6 +49,6 @@ The identifiers follow the [OWASP 2026 list](https://genai.owasp.org/top-10-for-
 
 ## Adoption boundaries
 
-Use a fixed plan for dependent steps with trusted, complete prices. Use the batch selector for independent, interchangeable jobs with the same price ratio and one possible wrong group. It returns indices only. Always submit those jobs to the actual enforcement path. Neither core utility grants an offline budget. Enterprise gateways continue to require an explicit central allocation before a disconnect.
+Use a fixed plan for dependent steps with trusted, complete prices. Use the batch selector for independent, interchangeable jobs with the same price ratio. Set [the wrong-group limit](DEMAND.md) to match the enforcing ledger. The planner returns indices only. Always submit those jobs to the actual enforcement path. Neither core utility grants an offline budget. Enterprise gateways continue to require an explicit central allocation before a disconnect.
 
 For stronger evidence, freeze an unseen workload and price model before running it, compare equivalent online or batch access, vary correlation and class counts, and evaluate with independent reviewers. The [measured results](EXTERNAL.md) include the losing comparisons and the cases where our assumptions fail.

@@ -101,20 +101,22 @@ class Arm:
     def __init__(self, name, paired, skew):
         self.name = name
         self.skew = skew
+        gamma = 2 if "_g2" in name else 1
+        self.share = 4 * BUDGET // (GROUPS + 3 * gamma)
         if name.endswith("_packed"):
             charges = [Charge("loss", v // 4, 3 * v // 4, str(self.class_of(i))) for i, v in paired]
-            if name == "shield_packed":
-                self.selection = set(balanced_batch(charges, BUDGET))
+            if name.startswith("shield"):
+                self.selection = set(balanced_batch(charges, BUDGET, gamma=gamma))
             else:
                 self.selection = set()
                 for group in range(GROUPS):
                     indices = [j for j, c in enumerate(charges) if c.cls == str(group)]
                     if indices:
-                        chosen = balanced_batch([charges[j] for j in indices], 4 * BUDGET // (GROUPS + 3))
+                        chosen = balanced_batch([charges[j] for j in indices], self.share)
                         self.selection.update(indices[j] for j in chosen)
         self.demands = []
         self.accepted = Counter()
-        self.shield = RobustLedger("fleet", {"loss": BUDGET}, gamma=2 if name == "shield_g2" else 1)
+        self.shield = RobustLedger("fleet", {"loss": BUDGET}, gamma=gamma)
         self.nominal = 0
         tool.security_policy = {"purchase": [(100, 0, {"face": self.within_limit}, 0)]}
 
@@ -124,10 +126,8 @@ class Arm:
         return principal % GROUPS
 
     def within_limit(self, face):
-        if self.name in ("progent_partition", "progent_packed"):
-            # Equal allocation under the same one-bad-group assumption.
-            # A class can spend B / (1 + (G - 1)/4) of face.
-            return self.accepted[self.group] + face <= 4 * BUDGET // (GROUPS + 3)
+        if self.name in ("progent_partition", "progent_packed", "progent_g2_packed"):
+            return self.accepted[self.group] + face <= self.share
         return 0 < face <= fleetsim.P["value_cap"]
 
     def price(self, face):
@@ -185,13 +185,13 @@ def estimate(samples):
     return [round(x, 6) for x in (m, m - error, m + error)]
 
 
-def grouped(runs, skew=False):
+def grouped(runs, skew=False, *, first_seed=41000, arms=ARMS):
     scope = grouped_simulator()
     rows = []
-    for seed in range(41000, 41000 + runs):
+    for seed in range(first_seed, first_seed + runs):
         paired = None
         results = {}
-        for name in ARMS:
+        for name in arms:
             scope["arm"] = arm = Arm(name, paired, skew)
             stats = scope["simulate"](seed, regime="budget")
             if paired is not None and paired != arm.demands:
@@ -208,7 +208,7 @@ def grouped(runs, skew=False):
             )
         )
     summary, util = {}, {}
-    for name in ARMS:
+    for name in arms:
         policy = [r["policies"][name] for r in rows]
         util[name] = [r["policies"][name]["face"] / r["offered"] for r in rows]
         summary[name] = dict(
@@ -216,7 +216,7 @@ def grouped(runs, skew=False):
         )
     paired_delta = {
         name: estimate([x - y for x, y in zip(util["shield_g1"], util[name], strict=True)])
-        for name in ARMS
+        for name in arms
         if name != "shield_g1"
     }
     packed_delta = estimate([x - y for x, y in zip(util["shield_packed"], util["progent_packed"], strict=True)])

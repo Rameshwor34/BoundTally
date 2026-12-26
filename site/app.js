@@ -169,7 +169,7 @@ fetchJSON("model.json").then(data=>{
   }
 }).catch(()=>loadFailure("Model results unavailable."))
 
-fetchJSON("external.json").then(report=>{
+Promise.all([fetchJSON("external.json"),fetchJSON("demand.json")]).then(([report,demand])=>{
   const policies=[
     ["progent_per_call","Progent · per call"],
     ["ib_nominal","IB · nominal"],
@@ -177,12 +177,16 @@ fetchJSON("external.json").then(report=>{
     ["progent_partition","Progent · equal shares"],
     ["shield_g1","AgentShield · Γ 1"],
     ["shield_g2","AgentShield · Γ 2"],
-    ["progent_packed","Progent · packed batch"],
-    ["shield_packed","AgentShield · batch"]
+    ["progent_packed","Progent · batch Γ 1"],
+    ["shield_packed","AgentShield · batch Γ 1"],
+    ["progent_g2_packed","Progent · batch Γ 2"],
+    ["shield_g2_packed","AgentShield · batch Γ 2"]
   ]
   const pct=x=>(100*x).toFixed(2)+"%"
   function renderFleet(){
-    const scenario=report[$("mix").value], faults=Number($("faults").value)
+    const mix=$("mix").value, rate=$("demand").value, faults=Number($("faults").value)
+    const study=rate?demand.profiles[rate+"_"+mix]:null
+    const scenario=study?study.policies:report[mix].summary
     const rows=$("fleetRows")
     rows.replaceChildren()
     const table=add(rows,"table","")
@@ -190,7 +194,8 @@ fetchJSON("external.json").then(report=>{
     for(const item of ["Policy","Work","Breaches"])add(heading,"th",item).scope="col"
     const body=add(table,"tbody","")
     for(const [id,label] of policies){
-      const record=scenario.summary[id], count=record.breaches[faults]
+      if(!study && id.endsWith("g2_packed"))continue
+      const record=scenario[id], count=record.breaches[faults]
       const row=add(body,"tr","","fleet-"+id)
       add(row,"th",label).scope="row"
       const work=add(row,"td",pct(record.utility[0]))
@@ -199,7 +204,14 @@ fetchJSON("external.json").then(report=>{
       meter.setAttribute("aria-label","Completed value")
       add(row,"td",count+" / "+report.runs,count?"breached":"within")
     }
-    const gain=100*scenario.delta_packed[0]
+    if(study){
+      const guarded=scenario.shield_g2_packed, lighter=scenario.shield_packed
+      $("finding").textContent="AgentShield batch work changes from "+pct(lighter.utility[0])+" at Γ 1 to "+
+        pct(guarded.utility[0])+" at Γ 2. Breaches at this setting change from "+lighter.breaches[faults]+" to "+
+        guarded.breaches[faults]+" per 100 windows. Γ is the number of wrong groups the policy covers."
+      return
+    }
+    const gain=100*report[mix].delta_packed[0]
     const note=gain===0?"The two batch policies tied on completed value.":
       "The AgentShield batch completed "+gain.toFixed(2)+" percentage points more value than the packed Progent baseline."
     $("finding").textContent=note+" "+[
@@ -208,6 +220,7 @@ fetchJSON("external.json").then(report=>{
       "Both batch policies exceeded the limit in all 100 windows. Γ 2 stayed within budget and completed less work."
     ][faults]
   }
+  $("demand").addEventListener("change",renderFleet)
   $("mix").addEventListener("change",renderFleet)
   $("faults").addEventListener("change",renderFleet)
   renderFleet()

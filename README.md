@@ -44,6 +44,8 @@ On AgentDojo banking task 15, two individually allowed payments total 2,210. At 
 
 In the grouped fleet simulation, equal shares beat the first-come ledger. With a full queue, AgentShield's batch planner tied the packed baseline on evenly distributed demand and gained 1.67 percentage points on concentrated demand. Both batch policies breached the limit in all 100 windows when two groups could be wrong. [Explore the assumptions](https://rameshwor34.github.io/AgentShield/#results).
 
+The [follow-up study](docs/DEMAND.md) tests a batch planner that covers two wrong groups. Under light, concentrated demand it completed 40.45% of offered value versus 30.50% for a packed equal-share rule with the same coverage. At standard and heavy demand with evenly distributed agents, the two tied.
+
 In the scripted holdout, 34 of 100 forged-order deals breached the limit when a reviewer could miss every error in a deal and the ledger trusted all clearances. Allowing one mistaken clearance brought that count to 3, with less work completed. [Inspect the intervals and underlying outcomes](docs/VALIDATION.md). In the historical disclosure-only model study the two-lane arm exceeded the limit in 0 of 20 genuine-evidence runs. That sample still admits a 16.1% upper Wilson endpoint.
 
 ## Main results

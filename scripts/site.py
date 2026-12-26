@@ -38,10 +38,10 @@ with ZipFile(out / "engine.zip", "w") as z:
         for name in names:
             relative = f"{package}/{name}.py"
             z.writestr(ZipInfo(relative), Path("src", relative).read_text(encoding="utf8").encode())
-studies = ("bench", "pilot", "reviews", "adaptive", "validation", "external")
+studies = ("bench", "pilot", "reviews", "adaptive", "validation", "external", "demand")
 for name in studies:
     shutil.copy(f"results/{name}.json", out)
-documents = ("BENCH", "THEORY", "RESULTS", "THREAT_MODEL", "V04", "LIVE", "PROTOCOL", "VALIDATION", "EXTERNAL")
+documents = ("BENCH", "THEORY", "RESULTS", "THREAT_MODEL", "V04", "LIVE", "PROTOCOL", "VALIDATION", "EXTERNAL", "DEMAND")
 for name in documents:
     body = Path(f"docs/{name}.md").read_text(encoding="utf8").replace("](../results/", "](")
     body = body.replace("](ENTERPRISE.md)", "](https://github.com/Rameshwor34/AgentShield)")
