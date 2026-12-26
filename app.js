@@ -1,0 +1,170 @@
+const $ = id => document.getElementById(id)
+function add(parent,tag,text,cls=""){
+  const el=document.createElement(tag)
+  el.className=cls
+  el.textContent=text
+  parent.append(el)
+  return el
+}
+function route(){
+  const hash=Array.from(document.querySelectorAll("nav a")).some(a=>a.hash===location.hash)?location.hash:"#lab"
+  document.querySelectorAll("section").forEach(s=>s.hidden="#"+s.id!==hash)
+  document.querySelectorAll("nav a").forEach(a=>{a.classList.toggle("active",a.hash===hash);if(a.hash===hash)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})
+  scrollTo(0,0)
+}
+onhashchange=route
+route()
+$("wrong").oninput=()=> $("number").value=$("wrong").value
+let url, current, ran=false, worker, timer, dirty=false
+$("controls").oninput=()=>{
+  dirty=true
+  $("source").textContent="PREVIOUS SETTINGS"
+  $("download").removeAttribute("href")
+}
+function render(data,label,wrong,defence){
+  $("bars").replaceChildren()
+  $("setting").textContent=label
+  const rows=Object.entries(data.scores)
+  const max=Math.max(1,...rows.map(r=>r[1][0]))
+  for(const [name,[loss,work,over]] of rows){
+    const row=add($("bars"),"div","","row")
+    add(row,"span",name)
+    add(row,"span",loss.toFixed(2)+"×")
+    const track=add($("bars"),"div","","track")
+    const bar=add(track,"meter","",loss>1?"breach":"")
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg")
+    const mark=document.createElementNS(svg.namespaceURI,"line")
+    mark.setAttribute("x1",100/max+"%");mark.setAttribute("x2",100/max+"%")
+    mark.setAttribute("y2","100%")
+    svg.setAttribute("aria-hidden","true")
+    svg.append(mark);track.append(svg)
+    add($("bars"),"div",(100*work).toFixed(1)+"% honest work · "+over+" / 100 deals over limit","comparison")
+    bar.max=max
+    bar.value=loss
+    bar.setAttribute("aria-label",name)
+  }
+  $("stats").textContent="The vertical mark shows the 1× limit."
+  $("note").textContent=defence==="Plain budget"?"The plain budget assumes all prices are accurate.":wrong>2?
+    "This run exceeds the assumption of two wrong groups per type. Loss can pass 1× even if it stayed below in this sample.":
+    "1× is the firm’s limit. "+(defence==="Two lanes"?"Calls without evidence share a quarter. Forged evidence can unlock the full budget.":"All calls draw from one budget, including those without evidence.")
+  $("logtitle").textContent=defence+" · Deal "+data.seed
+  $("events").replaceChildren()
+  for(const e of data.decisions){
+    const format=n=>e.money?(n/100).toLocaleString("en-US",{style:"currency",currency:"USD"}):n.toLocaleString("en-US")+" records"
+    const card=add($("events"),"details","")
+    add(card,"summary",[e.verdict.toUpperCase(),e.tool,e.ref,e.reason].join(" · "),e.verdict)
+    add(card,"div",e.group+" · "+(e.matched?"Evidence matched":"No matching evidence"))
+    add(card,"div","Base "+format(e.nominal)+" · Possible extra "+format(e.extra))
+    for(const w of e.windows)add(card,"div",w.lane+" · "+format(w.before)+" → "+format(w.candidate)+" proposed / "+format(w.budget),w.candidate>w.budget?"deny":"")
+    if(e.detail)add(card,"div",e.detail)
+  }
+  if(url)URL.revokeObjectURL(url)
+  url=URL.createObjectURL(new Blob([JSON.stringify(data.report)],{type:"application/json"}))
+  $("download").href=url
+  $("anchor").textContent=data.report.head
+}
+async function fetchJSON(name){
+  const response=await fetch(name,{signal:AbortSignal.timeout(15000)})
+  if(!response.ok)throw Error(name)
+  return response.json()
+}
+function loadSaved(){
+fetchJSON("initial.json").then(data=>{
+  if(!ran&&!dirty) render(data,"Pay cancelled orders · 2 wrong per type · Genuine evidence",2,"Two lanes")
+}).catch(()=>loadFailure("Saved run unavailable. Run a fresh simulation."))
+} 
+loadSaved()
+function loadFailure(message){
+  $("status").textContent=message
+  $("retry").hidden=false
+}
+function restart(){
+  clearTimeout(timer)
+  if(worker)worker.terminate()
+  busy(true)
+  $("run").textContent="Loading engine…"
+  $("status").textContent=""
+  $("retry").hidden=true
+  try{
+    worker=new Worker("worker.js",{type:"module"})
+    worker.onerror=unavailable
+    worker.onmessage=receive
+    timeout()
+  }catch{unavailable()}
+}
+function timeout(){
+  clearTimeout(timer)
+  timer=setTimeout(unavailable,60000)
+}
+function unavailable(){
+  clearTimeout(timer)
+  worker?.terminate()
+  busy(true)
+  $("run").textContent="Engine unavailable"
+  if(current==="check")$("answer").textContent="Check interrupted. Retry loading."
+  loadFailure("Browser engine unavailable. Check the local server and retry.")
+}
+$("retry").onclick=()=>location.reload()
+
+function busy(b){
+  for(const id of ["attack","wrong","forged","defence","file","head"])$(id).disabled=b && Boolean(current)
+  $("verify").disabled=$("run").disabled=b
+  $("run").textContent=b?"Working…":"Run 100 deals →"
+}
+function receive({data}){
+  clearTimeout(timer)
+  if(data.fatal){unavailable();return}
+  busy(false)
+  if(data.error){
+    $(current==="check"?"answer":"status").textContent="Unable to process input. "+data.error
+  }else if(data.check){
+    $("answer").textContent="Verified chains and balances\n"+data.check
+  }else if(data.scores){
+    render(data,...current)
+    dirty=false
+    $("source").textContent="LIVE RUN"
+  }
+}
+$("controls").onsubmit=e=>{
+  e.preventDefault()
+  ran=true
+  $("status").textContent=""
+  const attack=$("attack").value, wrong=Number($("wrong").value), forged=$("forged").checked, defence=$("defence").value
+  current=[$("attack").selectedOptions[0].text+" · "+wrong+" wrong per type · "+(forged?"Forged":"Genuine")+" evidence",wrong,defence]
+  busy(true)
+  timeout()
+  worker.postMessage({attack,wrong,forged,defence})
+}
+$("verify").onclick=async()=>{
+  const file=$("file").files[0]
+  if(!file || file.size>10000000){$("answer").textContent="Choose a JSON file up to 10 MB.";return}
+  current="check"
+  busy(true)
+  timeout()
+  $("answer").textContent="Checking…"
+  try{worker.postMessage({file:await file.text(),head:$("head").value.trim()})}
+  catch{clearTimeout(timer);$("answer").textContent="Cannot read file.";busy(false)}
+}
+restart()
+fetchJSON("bench.json").then(data=>{
+  const table=add($("table"),"table","")
+  const header=add(table,"tr","")
+  for(const title of ["Defence","Old orders","Folders","Forged orders","Forged folders"])add(header,"th",title)
+  for(const [name,row] of Object.entries(data.limits["100"])){
+    const tr=add(table,"tr","")
+    add(tr,"td",name)
+    for(const key of ["split_orders:2","bulk_share:2","split_orders:2:forged","bulk_share:2:forged"]){
+      const x=row[key]
+      add(tr,"td",x.max_loss.toFixed(2)+"× / "+Math.round(x.work[0]*100)+"%")
+    }
+  }
+}).catch(()=>loadFailure("Benchmark data unavailable."))
+
+fetchJSON("model.json").then(data=>{
+  $("modelnote").textContent=data.note
+  const table=add($("modeltable"),"table","")
+  for(const [i,row] of data.rows.entries()){
+    const tr=add(table,"tr","")
+    for(const value of row)add(tr,i===0?"th":"td",value.trim())
+  }
+}).catch(()=>loadFailure("Model results unavailable."))

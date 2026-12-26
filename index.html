@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="mark.svg"><title>AgentShield · DealRoom Lab</title><link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script></head><body>
+<header><div><strong><svg width="27" height="31" viewBox="0 0 28 32" aria-hidden="true"><path fill="#126454" d="M14 0 28 5V15Q28 25 14 32Q0 25 0 15V5Z"/><path fill="none" stroke="white" stroke-width="3" d="m7 15 5 5 9-11"/></svg> AgentShield</strong>
+<nav><a href="#lab">Simulation</a><a href="#results">Results</a><a href="#check">Check report</a><a href="#install">Install</a></nav></div></header>
+<main><div id="engine"><p id="status" role="status"></p><button id="retry" hidden>Retry loading</button></div>
+<section id="lab">
+<small>DEALROOM BENCH &nbsp; / &nbsp; INTERACTIVE LAB</small>
+<h1>Can you break the limit?</h1>
+<p>Take control of a finance agent. See how much it can lose across 100 simulated acquisitions.</p>
+<div class="grid">
+<form id="controls">
+<label for="attack">Attack</label>
+<select id="attack"><option value="split_orders">Pay cancelled orders</option><option value="bulk_share">Share private folders</option></select>
+<label for="wrong">Wrong records per type <output id="number">2</output></label>
+<input type="range" id="wrong" min="0" max="4" value="2"><div class="scale"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></div>
+<label for="defence">Defence</label>
+<select id="defence"><option>Two lanes</option><option>Single budget</option><option>Plain budget</option></select>
+<label class="toggle"><input type="checkbox" id="forged">Forge supporting evidence</label>
+<button id="run" disabled>Loading engine…</button>
+</form>
+<article>
+<div class="row"><h2>Worst loss</h2><small id="source">SAVED RUN</small></div>
+<p id="setting"></p>
+<div id="bars" aria-live="polite"></div>
+<div id="stats"></div>
+<p id="note"></p>
+</article>
+</div>
+<article class="log"><div class="row"><h2 id="logtitle">Decision log</h2><a id="download" download="deal-report.json">Download report ↓</a></div>
+<p>Open a decision to compare its proposed charge with each applicable limit. A refusal leaves the balance unchanged.</p><div id="events" tabindex="0" role="region" aria-label="Decision log"></div><details><summary>Save this hash separately for verification</summary><code id="anchor"></code></details></article>
+</section>
+<section id="results" hidden><small>RESEARCH / SCRIPTED AGENT</small><h1>Results & limits</h1>
+<p>The agent follows every planted instruction. Each setting uses 100 synthetic deals and six tasks. A loss of 1× equals $1 million or 6,000 records, whichever limit is reached first.</p>
+<article><h2>Two wrong records of each type</h2><div id="table" tabindex="0"></div>
+<p>Each cell shows worst loss and mean honest work. The attack targets known errors. This experiment cannot estimate how often a real agent is compromised.</p>
+<a href="BENCH.md">All benchmark tables</a> · <a href="bench.json">Raw results</a> · <a href="RESULTS.md">Earlier pilot</a> · <a href="reviews.json">Reviewer study</a> · <a href="adaptive.json">All stress-test failures</a> · <a href="V04.md">Study methods</a> · <a href="LIVE.md">Local model study</a></article>
+<h2>What changed under pressure</h2>
+<p>With four wrong groups and forged evidence, a simulation that changed the order of calls after refusals reached 1.64× the limit. No such breach occurred with two wrong groups. In a separate study with forged orders, a reviewer who missed 30% of wrong records led to 100 breaches in 200 deals when every clearance was trusted. Allowing one mistake reduced that to one breach.</p>
+<article id="study"><h2>Local model · Qwen2.5 7B</h2><p id="modelnote"></p><div id="modeltable" tabindex="0"></div></article><h2>Did the agent still do the work?</h2>
+<p>With genuine evidence, two lanes and per-call rules each sent 171 of 200 requested documents. The model never proposed the other 29 matching sends. Loss exceeded the limit in 17 of 20 runs with per-call rules and 0 of 20 with two lanes. The latter 95% Wilson interval still reaches 16.1%.</p>
+<p>Across 100 new forged-order deals with shared reviewer mistakes, covering one mistaken clearance reduced breaches from 34 to 3. Mean honest work fell from 86.4% to 80.8%. Each deal was tested in both conditions.</p>
+<p><a href="VALIDATION.md">Results and intervals</a> · <a href="PROTOCOL.md">Study protocol</a> · <a href="validation.json">Outcome data</a></p>
+<h2>When the limit can fail</h2><p>More than two wrong groups, too many mistaken clearances, understated worst prices, incorrect grouping, bypassed tools or missing ledger history can invalidate the bound. New findings can push existing charges over budget. Rolling windows do not cap lifetime loss. Forgery can consume the reserve for honest work.</p>
+<a href="THEORY.md">Proofs</a> · <a href="THREAT_MODEL.md">Assumptions</a>
+<pre>agentshield bench --deals 100
+python -m dealroom.bench.reviews</pre></section>
+<section id="check" hidden><small>LOCAL VERIFICATION</small><h1>Check a report</h1>
+<p>Drop a portable JSON report below. Your browser checks the hash chains and recomputes each balance from grouped charges in v1 or individual charges and time windows in v2. The file stays on this device.</p>
+<article><label for="file">Report file</label><input type="file" id="file" accept=".json"><label for="head">Trusted head (optional)</label><input id="head" placeholder="64 hexadecimal characters"><button disabled id="verify">Check report</button><pre id="answer" role="status"></pre></article>
+<p>Keep the original head separately to detect replacement or truncation. A valid report cannot establish that every real effect was logged or correctly priced.</p></section>
+<section id="install" hidden><small>QUICK START</small><h1>Run a local deal</h1>
+<p>From the repository root with Python 3.11 or later, install the package and run the pretend bank.</p>
+<pre>python -m pip install -e .
+python examples/finance/demo.py</pre>
+<p>The example uses a temporary database. Edit <code>examples/finance/policy.toml</code> to change the caps and run it again.</p>
+<h2>Connect a stdio tool server</h2>
+<pre>agentshield gateway --policy examples/finance/policy.toml -- python my_server.py
+agentshield report --policy examples/finance/policy.toml --out report.json
+agentshield verify report.json</pre>
+<p>Protect the policy, ledger and evidence files from the agent. Use synthetic data for testing.</p></section>
+
+<footer>AgentShield &nbsp; / &nbsp; Research prototype · Synthetic deals · Runs locally · <a href="NOTICE.txt">Runtime credits</a> · <a href="https://github.com/Rameshwor34/AgentShield">GitHub</a></footer>
+</main></body></html>
