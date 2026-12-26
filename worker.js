@@ -15,4 +15,3 @@ onmessage = async ({data}) => {
     postMessage({error:String(error).split("\n").filter(Boolean).pop()})
   }
 }
-

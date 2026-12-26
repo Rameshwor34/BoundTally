@@ -9,4 +9,3 @@ Source and build instructions are available at https://github.com/pyodide/pyodid
 License text is available at https://www.mozilla.org/MPL/2.0/
 The Python standard library is distributed under the Python Software Foundation license.
 See https://docs.python.org/3.14/license.html for the license and incorporated notices.
-
