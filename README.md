@@ -1,5 +1,7 @@
 # AgentShield
 
+<a href="https://rameshwor34.github.io/AgentShield/"><ins>Website</ins></a> · Try the interactive DealRoom lab and check a report in your browser.
+
 **A hijacked AI agent, and a company whose own records are partly wrong. How much can it still lose?**
 
 This repository holds two things:
