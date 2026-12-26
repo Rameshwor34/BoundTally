@@ -31,13 +31,19 @@ def configure(db, tenant):
 
 
 def provision(owner, tenant, rules):
-    with psycopg.connect(owner) as db:
+    with psycopg.connect(owner, connect_timeout=5) as db:
         configure(db, tenant)
-        db.execute("INSERT INTO organizations VALUES (%s,%s)", (tenant, Jsonb(initial(rules))))
+        state = initial(rules)
+        policy = state.pop("rules")
+        db.execute(
+            "INSERT INTO organizations (tenant,state,policy) VALUES (%s,%s,%s)", (tenant, Jsonb(state), Jsonb(policy))
+        )
 
 
 def migrate(owner):
-    with psycopg.connect(owner) as db:
+    with psycopg.connect(owner, connect_timeout=5) as db:
+        db.execute("SET LOCAL lock_timeout='5s'")
+        db.execute("SET LOCAL statement_timeout='30s'")
         db.execute(Path(__file__).with_name("schema.sql").read_text(encoding="utf8"))
 
 
@@ -97,11 +103,15 @@ class Authority:
 
     def _read(self, db, who, lock=False):
         row = db.execute(
-            "SELECT state FROM organizations WHERE tenant=%s" + (" FOR UPDATE" if lock else ""), (who.tenant,)
+            "SELECT state,policy FROM organizations WHERE tenant=%s" + (" FOR UPDATE" if lock else ""), (who.tenant,)
         ).fetchone()
         if not row:
             raise Fault("unknown organization", 403)
-        state = row[0]
+        state, policy = row
+        if ("rules" in state) == (policy is not None):
+            raise Fault("missing or ambiguous policy", 503)
+        if policy is not None:
+            state["rules"] = policy
         last = db.execute(
             "SELECT event,previous,head,seq FROM journal WHERE tenant=%s ORDER BY seq DESC LIMIT 1", (who.tenant,)
         ).fetchone()
@@ -126,7 +136,9 @@ class Authority:
         denied = None
         with self.db(who) as db:
             state, now = self._read(db, who, True)
-            draft = copy.deepcopy(state)
+            # Policy changes always replace the complete rules object. Other writes share its read-only view.
+            original_rules = state["rules"]
+            draft = copy.deepcopy(state, {id(original_rules): original_rules})
             try:
                 result, detail = mutate(draft, now)
                 state = draft
@@ -159,7 +171,18 @@ class Authority:
                 "INSERT INTO journal VALUES (%s,%s,%s,%s,%s)",
                 (who.tenant, state["seq"], Jsonb(event), previous, state["head"]),
             )
-            db.execute("UPDATE organizations SET state=%s WHERE tenant=%s", (Jsonb(state), who.tenant))
+            policy = state.pop("rules")
+            if policy is original_rules:
+                db.execute(
+                    """UPDATE organizations SET state=%s,policy=COALESCE(policy,state->'rules')
+                               WHERE tenant=%s""",
+                    (Jsonb(state), who.tenant),
+                )
+            else:
+                db.execute(
+                    "UPDATE organizations SET state=%s,policy=%s WHERE tenant=%s",
+                    (Jsonb(state), Jsonb(policy), who.tenant),
+                )
         if denied:
             raise denied
         return result
@@ -315,7 +338,7 @@ class Authority:
                 continue
             preview = {}
             for wrong in (False, True):
-                draft = copy.deepcopy(s)
+                draft = dict(s, findings=copy.deepcopy(s["findings"]))
                 draft["findings"].setdefault(q["dim"], {})[q["group"]] = wrong
                 preview["wrong" if wrong else "clear"] = [
                     r for r in public_balances(draft, now) if r["dimension"] == q["dim"]

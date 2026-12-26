@@ -7,7 +7,7 @@
 **0.5.0a1 enterprise preview.** AgentShield checks tool requests against trusted records and shared budgets. DealRoom Bench measures simulated damage and useful work when a finance agent follows planted instructions. Live payment use and independent security review remain outside this preview.
 
 - [Start the private operations console](docs/ENTERPRISE.md) with two synthetic organizations, PostgreSQL accounting and a trusted offline gateway.
-- [Build the non-root controller and rehearse recovery](docs/OPERATIONS.md) with external checkpoints and a disposable PostgreSQL restore.
+- [Build the non-root controller and rehearse recovery](docs/OPERATIONS.md) with external checkpoints and a disposable PostgreSQL restore. See the [load measurements](docs/CONTROLLER_BENCH.md) before sizing a deployment.
 - [Inspect the 50 improvements](docs/IMPROVEMENTS.md) and the [literature review](docs/RESEARCH.md).
 - [Read the new results](docs/VALIDATION.md), [fixed protocol](docs/PROTOCOL.md), [model study](docs/LIVE.md) and [earlier local gateway guide](docs/V04.md).
 

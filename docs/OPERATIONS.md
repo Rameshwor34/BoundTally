@@ -2,6 +2,20 @@
 
 AgentShield 0.5.0a1 is a staging build. Its deployment tests use synthetic providers. Do not route live payments to this image. A real rollout still needs independent security and domain review, end-to-end adapter tests, a capacity plan, backup infrastructure and a tested identity provider.
 
+## Provision and upgrade a database
+
+Run these commands on an operator machine with the enterprise package installed. Create a dedicated database and a restricted login named `shield_runtime` first. The database owner and runtime login must be separate. The owner file contains only the provisioning connection string. Keep it outside the application container and the source tree.
+
+```sh
+agentshield-db check examples/finance/enterprise-policy.json
+agentshield-db migrate --owner-file "$OWNER_FILE"
+agentshield-db provision --owner-file "$OWNER_FILE" --tenant Training examples/finance/enterprise-policy.json
+```
+
+The example authorizes the actor `staging-gateway` on two synthetic records. Create the corresponding membership separately. The check command requires no database and the provision command refuses to replace an existing organization. Use revision-checked policy updates for later changes.
+
+Before upgrading an existing installation, stop writers, retain an external checkpoint and back up the database as described below. Run the migration and verify the checkpoint with the new code before admitting traffic. The migration adds a nullable policy column. Existing policy data stays inline until the next mutation. Both layouts produce the same logical state and verification digest. New rows use the separate column. Once any writer has moved a policy, older controllers that require inline rules cannot read the updated rows. Never combine versions across a rolling upgrade. For rollback, reconcile all subsequent effects before restoring the old backup or performing a coordinated data conversion.
+
 ## Build and verify the service
 
 Use a dedicated PostgreSQL database provisioned as described in the [enterprise guide](ENTERPRISE.md#deployment-boundaries). Install the package with the enterprise extra. The runtime login must have the restricted permissions assigned by the migration. Store its DSN in a secret file. Do not use the owner login in the application.
@@ -70,7 +84,7 @@ agentshield-checkpoint verify /secure/location/reference.json --tenant Northstar
 
 6. Any error must halt reopening. The comparison covers the explicitly supplied tenants. A runtime login cannot discover undisclosed tenants through row security. A match establishes correspondence with the checkpoint at capture time. Later external effects, outstanding grants or a missed tenant still require reconciliation. Confirm that the old primary cannot resume writes before controlled cutover.
 
-These tools do not implement continuous backups, automatic failover, cross-region coordination or a hardware trust anchor. The state of each organization is stored and rewritten as one JSON object. Capacity depends on catalog size, operation count and write contention. Measure those limits under the intended workload.
+These tools do not implement continuous backups, automatic failover, cross-region coordination or a hardware trust anchor. Each mutation rewrites the operational state of its organization. The policy stays in a separate column. Capacity depends on catalog size, operation count and write contention. Measure those limits under the intended workload using the [controller benchmark](CONTROLLER_BENCH.md).
 
 ## Publication checks
 

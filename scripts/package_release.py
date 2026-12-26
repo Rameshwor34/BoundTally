@@ -43,6 +43,7 @@ def bundle():
                 "reviews.json",
                 "live-bounded.json",
                 "validation.json",
+                "controller.json",
                 "qwen2.5-7b.json",
             }:
                 raise ValueError(f"unexpected results file {path}")

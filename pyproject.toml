@@ -29,6 +29,7 @@ dev = ["pytest>=8", "hypothesis>=6", "ruff>=0.6"]
 "agentshield.enterprise" = ["ui/*", "*.sql"]
 
 [project.scripts]
+agentshield-db = "agentshield.enterprise.admin:main"
 agentshield-checkpoint = "agentshield.enterprise.checkpoint:main"
 agentshield-hub = "agentshield.enterprise.server:main"
 agentshield = "agentshield.cli:main"

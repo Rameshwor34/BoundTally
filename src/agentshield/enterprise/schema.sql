@@ -2,6 +2,9 @@
 CREATE TABLE IF NOT EXISTS organizations (
     tenant text PRIMARY KEY, state jsonb NOT NULL
 );
+-- Keep the policy in a separate column so regular ledger writes can retain its TOAST value.
+-- Existing inline catalogs move on the next mutation, without changing the logical snapshot.
+ALTER TABLE organizations ADD COLUMN IF NOT EXISTS policy jsonb;
 CREATE TABLE IF NOT EXISTS journal (
     tenant text REFERENCES organizations(tenant), seq bigint NOT NULL,
     event jsonb NOT NULL, previous text NOT NULL, head text NOT NULL,

@@ -57,6 +57,12 @@ def verify(enterprise=False):
             run("-m", "pip", "check")
             run("-m", "agentshield.enterprise.server", "--help")
             run("-m", "agentshield.enterprise.checkpoint", "--help")
+            run(
+                "-m",
+                "agentshield.enterprise.admin",
+                "check",
+                str(Path("examples/finance/enterprise-policy.json").resolve()),
+            )
             run("-c", "from agentshield.enterprise.server import UI; assert (UI/'index.html').is_file()")
     print("Verified all release digests, source inventory, public archive boundaries and isolated wheel.")
 

@@ -9,3 +9,5 @@ include tests/*.py
 include results/validation.json results/models/qwen2.5-7b.json
 include src/agentshield/enterprise/schema.sql src/agentshield/enterprise/ui/*
 include deploy/Dockerfile deploy/Dockerfile.dockerignore deploy/controller-lock.txt deploy/probe.py deploy/compose.yaml
+include examples/finance/enterprise-policy.json
+include results/controller.json

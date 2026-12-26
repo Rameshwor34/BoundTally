@@ -1,0 +1,25 @@
+{
+  "money_cents": {"daily": 1000000, "open_pct": 25, "monthly_open": 500000},
+  "records": {"daily": 6000, "open_pct": 25, "monthly_open": 4000},
+  "gamma": 2,
+  "rho": 1,
+  "questions": 3,
+  "lifetime": 120,
+  "catalog": [
+    {
+      "intent": {"reference": "SYNTH-101", "recipient": "demo-account", "kind": "payment", "amount": 1000},
+      "group": "demo-vendor",
+      "version": "V1",
+      "actors": ["staging-gateway"],
+      "offline": true
+    },
+    {
+      "intent": {"reference": "SYNTH-DOC-02", "recipient": "demo-recipient", "kind": "file"},
+      "records": 25,
+      "group": "demo-folder",
+      "version": "V1",
+      "actors": ["staging-gateway"],
+      "offline": false
+    }
+  ]
+}

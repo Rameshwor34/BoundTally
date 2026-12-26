@@ -751,3 +751,62 @@ def test_mounted_database_file(tmp_path, monkeypatch):
     monkeypatch.setenv("AGENTSHIELD_DATABASE", "dbname=other")
     with pytest.raises(ValueError):
         database_source()
+
+
+def test_legacy_inline_catalog_moves_without_checkpoint_change(org):
+    from agentshield.enterprise.checkpoint import capture
+
+    a, u = org
+    view = u("viewer")
+    a.execute(u("submitter"), req(), lambda _: True)
+    checkpoint = capture(a, [view.tenant])
+    with a.db(view) as db:
+        db.execute(
+            """UPDATE organizations SET state=state||jsonb_build_object('rules',policy),
+                     policy=NULL WHERE tenant=%s""",
+            (view.tenant,),
+        )
+    assert capture(a, [view.tenant]) == checkpoint
+    with pytest.raises(Fault):
+        a.execute(u("submitter"), req(2, 49), None)
+    with a.db(view) as db:
+        state, policy_value = db.execute("SELECT state,policy FROM organizations").fetchone()
+        assert "rules" not in state and policy_value == policy().model_dump()
+    assert a.snapshot(view)["balances"][0]["remaining"] == 50
+    assert verify_report(a.export(u("auditor")))
+
+
+def test_checkpoint_still_covers_separate_policy(org):
+    a, u = org
+    viewer = u("viewer")
+    a.execute(u("gateway"), req(), lambda _: True)
+    with a.db(viewer) as db:
+        db.execute(
+            """UPDATE organizations SET policy=jsonb_set(policy,'{quota}','5000')
+                     WHERE tenant=%s""",
+            (viewer.tenant,),
+        )
+    with pytest.raises(Fault, match="differs from journal"):
+        a.snapshot(viewer)
+
+
+def test_provision_only_creates_once_and_redacts_dsn(database, tmp_path, capsys):
+    from agentshield.enterprise.admin import main
+
+    tenant = "T" + uuid.uuid4().hex
+    policy = "examples/finance/enterprise-policy.json"
+    owner = tmp_path / "owner"
+    owner.write_text(database[0])
+    main(["check", policy])
+    main(["migrate", "--owner-file", str(owner)])
+    args = ["provision", "--owner-file", str(owner), "--tenant", tenant, policy]
+    main(args)
+    with pytest.raises(SystemExit) as stop:
+        main(args)
+    assert stop.value.code == 1
+    err = capsys.readouterr().err
+    assert "already exists" in err and database[0] not in err
+    a = Authority(database[1])
+    s = a.snapshot(Identity(tenant, "admin", "admin"))
+    assert s["revision"] == 1 and len(s["rules"]["catalog"]) == 2
+    assert not s["operations"]

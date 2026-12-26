@@ -89,3 +89,25 @@ def test_tool_type_and_fixed_price(tmp_path):
         file.write_text(source.replace("fixed = 200", "fixed = " + raw))
         with pytest.raises(PolicyError, match="fixed charge"):
             check_policy(file)
+
+
+def test_controller_measurements_match_report():
+    from statistics import median
+
+    data = json.loads(Path("results/controller.json").read_text())
+    text = Path("docs/CONTROLLER_BENCH.md").read_text(encoding="utf8")
+    assert set(data) == {"before", "after"}
+    for rows in data.values():
+        assert len(rows) == 12
+        assert sum(row["calls"] for row in rows) == 2100
+        for row in rows:
+            assert row["calls"] == row["operations"] == 100 * row["tenants"]
+            assert 0 < row["p50_ms"] <= row["p95_ms"] <= row["p99_ms"]
+    for condition in [(100, 1, 1), (100, 1, 8), (100, 4, 8), (1000, 1, 8)]:
+        cells = list(map(str, condition))
+        for metric in ("ops_sec", "p95_ms"):
+            for phase in ("before", "after"):
+                group = [r for r in data[phase] if (r["catalog_per_tenant"], r["tenants"], r["threads"]) == condition]
+                assert sorted(r["iteration"] for r in group) == [1, 2, 3]
+                cells.append(f"{median(row[metric] for row in group):.2f}")
+        assert "| " + " | ".join(cells) + " |" in text
