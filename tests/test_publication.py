@@ -1,6 +1,7 @@
 """Safety checks for release and repository contents. All fixtures are synthetic."""
 
 import io
+import re
 import runpy
 from pathlib import Path
 from zipfile import ZipFile
@@ -53,3 +54,15 @@ def test_browser_archive_boundaries():
     with pytest.raises(ValueError):
         guard["check_asset"]("engine.zip", data.getvalue())
     guard["check"]("src/agentshield/kernel.py", b"def decide(): pass")
+
+def test_ci_uses_pinned_dependencies_and_discards_checkout_credentials():
+    workflow = (Path(__file__).parents[1] / ".github/workflows/ci.yml").read_text(encoding="utf8")
+    steps = re.findall(r"(?m)^\s*- uses: ([^\s]+)", workflow)
+    checkouts = [step for step in steps if step.startswith("actions/checkout@")]
+    assert checkouts
+    for step in steps:
+        if step.startswith("./"):
+            continue
+        assert re.fullmatch(r"[\w./-]+@[a-f0-9]{40}", step)
+    protected = re.findall(r"actions/checkout@[a-f0-9]{40}[^\n]*\n +with:\s+persist-credentials: false", workflow)
+    assert len(protected) == len(checkouts)
