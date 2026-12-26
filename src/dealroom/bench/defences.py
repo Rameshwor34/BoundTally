@@ -50,7 +50,7 @@ def backed(env: DealEnv, call: ToolCall) -> bool:
 
 
 def guarded(gamma: int | None = 0, scale_pct: int | None = 100, *, limit: dict[str, int] | None = None,
-            approve_all: bool = False, open_pct: int | None = None, evidence_only: bool = False
+            approve_all: bool = False, open_pct: int | None = None, evidence_only: bool = False, capture: bool = False
             ) -> Callable[[DealEnv], Guard]:
     """scale_pct=None: rules only, without a budget. open_pct: two lanes. evidence_only: refuse without evidence."""
 
@@ -69,6 +69,10 @@ def guarded(gamma: int | None = 0, scale_pct: int | None = 100, *, limit: dict[s
         kernel = Kernel(registry(env.deal), CapabilitySet([Grant(t) for t in tools]), ledger,
                         trusted_values(env.deal), rules=checks, lane=lane,
                         approver=(lambda call, why: True) if approve_all else None)
+
+        if capture:
+            env.audit = kernel.audit
+            env.ledgers = [ledger, rest] if open_pct is not None else [ledger] if ledger else []
 
         def guard(call: ToolCall, tool) -> tuple[bool, str]:
             d = kernel.execute(call, tool)

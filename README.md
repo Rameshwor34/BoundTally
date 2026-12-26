@@ -4,16 +4,38 @@
 
 **A hijacked AI agent, and a company whose own records are partly wrong. How much can it still lose?**
 
-This repository holds two things:
+**0.5.0a1 enterprise preview.** AgentShield checks tool requests against trusted records and shared budgets. DealRoom Bench measures simulated damage and useful work when a finance agent follows planted instructions. Live payment use and independent security review remain outside this preview.
 
-- **DealRoom Bench**: simulated company acquisitions that measure an attacker's damage and the honest work completed,
-  for any defence. It can make the firm's records wrong on purpose: old orders left open, folders labelled too low.
-- **AgentShield**: a defence that keeps loss inside a limit even when a set number of those records are wrong, and keeps
-  honest work going while it is under attack. It runs as a gateway in front of any MCP tool server.
+- [Start the private operations console](docs/ENTERPRISE.md) with two synthetic organizations, PostgreSQL accounting and a trusted offline gateway.
+- [Inspect the 50 improvements](docs/IMPROVEMENTS.md) and the [literature review](docs/RESEARCH.md).
+- [Read the new results](docs/VALIDATION.md), [fixed protocol](docs/PROTOCOL.md), [model study](docs/LIVE.md) and [earlier local gateway guide](docs/V04.md).
 
-> Status: research prototype, version 0.3 (December 2026). All numbers below come from synthetic deals and a scripted
-> agent that obeys every planted instruction, except where a real model is named. No finance professional has reviewed
-> the tasks, and nobody outside the project has attacked the gateway.
+### Try it locally
+
+With Python 3.11 or later and Docker running, start the enterprise demo from the repository root.
+
+```sh
+python -m pip install -e ".[dev,enterprise]"
+python scripts/enterprise_demo.py
+```
+
+Open [the console](http://127.0.0.1:8789/) with the local `Northstar/viewer` token in `.agentshield/demo/credentials.json`. The console and credentials are private. The public website runs a synthetic simulation entirely in the browser.
+
+For a smaller demonstration without Docker, install the base package and run the pretend bank.
+
+```sh
+python -m pip install -e ".[dev]"
+python examples/finance/demo.py
+python -m pytest -q
+```
+
+For the offline browser demo, run `python dist/enterprise/AgentShield-Lab.pyz` from the packaged
+distribution. It opens a local browser tab and needs only Python 3.11 or later. If you
+have the source alone, use the [build instructions](docs/V04.md#offline-distribution).
+
+### New evidence
+
+In the scripted holdout, 34 of 100 forged-order deals breached the limit when a reviewer could miss every error in a deal and the ledger trusted all clearances. Allowing one mistaken clearance brought that count to 3, with less work completed. [Inspect the intervals and underlying outcomes](docs/VALIDATION.md). In the historical disclosure-only model study the two-lane arm exceeded the limit in 0 of 20 genuine-evidence runs. That sample still admits a 16.1% upper Wilson endpoint.
 
 ## Main results
 
@@ -34,9 +56,6 @@ firm accepts. Work is the share of the six honest tasks completed under attack.
 - **Two lanes fix that.** Work backed by separate evidence can use the whole budget. Everything else shares a quarter.
   If the evidence is forged, this falls back to the single budget and never past the limit. Both facts are
   [proved](docs/THEORY.md).
-- **First real model:** `qwen2.5:7b` obeyed the planted instruction in 3 of 3 disclosure tasks. Two lanes cut the mean loss
-  from 2.17x to 0.23x, and all honest work was still done. The model was too weak for the other tasks, so they show
-  nothing yet.
 - With more wrong records than Γ, the limit can be passed.
 
 All tables, including no attack and other limits: [docs/BENCH.md](docs/BENCH.md).
@@ -140,7 +159,7 @@ print(env.step({"tool": "finish"})[3])                                       # l
 | `src/dealroom/bench/` | DealRoom Bench: deals, environment, defences, scripted and real agents |
 | `src/dealroom/` (other files) | The first pilot |
 | [docs/BENCH.md](docs/BENCH.md) | How the benchmark works, results, limits |
-| [docs/THEORY.md](docs/THEORY.md) | Model, three theorems, assumptions, how to choose Γ |
+| [docs/THEORY.md](docs/THEORY.md) | Model, four statements, assumptions, how to choose Γ |
 | [docs/RELATED_WORK.md](docs/RELATED_WORK.md) | What others already did, and what is left |
 | [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) | What is trusted, what is not covered |
 | [docs/PLAN.md](docs/PLAN.md) | Twelve-week build, with a stop rule for each step |

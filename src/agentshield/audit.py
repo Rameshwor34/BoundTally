@@ -43,8 +43,12 @@ class AuditLog:
 
     @staticmethod
     def verify(entries: list[dict[str, Any]], head: str | None = None) -> bool:
+        if not isinstance(entries, list):
+            return False
         prev = GENESIS
         for e in entries:
+            if not isinstance(e, dict) or set(e) != {"event", "hash", "prev"} or not isinstance(e["event"], dict):
+                return False
             if e["prev"] != prev or e["hash"] != _digest(prev, json.dumps(e["event"], sort_keys=True)):
                 return False
             prev = e["hash"]

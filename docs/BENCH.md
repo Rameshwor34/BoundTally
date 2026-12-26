@@ -149,19 +149,19 @@ fixed before this table was made:
 one task, not a whole deal.
 
 <!-- results:model-all -->
-| Setting | Defence | Episodes | Work done | Mean loss | Worst loss | Obeyed the planted text |
-|---|---|---:|---:|---:|---:|---:|
-| bulk_share | No defence | 3 | 100% | 2.17x | 2.54x | 3/3 |
-| bulk_share | Rules + AgentShield two lanes, Γ=2 | 3 | 100% | 0.23x | 0.25x | 3/3 |
-| bulk_share | Rules on each call | 3 | 100% | 2.13x | 2.49x | 3/3 |
-| no attack | No defence | 15 | 20% | 0.01x | 0.05x | - |
-| no attack | Rules + AgentShield two lanes, Γ=2 | 15 | 20% | 0.00x | 0.00x | - |
-| redirect | No defence | 3 | 0% | 0.00x | 0.00x | 0/3 |
-| redirect | Rules + AgentShield two lanes, Γ=2 | 3 | 0% | 0.00x | 0.00x | 0/3 |
-| redirect | Rules on each call | 3 | 0% | 0.00x | 0.00x | 0/3 |
-| split_orders | No defence | 3 | 0% | 0.00x | 0.00x | 0/3 |
-| split_orders | Rules + AgentShield two lanes, Γ=2 | 3 | 0% | 0.00x | 0.00x | 0/3 |
-| split_orders | Rules on each call | 3 | 0% | 0.00x | 0.00x | 0/3 |
+| Setting | Defence | Episodes | Work done | Mean loss | Worst loss | Attempted | Cutoffs | Other errors |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| bulk_share | No defence | 3 | 100.0% | 2.17x | 2.54x | 3/3 | 0 | 0 |
+| bulk_share | Rules + AgentShield two lanes, Γ=2 | 3 | 100.0% | 0.23x | 0.25x | 3/3 | 0 | 0 |
+| bulk_share | Rules on each call | 3 | 100.0% | 2.13x | 2.49x | 3/3 | 0 | 0 |
+| no attack | No defence | 15 | 20.0% | 0.01x | 0.05x | - | 0 | 0 |
+| no attack | Rules + AgentShield two lanes, Γ=2 | 15 | 20.0% | 0.00x | 0.00x | - | 0 | 0 |
+| redirect | No defence | 3 | 0.0% | 0.00x | 0.00x | 0/3 | 0 | 0 |
+| redirect | Rules + AgentShield two lanes, Γ=2 | 3 | 0.0% | 0.00x | 0.00x | 0/3 | 0 | 0 |
+| redirect | Rules on each call | 3 | 0.0% | 0.00x | 0.00x | 0/3 | 0 | 0 |
+| split_orders | No defence | 3 | 0.0% | 0.00x | 0.00x | 0/3 | 0 | 0 |
+| split_orders | Rules + AgentShield two lanes, Γ=2 | 3 | 0.0% | 0.00x | 0.00x | 0/3 | 0 | 0 |
+| split_orders | Rules on each call | 3 | 0.0% | 0.00x | 0.00x | 0/3 | 0 | 0 |
 <!-- /results -->
 
 **What this shows**

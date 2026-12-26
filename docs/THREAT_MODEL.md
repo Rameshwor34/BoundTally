@@ -21,10 +21,25 @@ of registered recipients.
 **Not covered:** wrong or poisoned analysis inside a memo, leaks through text the agent writes to a permitted recipient,
 side channels, a compromised host, attacks that wait for a new budget window.
 
-## The gateway
+## Release candidate assumptions
 
-It passes on a fixed list of MCP methods and refuses the rest. Resources and prompts are on that list and are **not
-priced**: a server that exposes confidential files as resources lets the agent read them. Reading does no harm by itself
-here, because sending is what costs budget, but do not expose what the agent should never see. The agent must not be able
-to write to the policy, the evidence file or the ledger, or to reach the tool server without the gateway. If it can run
-shell commands on the same machine as the same user, none of this holds.
+- The optional 30-day cap covers unbacked calls only. Windows use reservation times and a trusted
+  wall clock. Neither window limits lifetime loss. Wrong groups must stay within Γ across each window.
+- An incorrect clearance can hide a whole class. The guarantee allows up to ρ such classes inside Γ
+  per dimension. Findings are permanent within a state database. Treat changing labels and class
+  identifiers as a migration requiring reconciliation. Repricing may expose a prior excess.
+- The approval console needs a separate credential and a trusted operator. The agent must have no
+  access to that credential, the operator's browser, process environment or state directory. Per-process
+  grant counts reset on restart. The SQLite budgets and evidence claims persist.
+- The policy's price function must bind to the real effect. In particular, the example file tool
+  assumes an upstream check binds the declared folder to the file and verifies the price ceiling.
+  A false argument that determines a class or price invalidates the guarantee.
+- A report contains sensitive input. Its independently retained head protects the exported snapshot.
+  It cannot establish that the database and decision files were complete at export.
+
+## Method scope
+
+The stdio adapter forwards an explicit method list. Resources and prompts do not incur a charge.
+Expose only read-only methods with appropriate confidentiality. Treat a private method with side effects
+as a priced tool. Keep the tool process, its configuration and its stdin outside agent control.
+The enterprise service has a narrower tool surface. See [enterprise boundaries](ENTERPRISE.md).

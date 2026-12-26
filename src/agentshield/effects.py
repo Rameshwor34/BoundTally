@@ -43,6 +43,11 @@ class ToolSpec:
     critical: frozenset[str] = frozenset()
     """Arguments that decide who receives something. They may not come from untrusted text."""
     optional: frozenset[str] = frozenset()
+    types: Mapping[str, str] = field(default_factory=dict)
+
+    def valid_types(self, args):
+        mapping = {"string": str, "integer": int, "boolean": bool, "object": dict, "array": list}
+        return all(type(args[k]) is mapping[v] for k, v in self.types.items() if k in args)
 
 
 @dataclass

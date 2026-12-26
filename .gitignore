@@ -11,4 +11,6 @@ private/
 *.log
 .agentshield/
 results/live-old-*.json
+node_modules/
 results/live*.json
+!results/live-bounded.json

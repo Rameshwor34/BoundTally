@@ -96,3 +96,35 @@ What makes evidence separate is not solved here. The attacker must not be able t
 If a hijacked agent can make calls that look the same as honest ones, then any rule that stops at a total can be driven to
 that total. Honest work after that point is refused. Budgets turn theft into denial of service. Caps per agent limit
 how far that spreads.
+
+## Statement 4. Checked records
+
+Fix one loss dimension and one ledger window. Let D(k) be the sum of deviations for class k.
+Let F contain classes found wrong, K classes cleared by the reviewer and U the remaining classes.
+Suppose the actual extra cost of any class is bounded by D(k), at most Γ classes outside F
+are wrong and at most ρ of these are in K. Define top(n, S) as the sum of the n largest
+deviations in S, taking all available values if fewer exist.
+
+    W = sum(nominal) + sum(D(k) for k in F)
+        + max over 0 ≤ j ≤ min(ρ, Γ) of [top(j, K) + top(Γ − j, U)]
+
+**Proof.** Charge every class in F at its maximum. Among the other wrong classes, let j be
+the number in K. By hypothesis, j ≤ min(ρ, Γ). Their extra cost is bounded by top(j, K).
+At most Γ − j wrong classes remain in U, bounded by top(Γ − j, U). This particular j is
+included in the maximum. Adding the nominal charges proves the bound. Conversely, any
+maximizing set of cleared classes can be exchanged for the same number of largest cleared
+classes without decreasing its sum. Thus it suffices to retain the largest ρ cleared deviations
+and take the largest Γ of those and U together, exactly as in checked_exposure.
+
+The calculation applies at each reservation, including in the open lane and the rolling cap.
+It assumes the error bounds hold at each point, including across changes to class membership.
+A finding can increase W above a previously accepted budget. No amount of accounting
+can reverse an earlier payment. Report the excess and deny further charges in that dimension
+until the applicable bounds fit again. A clearance changes the model for every charge in its
+class. Reusing a clearance after the underlying facts change can violate the assumptions.
+The availability argument for fixed prices in Theorem 3 does not guarantee continued
+availability after repricing.
+
+The property test in tests/test_v04.py enumerates feasible assignments on generated small
+instances and compares their maximum with the implementation. This proof has not had
+independent review.

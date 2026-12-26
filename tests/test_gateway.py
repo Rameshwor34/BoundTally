@@ -237,7 +237,11 @@ GOOD = {"to": "ACC-1", "cents": 100, "invoice": "I-1"}
 def test_odd_arguments_never_reach_the_tool(folder, change):
     answers, reached = talk(folder, call(1, "pay", **{**GOOD, **change}), call(2, "pay", **GOOD))
     assert not reached[:-1] and "isError" not in answers[2]["result"]
-    assert answers[1]["result"]["isError"]
+    # Invalid JSON (NaN) is rejected at the frame boundary before the id is trusted.
+    if None in answers:
+        assert answers[None]["error"]["code"]==-32600
+    else:
+        assert answers[1]["result"]["isError"]
 
 
 @pytest.mark.parametrize("message", [
@@ -254,7 +258,7 @@ def test_odd_messages_get_an_error_and_do_nothing(folder, message):
 def test_a_duplicate_key_cannot_differ_from_what_was_checked(folder):
     line = json.dumps(call(1, "pay", **GOOD)).replace('"to": "ACC-1"', '"to": "ACC-1", "to": "ACC-9"')
     answers, reached = talk(folder, line, call(2, "read"))
-    assert answers[1]["result"]["isError"] and [c["name"] for c in reached] == ["read"]
+    assert answers[None]["error"]["code"] == -32600 and [c["name"] for c in reached] == ["read"]
 
 
 def test_many_calls_at_once_stay_inside_the_budget(folder):

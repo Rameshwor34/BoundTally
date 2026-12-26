@@ -16,7 +16,7 @@ from typing import Any
 from .audit import AuditLog
 from .capabilities import CapabilitySet
 from .effects import EffectRegistry
-from .ledger import Overdraw, RobustLedger
+from .ledger import Overdraw, ReviewNeeded, RobustLedger
 from .provenance import Label, ValueStore
 
 
@@ -67,6 +67,8 @@ class Kernel:
         given = set(call.args)
         if not spec.required <= given or not given <= spec.required | spec.optional:
             return deny("bad_arguments", str(sorted(given ^ spec.required)))
+        if not spec.valid_types(call.args):
+            return deny("bad_arguments","invalid argument type")
         foreign = sorted(a for a in spec.critical if self.values.label(call.args[a]) is Label.UNTRUSTED)
         if foreign and not (self.approver and self.approver(call, f"untrusted value in {foreign}") is True):
             return deny("untrusted_critical_value", ", ".join(foreign))
@@ -78,6 +80,8 @@ class Kernel:
             try:
                 payer = self.lane(call)
                 hold = payer, payer.reserve(spec.price(call.args))
+            except ReviewNeeded as e:
+                return deny("review_pending", str(e))
             except Overdraw as e:
                 return deny("budget", str(e))
         if not self.capabilities.use(call.tool, call.args):

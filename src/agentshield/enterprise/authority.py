@@ -1,0 +1,356 @@
+"""One authoritative transaction per organization. Never hold a row lock during external I/O."""
+
+import copy
+import uuid
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+
+import psycopg
+from psycopg.types.json import Jsonb
+
+from .model import Fault, admit, balances, digest, initial
+
+
+@dataclass(frozen=True)
+class Identity:
+    tenant: str
+    actor: str
+    role: str
+
+    def require(self, *roles):
+        if self.role not in roles:
+            raise Fault("permission denied", 403)
+
+
+def configure(db, tenant):
+    db.execute("SELECT set_config('agentshield.tenant',%s,true)", (tenant,))
+    db.execute("SET LOCAL lock_timeout='4s'")
+    db.execute("SET LOCAL statement_timeout='8s'")
+
+
+def provision(owner, tenant, rules):
+    with psycopg.connect(owner) as db:
+        configure(db, tenant)
+        db.execute("INSERT INTO organizations VALUES (%s,%s)", (tenant, Jsonb(initial(rules))))
+
+
+def migrate(owner):
+    with psycopg.connect(owner) as db:
+        db.execute(Path(__file__).with_name("schema.sql").read_text(encoding="utf8"))
+
+
+def public_balances(state, now):
+    return [
+        {k: v for k, v in r.items() if k != "inputs"}
+        | {"nominal": r["inputs"]["nominal"], "surcharge": r["exposure"] - r["inputs"]["nominal"]}
+        for r in balances(state, now)
+    ]
+
+
+def event_hash(previous, event):
+    return digest([previous, event])
+
+
+def state_hash(state):
+    # The event commits the resulting state. Exclude its own head to avoid a cycle.
+    return digest({k: v for k, v in state.items() if k != "head"})
+
+
+class Authority:
+    def __init__(self, dsn):
+        self.dsn = dsn
+
+    @contextmanager
+    def db(self, who):
+        with psycopg.connect(self.dsn, connect_timeout=4) as db:
+            configure(db, who.tenant)
+            flags = db.execute("""SELECT r.rolsuper OR r.rolbypassrls OR c.relowner=r.oid OR NOT c.relrowsecurity
+                OR NOT c.relforcerowsecurity FROM pg_roles r CROSS JOIN pg_class c
+                WHERE r.rolname=current_user AND c.oid IN ('organizations'::regclass,'journal'::regclass)""").fetchall()
+            if len(flags) != 2 or any(x[0] for x in flags):
+                raise Fault("unsafe database role or schema", 503)
+            yield db
+
+    def _read(self, db, who, lock=False):
+        row = db.execute(
+            "SELECT state FROM organizations WHERE tenant=%s" + (" FOR UPDATE" if lock else ""), (who.tenant,)
+        ).fetchone()
+        if not row:
+            raise Fault("unknown organization", 403)
+        state = row[0]
+        if state["seq"]:
+            last = db.execute(
+                "SELECT event,previous,head FROM journal WHERE tenant=%s AND seq=%s", (who.tenant, state["seq"])
+            ).fetchone()
+            if not last or last[2] != state["head"] or event_hash(last[1], last[0]) != last[2]:
+                raise Fault("journal checkpoint missing or inconsistent", 503)
+            # Older demo snapshots gain a state commitment on their next successful transaction.
+            if (last[0].get("state_hash") is not None or state.get("schema") == 2) and last[0].get(
+                "state_hash"
+            ) != state_hash(state):
+                raise Fault("state differs from journal checkpoint", 503)
+        elif state["head"] != "0" * 64:
+            raise Fault("invalid initial checkpoint", 503)
+        now = int(db.execute("SELECT floor(extract(epoch FROM clock_timestamp()))::bigint").fetchone()[0])
+        if now < state["clock"]:
+            raise Fault("clock rollback, admission paused", 503)
+        return state, now
+
+    def change(self, who, action, mutate):
+        denied = None
+        with self.db(who) as db:
+            state, now = self._read(db, who, True)
+            draft = copy.deepcopy(state)
+            try:
+                result, detail = mutate(draft, now)
+                state = draft
+            except Fault as exc:
+                denied = exc
+                detail = {"reason": str(exc)}
+                result = None
+            state["schema"] = 2
+            state["clock"] = now
+            state["seq"] += 1
+            category = "denied" if denied else action
+            counts = state["counts"]
+            counts[category] = counts.get(category, 0) + 1
+            previous = state["head"]
+            event = dict(
+                id=uuid.uuid4().hex,
+                seq=state["seq"],
+                tenant=who.tenant,
+                actor=who.actor,
+                role=who.role,
+                at=now,
+                action=action,
+                denied=bool(denied),
+                revision=state["revision"],
+                detail=detail,
+                state_hash=state_hash(state),
+            )
+            state["head"] = event_hash(previous, event)
+            db.execute(
+                "INSERT INTO journal VALUES (%s,%s,%s,%s,%s)",
+                (who.tenant, state["seq"], Jsonb(event), previous, state["head"]),
+            )
+            db.execute("UPDATE organizations SET state=%s WHERE tenant=%s", (Jsonb(state), who.tenant))
+        if denied:
+            raise denied
+        return result
+
+    def activate(self, who, revision, rules=None, suspended=None):
+        who.require("admin")
+
+        def update(s, now):
+            if type(revision) is not int or revision != s["revision"]:
+                raise Fault("policy revision conflict")
+            if rules is not None:
+                s["rules"] = rules.model_dump()
+                # A positive finding remains charged even when the source disappears.
+                s["findings"] = {dim: {k: v for k, v in group.items() if v} for dim, group in s["findings"].items()}
+                s["questions"] = {}
+            if suspended is not None:
+                s["suspended"] = suspended
+            s["revision"] += 1
+            return s["revision"], dict(
+                suspended=s["suspended"], policy=digest(s["rules"]), balances=public_balances(s, now)
+            )
+
+        return self.change(who, "policy", update)
+
+    def execute(self, who, req, dispatch):
+        who.require("gateway", "submitter")
+        key = req.operation
+
+        def start(s, now):
+            previous = s["ops"].get(key)
+            if previous:
+                if previous["actor"] != who.actor:
+                    raise Fault("operation belongs to a different actor", 403)
+                if previous["fingerprint"] != digest(req.intent.model_dump()):
+                    raise Fault("operation key conflict")
+                return {"status": previous["status"], "replayed": True}, {"operation": key, "retry": True}
+            status = admit(s, req, now, who.actor)
+            return {"status": status, "replayed": False}, {"operation": key, "charge": s["ops"].get(key)}
+
+        first = self.change(who, "admit", start)
+        if first["replayed"] or first["status"] != "dispatching":
+            return first
+        try:
+            ok = dispatch(req) is True
+        except Exception:
+            ok = False
+
+        def finish(s, now):
+            op = s["ops"][key]
+            if op["status"] == "dispatching":
+                op.update(status="confirmed" if ok else "unknown", at=now)
+            return {"status": op["status"], "replayed": False}, {"operation": key, "status": op["status"]}
+
+        return self.change(who, "dispatch", finish)
+
+    def reconcile(self, who, key, occurred, reference):
+        who.require("reconciler")
+
+        def settle(s, now):
+            op = s["ops"].get(key)
+            if not op or not (op["status"] == "unknown" or (op["status"] == "dispatching" and now - op["at"] >= 300)):
+                raise Fault("no unresolved operation or dispatch still active")
+            if type(occurred) is not bool or not reference.strip():
+                raise Fault("external confirmation required")
+            # A manual negative requires operator confirmation that late execution is impossible.
+            op.update(status="confirmed" if occurred else "released", at=now)
+            return op["status"], dict(operation=key, status=op["status"], reference=reference)
+
+        return self.change(who, "reconcile", settle)
+
+    def review(self, who, key, seq, wrong, basis, checkpoint=None):
+        who.require("reviewer")
+
+        def decide(s, now):
+            q = s["questions"].get(key)
+            if s["seq"] != seq or not q or not q["pending"]:
+                raise Fault("review changed, reload the preview")
+            if type(wrong) is not bool or not basis.strip():
+                raise Fault("review basis required")
+            before = public_balances(s, now)
+            if checkpoint is not None and digest(before) != checkpoint:
+                raise Fault("balances changed, reload the preview")
+            s["findings"].setdefault(q["dim"], {})[q["group"]] = wrong
+            q.update(pending=False, wrong=wrong)
+            after = public_balances(s, now)
+            return after, dict(record=key, wrong=wrong, basis=basis, before=before, after=after)
+
+        return self.change(who, "review", decide)
+
+    def allocate(self, who, requests):
+        who.require("gateway")
+
+        def issue(s, now):
+            if not 1 <= len(requests) <= 100:
+                raise Fault("invalid batch")
+            grant = uuid.uuid4().hex
+            items = {}
+            for req in requests:
+                admit(s, req, now, who.actor, grant)
+                op = s["ops"][req.operation]
+                items[req.operation] = dict(request=req.model_dump(), amount=op["nominal"], dimension=op["dim"])
+            expiry = now + s["rules"]["lifetime"]
+            s["grants"][grant] = dict(
+                owner=who.actor, revision=s["revision"], issued=now, expires=expiry, keys=list(items), sealed=False
+            )
+            return dict(tenant=who.tenant, owner=who.actor, id=grant, issued=now, expires=expiry, items=items), dict(
+                grant=grant, operations=list(items), expires=expiry
+            )
+
+        return self.change(who, "allocate", issue)
+
+    def sync(self, who, grant, entries):
+        who.require("gateway")
+
+        def close(s, now):
+            batch = s["grants"].get(grant)
+            if not batch or batch["owner"] != who.actor:
+                raise Fault("wrong allocation owner", 403)
+            if batch["sealed"]:
+                if batch["receipt"] != digest(entries):
+                    raise Fault("conflicting settlement")
+                return batch["receipt"], {"grant": grant, "retry": True}
+            seen = set()
+            for i, entry in enumerate(entries, 1):
+                key = entry["operation"]
+                if (
+                    entry["seq"] != i
+                    or key not in batch["keys"]
+                    or key in seen
+                    or entry["status"] not in {"unknown", "confirmed"}
+                ):
+                    raise Fault("invalid settlement sequence")
+                seen.add(key)
+                s["ops"][key].update(status=entry["status"], at=now)
+            for key in set(batch["keys"]) - seen:
+                s["ops"][key].update(status="released", at=now)
+            batch.update(sealed=True, receipt=digest(entries), settled=now)
+            return batch["receipt"], dict(grant=grant, entries=entries)
+
+        return self.change(who, "settle", close)
+
+    def snapshot(self, who):
+        who.require("admin", "viewer", "auditor", "reviewer", "reconciler")
+        with self.db(who) as db:
+            s, now = self._read(db, who)
+            events = db.execute(
+                "SELECT event FROM journal WHERE tenant=%s AND seq<=%s ORDER BY seq DESC LIMIT 30", (who.tenant, s["seq"])
+            ).fetchall()
+        rows = public_balances(s, now)
+        queue = []
+        for key, q in s["questions"].items():
+            if not q["pending"]:
+                continue
+            preview = {}
+            for wrong in (False, True):
+                draft = copy.deepcopy(s)
+                draft["findings"].setdefault(q["dim"], {})[q["group"]] = wrong
+                preview["wrong" if wrong else "clear"] = [
+                    r for r in public_balances(draft, now) if r["dimension"] == q["dim"]
+                ]
+            queue.append(dict(q, key=key, preview=preview, checkpoint=digest(rows)))
+        operations = sorted((dict(id=k, **v) for k, v in s["ops"].items()), key=lambda v: (-v["at"], v["id"]))
+        unknown = [
+            v for v in operations if v["status"] == "unknown" or (v["status"] == "dispatching" and now - v["at"] >= 300)
+        ]
+        grants = [dict(id=k, **g) for k, g in s["grants"].items() if not g["sealed"]]
+        alerts = [r["dimension"] + " / " + r["ledger"] + " exceeds limit" for r in rows if r["remaining"] < 0]
+        if unknown:
+            alerts.append(
+                "1 operation needs reconciliation"
+                if len(unknown) == 1
+                else f"{len(unknown)} operations need reconciliation"
+            )
+        if any(g["expires"] <= now for g in grants):
+            alerts.append("Expired offline authority awaits settlement")
+        if s["suspended"]:
+            alerts.append("New admissions paused")
+        return dict(
+            tenant=who.tenant,
+            role=who.role,
+            actor=who.actor,
+            now=now,
+            seq=s["seq"],
+            revision=s["revision"],
+            suspended=s["suspended"],
+            balances=rows,
+            operations=operations[:100],
+            unknown=unknown,
+            grants=grants,
+            alerts=alerts,
+            questions=queue,
+            counts=s["counts"],
+            head=s["head"],
+            events=[e[0] for e in events],
+            rules=s["rules"] if who.role == "admin" else None,
+        )
+
+    def export(self, who):
+        who.require("auditor")
+        from .report import export
+
+        with self.db(who) as db:
+            s, now = self._read(db, who)
+            chain = db.execute(
+                "SELECT event,previous,head FROM journal WHERE tenant=%s AND seq<=%s ORDER BY seq", (who.tenant, s["seq"])
+            ).fetchall()
+            head = "0" * 64
+            for number, (event, prev, current) in enumerate(chain, 1):
+                if (
+                    prev != head
+                    or event["seq"] != number
+                    or event["tenant"] != who.tenant
+                    or event_hash(prev, event) != current
+                ):
+                    raise Fault("journal inconsistent", 503)
+                head = current
+            if head != s["head"] or len(chain) != s["seq"]:
+                raise Fault("journal incomplete", 503)
+            return export(s, now)

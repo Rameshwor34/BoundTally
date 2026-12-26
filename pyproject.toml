@@ -1,21 +1,33 @@
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentshield-core"
-version = "0.3.0"
+version = "0.5.0a1"
 description = "Risk-bounded capability enforcement for LLM agents: a cumulative-loss bound that holds even when some prices are wrong."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
 authors = [{ name = "Rameshwor Poudel" }]
 requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
+enterprise = [
+    "psycopg[binary]>=3.2,<4",
+    "fastapi>=0.116,<1",
+    "pydantic>=2.11,<3",
+    "uvicorn>=0.35,<1",
+    "pyjwt[crypto]>=2.10,<3",
+    "httpx>=0.28,<1",
+]
 dev = ["pytest>=8", "hypothesis>=6", "ruff>=0.6"]
 
+[tool.setuptools.package-data]
+"agentshield.enterprise" = ["ui/*", "*.sql"]
+
 [project.scripts]
+agentshield-hub = "agentshield.enterprise.server:main"
 agentshield = "agentshield.cli:main"
 
 [tool.setuptools.packages.find]

@@ -1,0 +1,128 @@
+"""Build the source ZIP, static ZIP, offline zipapp and checksum list from the tested distribution."""
+
+import hashlib
+import json
+import sys
+import tarfile
+import tomllib
+from importlib import metadata
+from pathlib import Path, PurePosixPath
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+DIST = Path("dist/enterprise")
+VERSION = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf8"))["project"]["version"]
+PREFIX = f"agentshield_core-{VERSION}"
+
+
+def write(archive, name, data):
+    info = ZipInfo(name)
+    info.external_attr = 0o100644 << 16
+    archive.writestr(info, data, compress_type=ZIP_DEFLATED)
+
+
+def bundle():
+    sdist = DIST / f"{PREFIX}.tar.gz"
+    wheel = DIST / f"{PREFIX}-py3-none-any.whl"
+    source = DIST / f"AgentShield-{VERSION}.zip"
+    site = DIST / "AgentShield-lab.zip"
+    launcher = DIST / "AgentShield-Lab.pyz"
+    with tarfile.open(sdist) as tar, ZipFile(source, "w") as z:
+        paths = set()
+        for item in sorted(tar.getmembers(), key=lambda entry: entry.name):
+            path = PurePosixPath(item.name).relative_to(PREFIX)
+            if item.isdir() or ".egg-info" in str(path) or str(path) in {"PKG-INFO", "setup.cfg"}:
+                continue
+            if not item.isfile() or ".." in path.parts or set(path.parts) & {"private", "node_modules", ".env", ".git"}:
+                raise ValueError(f"unexpected archive member {path}")
+            if path.parts[0] == "results" and path.name not in {
+                "bench.json",
+                "pilot.json",
+                "adaptive.json",
+                "reviews.json",
+                "live-bounded.json",
+                "validation.json",
+                "qwen2.5-7b.json",
+            }:
+                raise ValueError(f"unexpected results file {path}")
+            if (
+                path.parts[0] == "results"
+                and path.name == "qwen2.5-7b.json"
+                and str(path) != "results/models/qwen2.5-7b.json"
+            ):
+                raise ValueError("unexpected model archive")
+            paths.add(str(path))
+            write(z, f"AgentShield/{path}", tar.extractfile(item).read())
+        needed = {
+            "results/live-bounded.json",
+            "results/validation.json",
+            "docs/ENTERPRISE.md",
+            "docs/PROTOCOL.md",
+            "src/agentshield/enterprise/ui/index.html",
+            "src/agentshield/enterprise/schema.sql",
+            "docs/LIVE.md",
+            "scripts/site.py",
+            "tests/toy_mcp_server.py",
+            "examples/finance/approved_invoices.csv",
+            "site/package-lock.json",
+            "src/agentshield/cli.py",
+        }
+        if needed - paths:
+            raise ValueError(f"incomplete source archive: {needed - paths}")
+    files = Path("build/site-files.txt").read_text(encoding="utf8").splitlines()
+    with ZipFile(site, "w") as website, ZipFile(launcher, "w") as app:
+        write(app, "__main__.py", Path("scripts/launch_lab.py").read_bytes())
+        for name in sorted(files):
+            if Path(name).name != name or name.startswith("."):
+                raise ValueError(name)
+            payload = (Path("build/site") / name).read_bytes()
+            write(website, name, payload)
+            write(app, "site/" + name, payload)
+    for path in (wheel, source, site, launcher):
+        with ZipFile(path) as z:
+            if z.testzip() is not None:
+                raise ValueError(f"unreadable archive: {path}")
+    with ZipFile(wheel) as archive:
+        for part in ("schema.sql", "ui/index.html", "ui/console.js", "ui/console.css"):
+            if archive.read("agentshield/enterprise/" + part) != Path("src/agentshield/enterprise", part).read_bytes():
+                raise ValueError("wheel content differs")
+    with ZipFile(site) as archive, ZipFile(source) as tree:
+        if set(archive.namelist()) != set(files):
+            raise ValueError("unexpected public file")
+        inputs = {f: hashlib.sha256(tree.read(f)).hexdigest() for f in sorted(tree.namelist())}
+    lock = json.loads(Path("site/package-lock.json").read_text(encoding="utf8"))
+    modules = {
+        name: dict(version=item["version"], integrity=item.get("integrity"))
+        for name, item in lock["packages"].items()
+        if name
+    }
+    python = {d.metadata["Name"]: d.version for d in metadata.distributions() if d.metadata.get("Name")}
+    inventory = DIST / "build-inputs.json"
+    inventory.write_text(
+        json.dumps(
+            dict(
+                version=VERSION,
+                python_version=sys.version.split()[0],
+                source_sha256=inputs,
+                python_environment=python,
+                npm_lock=modules,
+                enterprise_requirements=tomllib.loads(Path("pyproject.toml").read_text(encoding="utf8"))["project"][
+                    "optional-dependencies"
+                ]["enterprise"],
+            ),
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n",
+        encoding="utf8",
+        newline="\n",
+    )
+    manifest = [
+        hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name
+        for p in (wheel, sdist, source, site, launcher, inventory)
+    ]
+    (DIST / "SHA256SUMS").write_text("\n".join(manifest) + "\n", encoding="ascii", newline="\n")
+    print("\n".join(manifest))
+
+
+if __name__ == "__main__":
+    bundle()

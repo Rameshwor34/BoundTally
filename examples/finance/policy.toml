@@ -9,6 +9,8 @@ records = 2_000
 gamma = 2                 # stay inside the budget even if the prices of two vendors or folders are wrong
 open_pct = 25             # calls without evidence may use a quarter of it
 window_hours = 24
+rho = 1
+monthly_open = { money_cents = 5_000_000, records = 2_000 }
 
 [tools.pay_invoice]
 required = ["invoice", "account", "amount_cents"]

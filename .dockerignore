@@ -1,0 +1,10 @@
+**
+!src/
+!src/**/*.py
+!examples/
+!examples/finance/
+!examples/finance/*.py
+!examples/finance/*.csv
+!examples/finance/*.toml
+**/__pycache__/
+**/*.egg-info/

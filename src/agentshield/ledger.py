@@ -23,6 +23,10 @@ from collections.abc import Iterable, Mapping
 from .effects import Charge
 
 
+class ReviewNeeded(Exception):
+    """Only a trusted operator can answer a pending question."""
+
+
 class Overdraw(Exception):
     """The effect would let worst-case loss exceed a budget."""
 
@@ -38,13 +42,40 @@ def robust_exposure(nominal: int, class_deviation: Mapping[str, int], gamma: int
     return nominal + sum(heapq.nlargest(gamma, class_deviation.values()))
 
 
+def checked_exposure(
+    nominal: int, deviations: Mapping[str, int], gamma: int | None, findings: Mapping[str, bool], rho: int
+) -> int:
+    """True means found wrong, False means cleared. Gamma covers remaining errors."""
+    if type(rho) is not int or rho < 0 or (gamma is not None and (type(gamma) is not int or gamma < 0)):
+        raise ValueError("invalid uncertainty limits")
+    # Only the largest rho cleared records can contribute. Merge them into the unknown pool.
+    found, cleared, unknown = 0, [], []
+    for key, amount in deviations.items():
+        if key not in findings:
+            unknown.append(amount)
+        elif findings[key] is True:
+            found += amount
+        elif findings[key] is False:
+            cleared.append(amount)
+        else:
+            raise ValueError("invalid finding")
+    unknown.extend(heapq.nlargest(rho, cleared))
+    return nominal + found + sum(unknown if gamma is None else heapq.nlargest(gamma, unknown))
+
+
 class RobustLedger:
     """Budgets per loss dimension, with an optional parent (agent -> workflow -> tenant)."""
 
-    def __init__(self, name: str, budgets: Mapping[str, int], gamma: int | None = 0,
-                 parent: RobustLedger | None = None):
-        if gamma is not None and gamma < 0:
-            raise ValueError("gamma must be >= 0, or None for every class")
+    def __init__(
+        self,
+        name: str,
+        budgets: Mapping[str, int],
+        gamma: int | None = 0,
+        parent: RobustLedger | None = None,
+        *,
+        rho: int = 0,
+    ):
+        checked_exposure(0, {}, gamma, {}, rho)
         if any(isinstance(b, bool) or not isinstance(b, int) or b < 0 for b in budgets.values()):
             raise ValueError("budgets must be non-negative integers")
         self.name, self.budgets, self.gamma, self.parent = name, dict(budgets), gamma, parent
@@ -52,6 +83,8 @@ class RobustLedger:
         self._dev: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
         # One lock per tree: check-and-reserve must be atomic over the whole path.
         self._lock: threading.RLock = parent._lock if parent else threading.RLock()
+        self.rho = parent.rho if parent else rho
+        self.findings = parent.findings if parent else defaultdict(dict)
         self._ids = parent._ids if parent else itertools.count(1)
         self._open: dict[int, tuple[Charge, ...]] = {}
 
@@ -64,7 +97,42 @@ class RobustLedger:
 
     def exposure(self, dimension: str) -> int:
         with self._lock:
+            if self.findings.get(dimension):
+                return checked_exposure(
+                    self._nominal[dimension], self._dev[dimension], self.gamma, self.findings[dimension], self.rho
+                )
             return robust_exposure(self._nominal[dimension], self._dev[dimension], self.gamma)
+
+    def review(self, dimension: str, cls: str, *, wrong: bool) -> int:
+        """Record one trusted answer across both lanes. Return this lane's excess, if any."""
+        with self._lock:
+            if type(wrong) is not bool or cls in self.findings[dimension]:
+                raise ValueError("invalid or repeated review")
+            self.findings[dimension][cls] = wrong
+            return max(0, self.exposure(dimension) - self.budgets.get(dimension, 0))
+
+    def deviation(self, dimension: str, cls: str) -> int:
+        with self._lock:
+            return self._dev[dimension].get(cls, 0)
+
+    def snapshots(self) -> list[dict]:
+        with self._lock:
+            return [
+                dict(
+                    ledger=self.name,
+                    dimension=d,
+                    budget=b,
+                    exposure=self.exposure(d),
+                    inputs=dict(
+                        nominal=self._nominal[d],
+                        deviations=dict(self._dev[d]),
+                        gamma=self.gamma,
+                        findings=dict(self.findings.get(d, {})),
+                        rho=self.rho,
+                    ),
+                )
+                for d, b in self.budgets.items()
+            ]
 
     def _apply(self, charges: Iterable[Charge], sign: int) -> None:
         for c in charges:
@@ -105,12 +173,14 @@ class RobustLedger:
                 node._apply(charges, -1)
 
 
-def two_lanes(name: str, budgets: Mapping[str, int], gamma: int | None, open_pct: int
-              ) -> tuple[RobustLedger, RobustLedger]:
+def two_lanes(
+    name: str, budgets: Mapping[str, int], gamma: int | None, open_pct: int, *, rho: int = 0
+) -> tuple[RobustLedger, RobustLedger]:
     """(backed, open). Calls backed by independent evidence pay from the whole budget. All other calls
     share `open_pct` percent of it, so they can never use up what backed work needs. See Theorem 3."""
     if not 0 <= open_pct <= 100:
         raise ValueError("open_pct must be between 0 and 100")
-    backed = RobustLedger(name, budgets, gamma)
-    return backed, RobustLedger(f"{name}/open", {k: v * open_pct // 100 for k, v in budgets.items()}, gamma,
-                                parent=backed)
+    backed = RobustLedger(name, budgets, gamma, rho=rho)
+    return backed, RobustLedger(
+        f"{name}/open", {k: v * open_pct // 100 for k, v in budgets.items()}, gamma, parent=backed
+    )

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgentShield · Operations</title>
+<link rel="stylesheet" href="/console.css"><script defer src="/console.js"></script>
+</head><body>
+<template id="mark"><svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 1 29 6v9q0 11-14 18Q1 26 1 15V6Z" fill="#6ce2b6"/><path fill="none" stroke="#102e30" stroke-width="3" d="m8 16 5 5 9-11"/></svg>AgentShield</template>
+<div id="access">
+<section class="welcome">
+<div class="brand"></div>
+<div><span class="eyebrow">Operations console</span>
+<h1>Sign in</h1>
+<p>Inspect spending limits, review decisions and reconcile offline work.</p></div>
+<form id="login">
+<label for="credential">Access token</label>
+<input type="password" id="credential" autocomplete="off" required maxlength="8192" placeholder="Paste a console token">
+<button class="primary">Open workspace</button>
+</form>
+<small>Credentials stay in memory until you sign out or reload.</small>
+<p role="alert" id="notice"></p>
+</section></div>
+<div id="workspace" hidden>
+<a href="#main" class="skip">Skip navigation</a>
+<aside><div class="brand"></div>
+<div id="organization"></div>
+<nav aria-label="Workspace"></nav>
+<div id="account"><div id="identity"></div><button id="logout">Sign out</button></div></aside>
+<main id="main" tabindex="-1">
+<header><div><div id="context" class="eyebrow"></div><h1 id="title"></h1></div>
+<div class="actions"><span id="updated"></span><button id="refresh">Refresh</button></div></header>
+<div role="alert" id="error"></div>
+<div id="message" role="status"></div>
+<div id="content"></div>
+<footer>AgentShield · Enterprise preview <span id="metrics"></span></footer>
+</main></div>
+</body></html>

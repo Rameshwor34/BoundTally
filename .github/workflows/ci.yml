@@ -17,3 +17,60 @@ jobs:
       - run: python -m pip install -e ".[dev]"
       - run: python -m ruff check .
       - run: python -m pytest -q
+  enterprise:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install -e ".[dev,enterprise]"
+      - run: python scripts/test_demo.py
+      - run: npm ci --prefix site
+      - run: python scripts/site.py
+      - name: Check the synthetic operations console
+        run: |
+          python scripts/enterprise_demo.py &
+          server=$!
+          python -m http.server 8124 --bind 127.0.0.1 --directory build/site &
+          lab=$!
+          trap 'kill "$server" "$lab" || true' EXIT
+          curl --retry 20 --retry-delay 1 --retry-connrefused --fail http://127.0.0.1:8789/health
+          node site/enterprise.cjs chrome
+          node site/roundtrip.cjs
+  reproduce:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install -e ".[dev,enterprise]" build
+      - run: python scripts/reproduce.py
+      - run: python -m build --outdir dist/enterprise
+      - run: python scripts/container_test.py
+      - run: npm ci --prefix site
+      - run: python scripts/site.py
+      - run: python scripts/package_release.py
+      - run: python scripts/verify_release.py --enterprise
+      - name: Browser checks
+        run: |
+          python dist/enterprise/AgentShield-Lab.pyz --no-browser --port 8124 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          node site/smoke.cjs chrome
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-site
+          path: build/site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-distribution
+          path: dist/

@@ -1,0 +1,8 @@
+{
+  "name": "agentshield-lab",
+  "private": true,
+  "dependencies": {
+    "playwright": "1.66.1",
+    "pyodide": "314.0.8"
+  }
+}

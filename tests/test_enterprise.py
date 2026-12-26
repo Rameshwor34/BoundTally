@@ -1,0 +1,632 @@
+"""Use a dedicated disposable PostgreSQL database, never a deployment, for the integration tests."""
+
+import hashlib
+import json
+import os
+import socket
+import sqlite3
+import threading
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+
+import pytest
+
+pytest.importorskip("psycopg")
+pytest.importorskip("fastapi")
+
+import httpx
+import jwt
+import psycopg
+import uvicorn
+from cryptography.hazmat.primitives.asymmetric import rsa
+from pydantic import ValidationError
+
+from agentshield.audit import AuditLog
+from agentshield.enterprise.authority import Authority, Identity, migrate, provision
+from agentshield.enterprise.edge import Edge
+from agentshield.enterprise.model import (
+    DAY,
+    Evidence,
+    Fault,
+    Intent,
+    Limits,
+    Record,
+    Request,
+    Rules,
+    admit,
+    balances,
+    initial,
+    price,
+)
+from agentshield.enterprise.server import authenticate, create_app
+from agentshield.reports import verify_report
+
+
+@contextmanager
+def running_app(authority, cfg):
+    # Exercise a real TCP connection, including Host routing, disconnects and restarts.
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+        listener.bind(("127.0.0.1", 0))
+        url = "http://127.0.0.1:" + str(listener.getsockname()[1])
+        app = create_app(authority, cfg, url)
+        server = uvicorn.Server(uvicorn.Config(app, access_log=False, log_level="error", ws="none"))
+        thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+        thread.start()
+        try:
+            until = time.monotonic() + 8
+            while not server.started and thread.is_alive() and time.monotonic() < until:
+                time.sleep(0.01)
+            assert server.started
+            with httpx.Client(base_url=url, trust_env=False, timeout=5) as client:
+                yield client
+        finally:
+            server.should_exit = True
+            thread.join(8)
+            assert not thread.is_alive()
+
+
+def req(n=1, amount=50, rev=1):
+    return Request(
+        operation=f"op{n}",
+        revision=rev,
+        intent=Intent(kind="payment", reference=f"inv{n}", recipient=f"payee{n}", amount=amount),
+    )
+
+
+def policy(**kw):
+    lim = Limits(daily=100, monthly_open=120, open_pct=100)
+    items = [Record(intent=req(i).intent, group=f"g{i}", version="v1", offline=True) for i in range(1, 6)]
+    return Rules(money_cents=lim, records=lim, catalog=items, **kw)
+
+
+@pytest.fixture(scope="session")
+def database():
+    owner = os.getenv("AGENTSHIELD_TEST_OWNER")
+    runtime = os.getenv("AGENTSHIELD_TEST_DB")
+    if not owner or not runtime:
+        pytest.skip("requires a dedicated AgentShield test database")
+    migrate(owner)
+    return owner, runtime
+
+
+@pytest.fixture
+def org(database):
+    owner, runtime = database
+    tenant = "test_" + uuid.uuid4().hex
+    provision(owner, tenant, policy())
+    return Authority(runtime), lambda role: Identity(tenant, role, role)
+
+
+def test_catalog_and_owners():
+    rules = policy(two_sources_from=25)
+    r = rules.catalog[0]
+    e = Evidence(owner="Sales", version="v1", valid_from=0, expires=100, intent=r.intent)
+    r.evidence.extend(
+        [e, e.model_copy(update={"owner": "sales"}), e.model_copy(update={"owner": "finance", "version": "old"})]
+    )
+    assert not price(initial(rules), req(), 10)["backed"]
+    r.evidence.append(e.model_copy(update={"owner": "finance"}))
+    assert price(initial(rules), req(), 10)["backed"]
+    assert not price(initial(rules), req(), 100)["backed"]
+    assert not price(initial(rules), req(), 10, True)["backed"]
+    with pytest.raises(Fault):
+        price(initial(rules), req(amount=49), 10)
+    with pytest.raises(ValidationError):
+        req(amount=True)
+    intent = Intent(reference="file-1", recipient="client", kind="file")
+    rules.catalog.append(Record(intent=intent, group="legal", version="v2", records=74))
+    file = Request(operation="send", revision=1, intent=intent)
+    assert price(initial(rules), file, 10)["nominal"] == 74
+    with pytest.raises(Fault):
+        price(initial(rules), file, 10, True)
+    with pytest.raises(ValidationError):
+        Intent(**(intent.model_dump() | {"records": 0}))
+
+
+def test_window_and_quota():
+    s = initial(policy(quota=2))
+    admit(s, req(), 1, "east", "batch")
+    admit(s, req(2), 1, "west")
+    assert [r["exposure"] for r in balances(s, 32 * DAY)][:3] == [100] * 3
+    s["ops"]["op2"]["status"] = "confirmed"
+    assert [r["exposure"] for r in balances(s, DAY + 1)][:3] == [50, 50, 100]
+    with pytest.raises(Fault, match="quota"):
+        admit(s, req(3), 33 * DAY, "west")
+    s["ops"]["op2"]["status"] = "released"
+    assert admit(s, req(3), 33 * DAY, "east") == "dispatching"
+
+
+def test_rls_and_role(org, database):
+    a, u = org
+    with a.db(u("viewer")) as db:
+        assert db.execute("SELECT tenant FROM organizations").fetchall() == [(u("viewer").tenant,)]
+        with pytest.raises(psycopg.errors.InsufficientPrivilege), db.transaction():
+            db.execute("DELETE FROM journal")
+    with pytest.raises(Fault, match="unsafe database"):
+        Authority(database[0]).snapshot(u("admin"))
+    with pytest.raises(Fault):
+        a.snapshot(u("gateway"))
+    with pytest.raises(Fault):
+        a.allocate(u("submitter"), [req()])
+    with pytest.raises(Fault):
+        a.export(u("admin"))
+
+
+def test_atomic_admission(org):
+    a, u = org
+    calls = []
+
+    def compete(i):
+        try:
+            return a.execute(
+                Identity(u("admin").tenant, f"worker{i}", "gateway"), req(i), lambda r: calls.append(r) is None
+            )["status"]
+        except Fault as exc:
+            return str(exc)
+
+    a.execute(u("gateway"), req(1), lambda _: True)
+    with ThreadPoolExecutor(4) as pool:
+        out = list(pool.map(compete, [2, 3, 4, 5]))
+    assert out.count("confirmed") == len(calls) == 1
+    s = a.snapshot(u("viewer"))
+    assert s["seq"] == 7 and s["counts"]["denied"] == 3 and s["balances"][0]["remaining"] == 0
+    assert a.execute(
+        Identity(u("viewer").tenant, "worker" + calls[0].operation[2:], "gateway"),
+        calls[0],
+        lambda _: pytest.fail("dispatched twice"),
+    )["replayed"]
+    with pytest.raises(Fault, match="key conflict"):
+        a.execute(u("gateway"), req(1, 49), None)
+    with pytest.raises(Fault, match="business reference"):
+        a.execute(u("gateway"), req().model_copy(update={"operation": "new"}), None)
+    with pytest.raises(Fault, match="budget"):
+        a.allocate(u("gateway"), [req(5 if calls[0] != req(5) else 2)])
+
+
+def test_lost_outcome_dispute_and_export(org):
+    a, u = org
+
+    def lost(_):
+        raise TimeoutError
+
+    assert a.execute(u("submitter"), req(), lost)["status"] == "unknown"
+    s = Authority(a.dsn).snapshot(u("viewer"))
+    assert s["unknown"][0]["actor"] == "submitter"
+    assert s["balances"][0]["remaining"] == 50
+    with pytest.raises(Fault):
+        a.reconcile(u("admin"), "op1", False, "bank")
+    a.reconcile(u("reconciler"), "op1", False, "bank-234")
+    with pytest.raises(Fault):
+        a.reconcile(u("reconciler"), "op1", True, "bank")
+    a.execute(u("gateway"), req(2), lambda _: True)
+    report = a.export(u("auditor"))
+    assert "payee" not in json.dumps(report) and "inv2" not in json.dumps(report)
+    assert "individual charges" in verify_report(report, report["head"])
+    chain = AuditLog()
+    for item in report["entries"]:
+        event = item["event"]
+        if "charge" in event:
+            event["charge"]["nominal"] = 0
+        chain.append(event)
+    with pytest.raises(ValueError, match="inconsistent"):
+        verify_report(dict(entries=chain.entries, head=chain.head))
+
+
+def test_review_and_suspend(org):
+    a, u = org
+    rules = policy(questions=1, rho=0)
+    rules.catalog[0] = rules.catalog[0].model_copy(update={"expected_pct": 0})
+    assert a.activate(u("admin"), 1, rules) == 2
+    with pytest.raises(Fault):
+        a.execute(u("gateway"), req(1, 45, 2), None)
+    assert not a.snapshot(u("viewer"))["questions"]
+    assert a.execute(u("gateway"), req(rev=2), None)["status"] == "review"
+    s = a.snapshot(u("reviewer"))
+    q = s["questions"][0]
+    assert q["preview"]["wrong"][0]["exposure"] == 0
+    a.review(u("reviewer"), q["key"], s["seq"], False, "ticket01")
+    with pytest.raises(Fault):
+        a.review(u("reviewer"), q["key"], s["seq"], True, "ticket02")
+    a.execute(u("gateway"), req(rev=2), lambda _: True)
+    assert a.snapshot(u("viewer"))["balances"][0]["exposure"] == 0
+    a.activate(u("admin"), 2, rules)
+    assert a.snapshot(u("viewer"))["balances"][0]["exposure"] == 50
+    with pytest.raises(Fault, match="refresh"):
+        a.execute(u("gateway"), req(2, rev=2), None)
+    a.activate(u("admin"), 3, suspended=True)
+    with pytest.raises(Fault, match="paused"):
+        a.allocate(u("gateway"), [req(2, rev=4)])
+
+
+def test_atomic_batch_and_sync(org, tmp_path):
+    a, u = org
+    g = u("gateway")
+
+    def issue(rs):
+        return a.allocate(g, rs)
+
+    with pytest.raises(Fault):
+        issue([req(1), req(2), req(3)])
+    assert not a.snapshot(u("viewer"))["operations"]
+    edge = Edge.reserve(tmp_path / "edge.db", [req(), req(2)], issue)
+    with pytest.raises(Fault):
+        edge.execute(req(amount=45), None)
+    assert edge.status()["deferred"]
+    assert edge.execute(req(), lambda _: True) == "confirmed"
+    with pytest.raises(Fault):
+        edge.execute(req(), None)
+    assert edge.status()["remaining"]["money_cents"] == 50
+
+    def sync(k, v):
+        return a.sync(g, k, v)
+
+    with pytest.raises(Fault):
+        a.sync(Identity(g.tenant, "else", "gateway"), edge.batch["id"], [])
+    with pytest.raises(Fault):
+        sync(edge.batch["id"], [dict(seq=2, operation="op1", status="confirmed")])
+    with pytest.raises(TimeoutError):
+        edge.settle(lambda *_: (_ for _ in ()).throw(TimeoutError()))
+    with pytest.raises(Fault):
+        edge.execute(req(2), None)
+    receipt = Edge.recover(edge.path).settle(sync)
+    assert edge.settle(sync) == receipt
+    with pytest.raises(Fault):
+        sync(edge.batch["id"], [])
+    assert a.snapshot(u("viewer"))["balances"][0]["remaining"] == 50
+
+
+def test_offline_reboot_and_clock(org, tmp_path, monkeypatch):
+    a, u = org
+    edge = Edge.reserve(tmp_path / "batch", [req(), req(2)], lambda rs: a.allocate(u("gateway"), rs))
+    edge.wall -= 5
+    with pytest.raises(Fault):
+        edge.execute(req(), None)
+    assert not edge.status()["usable"]
+    cold = Edge.recover(edge.path)
+    assert not cold.status()["usable"]
+    with pytest.raises(Fault):
+        cold.execute(req(2), None)
+    cold.settle(lambda k, v: a.sync(u("gateway"), k, v))
+    s = a.snapshot(u("viewer"))
+    assert len(s["unknown"]) == 2 and s["balances"][1]["remaining"] == 0
+
+
+def test_local_state_divergence(org, tmp_path):
+    a, u = org
+    edge = Edge.reserve(tmp_path / "batch", [req(), req(2)], lambda rs: a.allocate(u("gateway"), rs))
+    edge.execute(req(), lambda _: False)
+    with sqlite3.connect(edge.path) as db:
+        db.execute("DELETE FROM entries")
+    assert not edge.status()["usable"]
+    with pytest.raises(Fault):
+        edge.execute(req(2), None)
+    with pytest.raises(Fault):
+        edge.settle(None)
+
+
+def test_identity_rotation():
+    now = int(time.time())
+    member = dict(tenant="A", actor="B", role="reviewer", subject="local", hashes=[hashlib.sha256(b"active").hexdigest()])
+    cfg = {"members": [member]}
+    assert authenticate("Bearer active", cfg).actor == "B"
+    member["hashes"] = []
+    with pytest.raises(Fault):
+        authenticate("Bearer active", cfg)
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    cfg["identity"] = dict(public_key=key.public_key(), issuer="issuer", audience="shield")
+    claims = dict(sub="local", organization="A", iat=now, exp=now + 60, iss="issuer", aud="shield")
+
+    def signed(**kw):
+        return authenticate("Bearer " + jwt.encode(claims | kw, key, algorithm="RS256"), cfg)
+
+    assert signed().role == "reviewer"
+    for bad in (dict(aud="other"), dict(organization="C"), dict(exp=now - 1)):
+        with pytest.raises(Fault):
+            signed(**bad)
+    member["disabled"] = True
+    with pytest.raises(Fault):
+        signed()
+
+
+def test_service(org, tmp_path):
+    a, u = org
+    cfg = tmp_path / "access.json"
+    tenant = u("admin").tenant
+
+    def configure(role):
+        member = dict(tenant=tenant, actor="test", role=role, hashes=[hashlib.sha256(b"demo").hexdigest()])
+        cfg.write_text(json.dumps(dict(members=[member], adapters={tenant: dict(simulation=True)}, synthetic=True)))
+
+    configure("viewer")
+    with running_app(a, cfg) as client:
+        assert client.get("/api/state").status_code == 401
+        client.headers.update({"Authorization": "Bearer demo"})
+        assert client.get("/api/state").json()["tenant"] == tenant
+        assert client.get("/api/state", headers={"Origin": "https://elsewhere.invalid"}).status_code == 403
+        assert client.post("/api/execute", json=req().model_dump()).status_code == 403
+        configure("submitter")
+        assert client.post("/api/execute", json={}).status_code == 422
+        assert client.post("/api/execute", json={"x": "a" * 530000}).status_code == 413
+        assert (
+            client.post("/api/execute", content='{"a":1,"a":1}', headers={"content-type": "application/json"}).status_code
+            == 400
+        )
+        ver = "2026-07-28"
+        params = {
+            "name": "submit_effect",
+            "arguments": req().model_dump(),
+            "_meta": {"io.modelcontextprotocol/protocolVersion": ver},
+        }
+        body = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": params}
+        headers = {"Mcp-Method": "tools/call", "Mcp-Name": "submit_effect", "MCP-Protocol-Version": ver}
+        assert client.post("/mcp", json=body).status_code == 400
+        assert client.post("/mcp", json=body, headers=headers | {"Mcp-Name": "other"}).status_code == 400
+        assert client.post("/mcp", json=body, headers=headers).json()["result"]["isError"] is False
+        assert client.post("/api/execute", json=req().model_dump()).json()["replayed"]
+        configure("viewer")
+        assert client.get("/api/state").json()["metrics"]["requests"] > 1
+
+
+def test_record_scope_is_enforced_before_review_or_offline_spend(org):
+    a, u = org
+    rules = policy(questions=1)
+    r = rules.catalog[0]
+    rules.catalog[0] = r.model_copy(update=dict(actors=["east"], expected_pct=10))
+    a.activate(u("admin"), 1, rules)
+    with pytest.raises(Fault, match="scope"):
+        a.execute(u("gateway"), req(rev=2), None)
+    with pytest.raises(Fault, match="scope"):
+        a.allocate(u("gateway"), [req(rev=2)])
+    assert not a.snapshot(u("viewer"))["questions"]
+    good = Identity(u("viewer").tenant, "east", "gateway")
+    batch = a.allocate(good, [req(rev=2)])
+    assert batch["items"]["op1"]["amount"] == 50
+    with pytest.raises(Fault, match="different actor"):
+        a.execute(u("submitter"), req(rev=2), None)
+    rules.catalog[0] = r.model_copy(update=dict(starts=1, ends=150))
+    assert price(initial(rules), req(), 100)["nominal"] == 50
+    with pytest.raises(Fault, match="execution window"):
+        price(initial(rules), req(), 100, True)
+    with pytest.raises(Fault, match="execution window"):
+        price(initial(rules), req(), 150)
+
+
+def test_differential_ledger(org, tmp_path):
+    from agentshield import Charge, Overdraw, RobustLedger
+    from agentshield.store import SqliteLedger
+
+    a, u = org
+    lim = Limits(daily=280, monthly_open=280, open_pct=100)
+    catalog = [
+        Record(intent=req(i).intent, group="team" + str(i % 4), version="A", expected_pct=20 + i) for i in range(1, 18)
+    ]
+    rules = Rules(money_cents=lim, records=lim, catalog=catalog)
+    a.activate(u("admin"), 1, rules)
+    dim = "money_cents"
+    mem = RobustLedger("day", {dim: 280}, 2)
+    sql = SqliteLedger(tmp_path / "ledger.db", "day", {dim: 280}, 2)
+    outcomes = set()
+    for i, r in enumerate(catalog, 1):
+        base = (50 * r.expected_pct + 99) // 100
+        charge = Charge(dim, base, 50 - base, r.group)
+        accepted = []
+        for ledger in (mem, sql):
+            try:
+                ledger.commit(ledger.reserve([charge]))
+                accepted.append(True)
+            except Overdraw:
+                accepted.append(False)
+        try:
+            a.execute(u("gateway"), req(i, rev=2), lambda _: True)
+            accepted.append(True)
+        except Fault as exc:
+            assert "budget" in str(exc)
+            accepted.append(False)
+        assert len(set(accepted)) == 1
+        outcomes.add(accepted[0])
+        assert mem.exposure(dim) == sql.exposure(dim) == a.snapshot(u("viewer"))["balances"][0]["exposure"]
+    assert outcomes == {True, False}
+
+
+def test_journal_and_state_rollback(org, monkeypatch):
+    a, u = org
+    a.execute(u("gateway"), req(), lambda _: True)
+    before = a.snapshot(u("viewer"))
+    execute = psycopg.Connection.execute
+
+    def intercept(self, query, *args, **kwargs):
+        if str(query).startswith("UPDATE organizations"):
+            raise RuntimeError("write interrupted")
+        return execute(self, query, *args, **kwargs)
+
+    monkeypatch.setattr(psycopg.Connection, "execute", intercept)
+    with pytest.raises(RuntimeError, match="interrupted"):
+        a.execute(u("gateway"), req(2), lambda _: True)
+    after = a.snapshot(u("viewer"))
+    assert before["head"] == after["head"] and before["operations"] == after["operations"]
+    assert verify_report(a.export(u("auditor")))
+
+
+def test_gateway_over_http_and_concurrent_review(org, tmp_path):
+    from agentshield.enterprise.edge import Remote
+
+    a, u = org
+    rules = policy(questions=1, rho=0)
+    rules.catalog[2] = rules.catalog[2].model_copy(update={"expected_pct": 10})
+    a.activate(u("admin"), 1, rules)
+    tenant = u("admin").tenant
+    members = [
+        dict(tenant=tenant, actor=role, role=role, hashes=[hashlib.sha256(role.encode()).hexdigest()])
+        for role in ("reviewer", "gateway", "submitter")
+    ]
+    cfg = tmp_path / "access.json"
+    cfg.write_text(json.dumps(dict(members=members, synthetic=True, adapters={tenant: dict(simulation=True)})))
+    with running_app(a, cfg) as client:
+        remote = Remote(str(client.base_url), "gateway")
+        item = req(rev=2)
+        edge = remote.reserve(tmp_path / "edge.sqlite", [item, req(2, rev=2)])
+        assert edge.execute(item, lambda _: True) == "confirmed"
+        assert remote.sync(edge) == remote.sync(Edge.recover(edge.path))
+        remote.close()
+        client.headers.update({"authorization": "Bearer submitter"})
+        assert client.post("/api/execute", json=req(3, rev=2).model_dump()).json()["status"] == "review"
+        client.headers.update({"authorization": "Bearer reviewer"})
+
+        def get_question():
+            state = client.get("/api/state").json()
+            q = state["questions"][0]
+            return dict(key=q["key"], seq=state["seq"], wrong=False, basis="ticket07", checkpoint=q["checkpoint"])
+
+        assert client.post("/api/review", json=get_question() | {"checkpoint": "0" * 64}).status_code == 409
+        question = get_question()
+        assert client.post("/api/review", json=question).status_code == 200
+        assert client.post("/api/review", json=question).status_code == 409
+        assert not client.get("/api/state").json()["questions"]
+
+
+def test_revoked_admission_retains_grant(org, tmp_path):
+    a, u = org
+    g = u("gateway")
+    edge = Edge.reserve(tmp_path / "grant.db", [req()], lambda items: a.allocate(g, items))
+    a.activate(u("admin"), 1, suspended=True)
+    assert a.snapshot(u("viewer"))["balances"][0]["reserved"] == 50
+    assert edge.execute(req(), lambda _: True) == "confirmed"
+    edge.settle(lambda grant, entries: a.sync(g, grant, entries))
+    assert a.snapshot(u("viewer"))["balances"][0]["exposure"] == 50
+    with pytest.raises(Fault):
+        a.allocate(g, [req(2, rev=2)])
+
+
+def test_actual_hub_outage_and_return(org, tmp_path):
+    from agentshield.enterprise.edge import Remote
+
+    a, u = org
+    cfg = tmp_path / "membership.json"
+    cfg.write_text(
+        json.dumps(
+            {
+                "members": [
+                    dict(
+                        tenant=u("gateway").tenant,
+                        actor="gateway",
+                        role="gateway",
+                        hashes=[hashlib.sha256(b"fixture").hexdigest()],
+                    )
+                ]
+            }
+        )
+    )
+    with running_app(a, cfg) as client:
+        remote = Remote(str(client.base_url), "fixture")
+        assert remote.client.get("/api/ready").json()["ready"]
+        edge = remote.reserve(tmp_path / "requests.db", [req(1), req(2)])
+    # Nothing is listening on the original TCP port.
+    with pytest.raises(httpx.TransportError):
+        remote.client.get("/api/ready", timeout=3)
+    calls = []
+
+    def dispatch(r):
+        calls.append(r.operation)
+        return True
+
+    assert edge.execute(req(), dispatch) == "confirmed"
+    with pytest.raises(Fault):
+        edge.execute(req(3), dispatch)
+    with pytest.raises(Fault):
+        edge.execute(req(), dispatch)
+    with pytest.raises(httpx.TransportError):
+        remote.sync(edge)
+    remote.close()
+    assert calls == ["op1"]
+    assert a.snapshot(u("viewer"))["balances"][0]["reserved"] == 100
+    with running_app(Authority(a.dsn), cfg) as client:
+        remote = Remote(str(client.base_url), "fixture")
+        recovered = Edge.recover(edge.path)
+        assert remote.sync(recovered) == remote.sync(recovered)
+        remote.close()
+    row = a.snapshot(u("viewer"))["balances"][0]
+    assert row["reserved"] == 0 and row["remaining"] == 50
+
+
+def test_store_detects_partial_restore(org):
+    a, u = org
+    a.execute(u("gateway"), req(), lambda _: True)
+    with a.db(u("admin")) as db:
+        db.execute("UPDATE organizations SET state=jsonb_set(state,'{ops}','{}') WHERE tenant=%s", (u("admin").tenant,))
+    with pytest.raises(Fault, match="differs"):
+        a.snapshot(u("viewer"))
+    with pytest.raises(Fault, match="differs"):
+        a.execute(u("gateway"), req(2), lambda _: True)
+
+
+def test_gateway_origin():
+    from agentshield.enterprise.edge import Remote
+
+    for url in ("http://other.invalid", "http://127.0.0.1:80@other.invalid", "https://host/sub", "https://host?q=1"):
+        with pytest.raises(ValueError):
+            Remote(url, "fixture")
+
+
+def test_busy_tenant_does_not_exhaust_another(org, database, tmp_path):
+    a, u = org
+    first = u("viewer").tenant
+    second = "other_" + uuid.uuid4().hex
+    provision(database[0], second, policy())
+    cfg = tmp_path / "members.json"
+    cfg.write_text(
+        json.dumps(
+            {
+                "members": [
+                    dict(tenant=name, actor="viewer", role="viewer", hashes=[hashlib.sha256(name.encode()).hexdigest()])
+                    for name in (first, second)
+                ]
+            }
+        )
+    )
+    ready = threading.Barrier(9, timeout=8)
+    release = threading.Event()
+
+    class Hold(Authority):
+        def snapshot(self, who):
+            if who.tenant == first:
+                ready.wait()
+                if not release.wait(10):
+                    raise TimeoutError()
+            return super().snapshot(who)
+
+    with running_app(Hold(a.dsn), cfg) as client, ThreadPoolExecutor(8) as callers:
+
+        def fetch(name):
+            return client.get("/api/state", headers={"Authorization": "Bearer " + name}).status_code
+
+        pending = [callers.submit(fetch, first) for _ in range(8)]
+        try:
+            ready.wait()
+            assert fetch(first) == 429
+            assert fetch(second) == 200
+        finally:
+            release.set()
+        assert [f.result() for f in pending] == [200] * 8
+
+
+def test_simulated_expiry_during_reservation(org, tmp_path, monkeypatch):
+    from agentshield.enterprise import edge
+
+    a, u = org
+    timer = [11.0]
+    monkeypatch.setattr(edge, "elapsed", lambda: timer[0])
+
+    def slow_issue(items):
+        issued = a.allocate(u("gateway"), items)
+        timer[0] += issued["expires"] - issued["issued"]
+        return issued
+
+    batch = Edge.reserve(tmp_path / "delayed.db", [req()], slow_issue)
+    with pytest.raises(Fault, match="ended"):
+        batch.execute(req(), lambda _: pytest.fail("expired authority was used"))
+    assert not batch.status()["usable"]
+    assert a.snapshot(u("viewer"))["balances"][0]["reserved"] == 50
+    batch.settle(lambda k, v: a.sync(u("gateway"), k, v))
+    assert a.snapshot(u("viewer"))["balances"][0]["reserved"] == 0
