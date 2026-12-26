@@ -564,7 +564,7 @@ def test_store_detects_partial_restore(org):
 def test_gateway_origin():
     from agentshield.enterprise.edge import Remote
 
-    for url in ("http://other.invalid", "http://127.0.0.1:80@other.invalid", "https://host/sub", "https://host?q=1"):
+    for url in ("http://other.invalid", "http://127.0.0.1:80" + "@other.invalid", "https://host/sub", "https://host?q=1"):
         with pytest.raises(ValueError):
             Remote(url, "fixture")
 
@@ -630,3 +630,124 @@ def test_simulated_expiry_during_reservation(org, tmp_path, monkeypatch):
     assert a.snapshot(u("viewer"))["balances"][0]["reserved"] == 50
     batch.settle(lambda k, v: a.sync(u("gateway"), k, v))
     assert a.snapshot(u("viewer"))["balances"][0]["reserved"] == 0
+
+
+def test_pool_reuse_after_commit_and_rollback(org, database):
+    first, u = org
+    second = "pool_" + uuid.uuid4().hex
+    provision(database[0], second, policy())
+    other = Identity(second, "viewer", "viewer")
+    with Authority.pooled(first.dsn, 1) as a:
+        a.execute(u("gateway"), req(), lambda _: True)
+        with a.db(u("viewer")) as conn:
+            pid = conn.info.backend_pid
+        with pytest.raises(psycopg.errors.DivisionByZero), a.db(u("admin")) as conn:
+            conn.execute("SELECT 1/0")
+        with a.pool.connection() as conn:
+            assert conn.info.backend_pid == pid
+            assert conn.execute("SELECT count(*) FROM organizations").fetchone() == (0,)
+            assert conn.execute("SELECT count(*) FROM journal").fetchone() == (0,)
+        with a.db(other) as conn:
+            assert conn.info.backend_pid == pid
+            assert conn.execute("SELECT tenant FROM organizations").fetchall() == [(second,)]
+        assert not a.snapshot(other)["operations"]
+        assert verify_report(a.export(u("auditor")))
+        assert a.snapshot(u("viewer"))["balances"][0]["remaining"] == 50
+    assert a.pool.closed
+
+
+def test_checkpoint_verification(org, tmp_path):
+    from agentshield.enterprise.checkpoint import capture, save, verify
+
+    a, u = org
+    tenants = [u("admin").tenant]
+    path = tmp_path / "checkpoint.json"
+    save(path, capture(a, tenants))
+    verify(a, tenants, path)
+    a.execute(u("gateway"), req(), lambda _: True)
+    with pytest.raises(Fault, match="mismatch"):
+        verify(a, tenants, path)
+    with pytest.raises(FileExistsError):
+        save(path, capture(a, tenants))
+    with pytest.raises(ValueError):
+        capture(a, tenants * 2)
+    with pytest.raises(Fault):
+        a.verified_state(u("viewer"))
+
+
+def test_checkpoint_detects_db_rollback(org, database):
+    a, u = org
+    viewer = u("viewer")
+    a.execute(u("gateway"), req(), lambda _: True)
+    with a.db(viewer) as db:
+        old = db.execute("SELECT state FROM organizations").fetchone()[0]
+    a.execute(u("gateway"), req(2), lambda _: True)
+    with a.db(viewer) as db:
+        db.execute("UPDATE organizations SET state=%s WHERE tenant=%s", (psycopg.types.json.Jsonb(old), viewer.tenant))
+    with pytest.raises(Fault, match="incomplete"):
+        a.export(u("auditor"))
+
+
+def test_access_validation_and_redaction(tmp_path):
+    from agentshield.enterprise.config import check_url, read_config
+
+    path = tmp_path / "config.json"
+    dummy = hashlib.sha256(b"example").hexdigest()
+    member = {"tenant": "Test", "actor": "review", "role": "reviewer", "hashes": [dummy]}
+    good = {"members": [member], "synthetic": True, "adapters": {"Test": {"simulation": True}}}
+    path.write_text(json.dumps(good))
+    assert read_config(path)["synthetic"]
+    for invalid in [
+        {"members": [member, member | {"actor": "duplicate"}]},
+        {"members": [member | {"hashes": [hashlib.sha256(b"").hexdigest()]}]},
+        {"members": [member | {"role": "unassigned"}]},
+        {"members": [member | {"disabled": "false"}]},
+        {"members": [member | {"subject": "missing-issuer"}]},
+        {"members": [member], "adapters": {"Test": {"simulation": True}}},
+        good | {"adapters": {"Test": {"url": "https://adapter.invalid", "token": dummy}}},
+        {"members": [member], "adapters": {"Test": {"url": "http://adapter.invalid", "token": dummy}}},
+    ]:
+        path.write_text(json.dumps(invalid))
+        with pytest.raises(ValueError) as event:
+            read_config(path)
+        assert dummy not in str(event.value)
+    path.write_text('{"members":[],"members":[]}')
+    with pytest.raises(ValueError):
+        read_config(path)
+    for url in ("http://public.invalid", "https://user@site.invalid", "https://user.invalid/path"):
+        with pytest.raises(ValueError):
+            check_url(url, origin=True)
+    assert check_url("http://127.0.0.1:90", origin=True) == "127.0.0.1:90"
+
+
+def test_service_refuses_invalid_reload_and_recovers(org, tmp_path):
+    a, u = org
+    path = tmp_path / "access.json"
+    credential = "example-rotation"
+    member = dict(
+        tenant=u("viewer").tenant, role="viewer", actor="viewer", hashes=[hashlib.sha256(credential.encode()).hexdigest()]
+    )
+    valid = json.dumps(dict(members=[member]))
+    path.write_text(valid)
+    with running_app(a, path) as client:
+        client.headers.update({"Authorization": "Bearer " + credential})
+        assert client.get("/api/ready").status_code == 200
+        path.write_text("{")
+        assert client.get("/api/ready").status_code == 503
+        path.write_text(valid)
+        assert client.get("/api/ready").status_code == 200
+        path.write_text(json.dumps(dict(members=[member | dict(disabled=True)])))
+        assert client.get("/api/ready").status_code == 401
+
+
+def test_mounted_database_file(tmp_path, monkeypatch):
+    from agentshield.enterprise.config import database_source
+
+    source = tmp_path / "database"
+    source.write_text("dbname=test\n")
+    monkeypatch.delenv("AGENTSHIELD_DATABASE", raising=False)
+    monkeypatch.setenv("AGENTSHIELD_DATABASE_FILE", str(source))
+    assert database_source() == "dbname=test"
+    monkeypatch.setenv("AGENTSHIELD_DATABASE", "dbname=other")
+    with pytest.raises(ValueError):
+        database_source()

@@ -8,6 +8,7 @@ import secrets
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 import psycopg
@@ -149,6 +150,20 @@ def setup():
         (ROOT / "credentials.json").write_text(json.dumps(tokens, indent=2), encoding="utf8")
         cfg.write_text(json.dumps(config, indent=2), encoding="utf8")
     return runtime, cfg
+
+
+@contextmanager
+def scratch_database(runtime):
+    """Create one isolated database in this demo, then drop only that database."""
+    data = json.loads((ROOT / "db.json").read_text())
+    owner = "postgresql://postgres:" + data["password"] + "@" + runtime.split("@", 1)[1]
+    name = "shield_test_" + secrets.token_hex(6)
+    with psycopg.connect(owner, autocommit=True) as db:
+        db.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+        try:
+            yield owner.rsplit("/", 1)[0] + "/" + name, runtime.rsplit("/", 1)[0] + "/" + name
+        finally:
+            db.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(name)))
 
 
 if __name__ == "__main__":

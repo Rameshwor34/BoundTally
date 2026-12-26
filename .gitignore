@@ -14,3 +14,20 @@ results/live-old-*.json
 node_modules/
 results/live*.json
 !results/live-bounded.json
+
+# Local configuration, database files, identity material and private documents
+.env.*
+credentials*.json
+access.json
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite*
+*.db
+*.db-*
+*.dump
+*.pdf
+*.docx
+*.doc

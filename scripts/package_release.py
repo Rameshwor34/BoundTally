@@ -9,6 +9,8 @@ from importlib import metadata
 from pathlib import Path, PurePosixPath
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+from check_public import check, check_asset
+
 DIST = Path("dist/enterprise")
 VERSION = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf8"))["project"]["version"]
 PREFIX = f"agentshield_core-{VERSION}"
@@ -51,11 +53,21 @@ def bundle():
             ):
                 raise ValueError("unexpected model archive")
             paths.add(str(path))
-            write(z, f"AgentShield/{path}", tar.extractfile(item).read())
+            data = tar.extractfile(item).read()
+            check(str(path), data)
+            write(z, f"AgentShield/{path}", data)
         needed = {
             "results/live-bounded.json",
             "results/validation.json",
             "docs/ENTERPRISE.md",
+            "docs/OPERATIONS.md",
+            "deploy/Dockerfile",
+            "deploy/Dockerfile.dockerignore",
+            "deploy/compose.yaml",
+            "deploy/controller-lock.txt",
+            "deploy/probe.py",
+            "scripts/check_public.py",
+            "scripts/restore_drill.py",
             "docs/PROTOCOL.md",
             "src/agentshield/enterprise/ui/index.html",
             "src/agentshield/enterprise/schema.sql",
@@ -75,6 +87,12 @@ def bundle():
             if Path(name).name != name or name.startswith("."):
                 raise ValueError(name)
             payload = (Path("build/site") / name).read_bytes()
+            check_asset(name, payload)
+            if (
+                name in ("python_stdlib.zip", "pyodide.asm.wasm")
+                and payload != Path("site/node_modules/pyodide", name).read_bytes()
+            ):
+                raise ValueError("runtime does not match installed distribution")
             write(website, name, payload)
             write(app, "site/" + name, payload)
     for path in (wheel, source, site, launcher):

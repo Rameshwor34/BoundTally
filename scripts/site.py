@@ -4,7 +4,9 @@ import json
 import runpy
 import shutil
 from pathlib import Path
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
+
+from check_public import check_asset
 
 out = Path("build/site")
 out.mkdir(parents=True, exist_ok=True)
@@ -17,28 +19,25 @@ for name in runtime:
 shutil.copy("LICENSE", out / "LICENSE.txt")
 shutil.copy("site/NOTICE.txt", out / "NOTICE.txt")
 with ZipFile(out / "engine.zip", "w") as z:
-    for path in sorted(Path("src").glob("**/*.py")):
-        if (
-            path.stem
-            not in {
-                "__init__",
-                "audit",
-                "capabilities",
-                "effects",
-                "kernel",
-                "ledger",
-                "provenance",
-                "reports",
-                "rpc",
-                "agents",
-                "deal",
-                "defences",
-                "env",
-            }
-            or "enterprise" in path.parts
-        ):
-            continue
-        z.write(path, path.relative_to("src"))
+    modules = {
+        "agentshield": (
+            "__init__",
+            "audit",
+            "capabilities",
+            "effects",
+            "kernel",
+            "ledger",
+            "provenance",
+            "reports",
+            "rpc",
+        ),
+        "dealroom": ("__init__",),
+        "dealroom/bench": ("__init__", "agents", "deal", "defences", "env"),
+    }
+    for package, names in modules.items():
+        for name in names:
+            relative = f"{package}/{name}.py"
+            z.writestr(ZipInfo(relative), Path("src", relative).read_text(encoding="utf8").encode())
 studies = ("bench", "pilot", "reviews", "adaptive", "validation")
 for name in studies:
     shutil.copy(f"results/{name}.json", out)
@@ -59,4 +58,9 @@ if len(rows) != 11:
 (out / "model.json").write_text(json.dumps({"note": lines[2], "rows": rows}), encoding="utf8")
 files = assets + runtime + ["engine.zip", "model.json", "initial.json", "LICENSE.txt", "NOTICE.txt"]
 files += [f"{name}.md" for name in documents] + [f"{name}.json" for name in studies]
+for filename in files:
+    path = out / filename
+    if path.is_symlink():
+        raise ValueError("unexpected public symlink")
+    check_asset(filename, path.read_bytes())
 Path("build/site-files.txt").write_text("\n".join(sorted(files)) + "\n", encoding="utf8")

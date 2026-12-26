@@ -8,3 +8,4 @@ include site/NOTICE.txt site/index.html site/mark.svg site/*.js site/*.cjs site/
 include tests/*.py
 include results/validation.json results/models/qwen2.5-7b.json
 include src/agentshield/enterprise/schema.sql src/agentshield/enterprise/ui/*
+include deploy/Dockerfile deploy/Dockerfile.dockerignore deploy/controller-lock.txt deploy/probe.py deploy/compose.yaml

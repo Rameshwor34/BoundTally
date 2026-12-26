@@ -94,18 +94,21 @@ The example is specific to the initial synthetic catalog. A fresh catalog uses i
 
 ## Deployment boundaries
 
+See [staging operations](OPERATIONS.md) for the non-root controller image, database pool, mounted secrets, credential rotation and independent recovery checks.
+
 For a private staging system use a dedicated PostgreSQL database and a non-owner login named `shield_runtime` without superuser or BYPASSRLS privileges. A separate provisioning process calls `migrate(owner_dsn)` then `provision(owner_dsn, tenant, rules)` from [authority.py](../src/agentshield/enterprise/authority.py). Do not pass the owner DSN to the serving process. Set `AGENTSHIELD_DATABASE` to the runtime connection string and run `agentshield-hub --config PATH --origin https://console.example.org` behind a trusted TLS reverse proxy preserving the expected Host. Only the ingress should reach the loopback listener. Configure connection limits, request deadlines, logging redaction and tenant-level rate limits there.
 
 The protected configuration file holds a members list with tenant, actor, role and one or more SHA-256 hashes of randomly generated high-entropy bearer credentials. Add an overlapping hash, deploy the replacement, then remove the old hash. Disable a membership or set an expiry in Unix seconds. Use atomic file replacement and owner-only permissions. A configured identity block may pin an RS256 public key, issuer and audience. A signed token must identify an enabled membership by subject and organization. Role comes from that membership. Key rotation and identity-provider availability are operational responsibilities.
 
 Each real adapter configuration would require an organization-specific HTTPS URL and secret token. The server sends the typed request plus an Idempotency-Key and expects a 200 response with `confirmed=true` and the original operation. Use a version-aware, mutually trusted adapter with independent reconciliation. Simulated success is available only when both the global synthetic flag and the tenant's simulation flag are true.
 
-Row-level security limits accidental cross-tenant reads in the application. The service sets a transaction-local tenant variable. A compromised service or anyone holding the database login can choose a different variable. Treat the runtime and database as trusted. The current design serializes and rewrites an organization's JSON state for each mutation. It needs load testing, bounded retention, database connection pooling, backup restoration drills and a documented migration plan before high-volume deployment. The journal is append-only to the runtime role. It is neither immutable against a database owner nor a separately anchored proof of completeness.
+Row-level security limits accidental cross-tenant reads in the application. The service sets a transaction-local tenant variable. A compromised service or anyone holding the database login can choose a different variable. Treat the runtime and database as trusted. The current design serializes and rewrites an organization's JSON state for each mutation. It needs load testing, bounded retention, continuous backups, a live failover exercise and a versioned migration plan before high-volume deployment. The journal is append-only to the runtime role. It is neither immutable against a database owner nor a separately anchored proof of completeness.
 
 ## Verification and release
 
 ```sh
 python scripts/test_demo.py
+python scripts/restore_drill.py
 python scripts/reproduce.py
 npm ci --prefix site
 python scripts/site.py

@@ -72,7 +72,7 @@ function loadSaved(){
 fetchJSON("initial.json").then(data=>{
   if(!ran&&!dirty) render(data,"Pay cancelled orders · 2 wrong per type · Genuine evidence",2,"Two lanes")
 }).catch(()=>loadFailure("Saved run unavailable. Run a fresh simulation."))
-} 
+}
 loadSaved()
 function loadFailure(message){
   $("status").textContent=message

@@ -48,4 +48,3 @@ async function smoke(channel,width){
   }finally{await browser.close()}
 }
 ;(async()=>{for(const c of process.argv.slice(2))await smoke(c,1440);await smoke(process.argv[2],390)})().catch(e=>{console.error(e);process.exitCode=1})
-

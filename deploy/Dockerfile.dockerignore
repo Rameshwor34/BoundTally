@@ -1,0 +1,14 @@
+**
+!deploy/
+!deploy/controller-lock.txt
+!deploy/probe.py
+!src/
+!src/agentshield/
+!src/agentshield/*.py
+!src/agentshield/enterprise/
+!src/agentshield/enterprise/*.py
+!src/agentshield/enterprise/schema.sql
+!src/agentshield/enterprise/ui/
+!src/agentshield/enterprise/ui/index.html
+!src/agentshield/enterprise/ui/console.css
+!src/agentshield/enterprise/ui/console.js

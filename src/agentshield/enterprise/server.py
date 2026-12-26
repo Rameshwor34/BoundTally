@@ -24,6 +24,7 @@ from pydantic import Field, ValidationError
 from agentshield.rpc import decode, request_object
 
 from .authority import Authority, Identity
+from .config import check_url, database_source, read_config
 from .model import Amount, Fault, Key, Request, Rules, Schema
 
 UI = Path(__file__).with_name("ui")
@@ -64,6 +65,8 @@ def authenticate(value, config):
     if not value.startswith("Bearer ") or len(value) > 8192:
         raise Fault("credential required", 401)
     token = value[7:]
+    if not token or not token.isascii() or any(ord(c) < 33 or ord(c) > 126 for c in token):
+        raise Fault("credential required", 401)
     key = hashlib.sha256(token.encode()).hexdigest()
     for record in config["members"]:
         if record.get("disabled") or record.get("expires", float("inf")) <= time.time():
@@ -80,7 +83,7 @@ def authenticate(value, config):
                 audience=oidc["audience"],
                 options={"require": ["iat", "exp", "sub", "aud", "iss"]},
             )
-        except jwt.PyJWTError:
+        except (jwt.PyJWTError, TypeError, ValueError, OverflowError):
             raise Fault("invalid access token", 401) from None
         for m in config["members"]:
             if (
@@ -135,7 +138,7 @@ def create_app(authority, config_path, origin):
     lock = threading.Lock()
     inflight = Counter()
     stats = {}
-    host = origin.split("://", 1)[1]
+    host = check_url(origin, origin=True)
 
     @app.exception_handler(RequestValidationError)
     async def invalid(req, exc):
@@ -159,7 +162,7 @@ def create_app(authority, config_path, origin):
         start = time.monotonic()
         if protected:
             try:
-                cfg = json.loads(Path(config_path).read_text(encoding="utf8"))
+                cfg = await asyncio.to_thread(read_config, config_path)
                 auth = headers.getlist("authorization")
                 who = authenticate(auth[0] if len(auth) == 1 else "", cfg)
                 request.state.who = who
@@ -169,7 +172,12 @@ def create_app(authority, config_path, origin):
             except (ValueError, KeyError, OSError):
                 return error(503, "configuration unavailable")
             if request.method == "POST":
-                if headers.get("content-type", "").split(";")[0] != "application/json":
+                media = headers.getlist("content-type")
+                if (
+                    len(media) != 1
+                    or media[0].split(";")[0].strip().lower() != "application/json"
+                    or "content-encoding" in headers
+                ):
                     return error(415, "JSON required")
                 lengths = headers.getlist("content-length")
                 if "transfer-encoding" in headers or len(lengths) != 1 or not lengths[0].isdigit() or len(lengths[0]) > 7:
@@ -229,7 +237,7 @@ def create_app(authority, config_path, origin):
     def ready(request: WebRequest):
         who = request.state.who
         who.require("admin", "viewer", "auditor", "reviewer", "reconciler", "gateway", "submitter")
-        with authority.db(who) as db:
+        with authority.db(who, consistent=True) as db:
             snapshot, _ = authority._read(db, who)
         return {"ready": True, "suspended": snapshot["suspended"]}
 
@@ -315,19 +323,36 @@ def main():
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--port", type=int, default=8789)
     parser.add_argument("--bind", default="127.0.0.1")
-    parser.add_argument("--origin")
+    parser.add_argument("--origin", default=os.environ.get("AGENTSHIELD_ORIGIN"))
+    parser.add_argument("--pool-size", type=int, choices=range(1, 65), metavar="N", default=12)
+    parser.add_argument(
+        "--check-config", action="store_true", help="Validate configuration and quit without database access"
+    )
     args = parser.parse_args()
     origin = args.origin or f"http://127.0.0.1:{args.port}"
-    app = create_app(Authority(os.environ["AGENTSHIELD_DATABASE"]), args.config, origin)
-    uvicorn.run(
-        app,
-        host=args.bind,
-        port=args.port,
-        access_log=False,
-        limit_concurrency=64,
-        timeout_graceful_shutdown=30,
-        proxy_headers=False,
-    )
+    try:
+        check_url(origin, origin=True)
+        cfg = read_config(args.config)
+    except ValueError as exc:
+        parser.error(str(exc))
+    if args.check_config:
+        print(f"Valid access configuration for {len(cfg['members'])} memberships")
+        return
+    try:
+        dsn = database_source()
+    except ValueError as exc:
+        parser.error(str(exc))
+    with Authority.pooled(dsn, args.pool_size) as authority:
+        app = create_app(authority, args.config, origin)
+        uvicorn.run(
+            app,
+            host=args.bind,
+            port=args.port,
+            access_log=False,
+            limit_concurrency=64,
+            timeout_graceful_shutdown=30,
+            proxy_headers=False,
+        )
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@ from pathlib import Path
 
 import psycopg
 from psycopg.types.json import Jsonb
+from psycopg_pool import ConnectionPool
 
 from .model import Fault, admit, balances, digest, initial
 
@@ -58,12 +59,34 @@ def state_hash(state):
 
 
 class Authority:
-    def __init__(self, dsn):
+    def __init__(self, dsn, *, pool=None):
         self.dsn = dsn
+        self.pool = pool
+
+    @classmethod
+    @contextmanager
+    def pooled(cls, dsn, size=12):
+        if not 1 <= size <= 64:
+            raise ValueError("pool size must be 1 to 64")
+        with ConnectionPool(
+            conninfo=dsn,
+            min_size=0,
+            max_size=size,
+            open=False,
+            max_waiting=2 * size,
+            kwargs={"connect_timeout": 4},
+            timeout=4,
+            max_idle=60,
+            check=ConnectionPool.check_connection,
+        ) as pool:
+            yield cls(dsn, pool=pool)
 
     @contextmanager
-    def db(self, who):
-        with psycopg.connect(self.dsn, connect_timeout=4) as db:
+    def db(self, who, *, consistent=False):
+        connection = self.pool.connection() if self.pool is not None else psycopg.connect(self.dsn, connect_timeout=4)
+        with connection as db:
+            if consistent:
+                db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
             configure(db, who.tenant)
             flags = db.execute("""SELECT r.rolsuper OR r.rolbypassrls OR c.relowner=r.oid OR NOT c.relrowsecurity
                 OR NOT c.relforcerowsecurity FROM pg_roles r CROSS JOIN pg_class c
@@ -79,10 +102,12 @@ class Authority:
         if not row:
             raise Fault("unknown organization", 403)
         state = row[0]
+        last = db.execute(
+            "SELECT event,previous,head,seq FROM journal WHERE tenant=%s ORDER BY seq DESC LIMIT 1", (who.tenant,)
+        ).fetchone()
+        if last and last[3] != state["seq"]:
+            raise Fault("journal or organization snapshot incomplete", 503)
         if state["seq"]:
-            last = db.execute(
-                "SELECT event,previous,head FROM journal WHERE tenant=%s AND seq=%s", (who.tenant, state["seq"])
-            ).fetchone()
             if not last or last[2] != state["head"] or event_hash(last[1], last[0]) != last[2]:
                 raise Fault("journal checkpoint missing or inconsistent", 503)
             # Older demo snapshots gain a state commitment on their next successful transaction.
@@ -278,7 +303,7 @@ class Authority:
 
     def snapshot(self, who):
         who.require("admin", "viewer", "auditor", "reviewer", "reconciler")
-        with self.db(who) as db:
+        with self.db(who, consistent=True) as db:
             s, now = self._read(db, who)
             events = db.execute(
                 "SELECT event FROM journal WHERE tenant=%s AND seq<=%s ORDER BY seq DESC LIMIT 30", (who.tenant, s["seq"])
@@ -332,25 +357,32 @@ class Authority:
             rules=s["rules"] if who.role == "admin" else None,
         )
 
-    def export(self, who):
+    def verified_state(self, who):
+        """Read the snapshot and its complete journal at one database snapshot, in bounded batches."""
         who.require("auditor")
+        with self.db(who, consistent=True) as db:
+            state, now = self._read(db, who)
+            head = "0" * 64
+            count = 0
+            with db.cursor(name="shield_journal") as chain:
+                chain.itersize = 128
+                chain.execute("SELECT seq,event,previous,head FROM journal WHERE tenant=%s ORDER BY seq", (who.tenant,))
+                for number, (seq, event, prev, current) in enumerate(chain, 1):
+                    if (
+                        seq != number
+                        or prev != head
+                        or event["seq"] != number
+                        or event["tenant"] != who.tenant
+                        or event_hash(prev, event) != current
+                    ):
+                        raise Fault("journal inconsistent", 503)
+                    head = current
+                    count += 1
+            if head != state["head"] or count != state["seq"]:
+                raise Fault("journal incomplete", 503)
+            return state, now
+
+    def export(self, who):
         from .report import export
 
-        with self.db(who) as db:
-            s, now = self._read(db, who)
-            chain = db.execute(
-                "SELECT event,previous,head FROM journal WHERE tenant=%s AND seq<=%s ORDER BY seq", (who.tenant, s["seq"])
-            ).fetchall()
-            head = "0" * 64
-            for number, (event, prev, current) in enumerate(chain, 1):
-                if (
-                    prev != head
-                    or event["seq"] != number
-                    or event["tenant"] != who.tenant
-                    or event_hash(prev, event) != current
-                ):
-                    raise Fault("journal inconsistent", 503)
-                head = current
-            if head != s["head"] or len(chain) != s["seq"]:
-                raise Fault("journal incomplete", 503)
-            return export(s, now)
+        return export(*self.verified_state(who))

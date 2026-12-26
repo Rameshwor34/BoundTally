@@ -56,6 +56,7 @@ def verify(enterprise=False):
             run("-m", "pip", "install", "agentshield-core[enterprise] @ " + wheel.as_uri())
             run("-m", "pip", "check")
             run("-m", "agentshield.enterprise.server", "--help")
+            run("-m", "agentshield.enterprise.checkpoint", "--help")
             run("-c", "from agentshield.enterprise.server import UI; assert (UI/'index.html').is_file()")
     print("Verified all release digests, source inventory, public archive boundaries and isolated wheel.")
 
