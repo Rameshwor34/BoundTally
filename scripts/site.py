@@ -3,6 +3,7 @@
 import json
 import runpy
 import shutil
+import subprocess
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo
 
@@ -10,7 +11,17 @@ from check_public import check_asset
 
 out = Path("build/site")
 out.mkdir(parents=True, exist_ok=True)
-assets = ["index.html", "mark.svg", "app.js", "product.js", "worker.js", "demo.py", "style.css"]
+assets = [
+    "index.html",
+    "mark.svg",
+    "app.js",
+    "product.js",
+    "worker.js",
+    "demo.py",
+    "style.css",
+    "reader.css",
+    "reader.js",
+]
 runtime = ["pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "pyodide-lock.json", "python_stdlib.zip"]
 for name in assets:
     shutil.copy(Path("site") / name, out)
@@ -68,10 +79,7 @@ documents = (
     "BANKING",
     "MEASUREMENTS",
 )
-for name in documents:
-    body = Path(f"docs/{name}.md").read_text(encoding="utf8").replace("](../results/", "](")
-    body = body.replace("](ENTERPRISE.md)", "](https://github.com/Rameshwor34/BoundTally)")
-    (out / f"{name}.md").write_text(body, encoding="utf8", newline="\n")
+subprocess.run(["node", "site/render.cjs", str(out), *documents], check=True)
 demo = runpy.run_path("site/demo.py")["simulate"]()
 (out / "initial.json").write_text(json.dumps(demo), encoding="utf8")
 
@@ -82,8 +90,8 @@ rows = [line.strip("|").split("|") for line in lines if line.count("|") == 10 an
 if len(rows) != 11:
     raise ValueError("expected the header and ten conditions in docs/LIVE.md")
 (out / "model.json").write_text(json.dumps({"note": lines[2], "rows": rows}), encoding="utf8")
-files = assets + runtime + ["engine.zip", "model.json", "initial.json", "LICENSE.txt", "NOTICE.txt"]
-files += [f"{name}.md" for name in documents] + [f"{name}.json" for name in studies]
+files = assets + runtime + ["math.css", "engine.zip", "model.json", "initial.json", "LICENSE.txt", "NOTICE.txt"]
+files += [f"{name}.html" for name in documents] + [f"{name}.json" for name in studies]
 for filename in files:
     path = out / filename
     if path.is_symlink():

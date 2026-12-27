@@ -51,7 +51,7 @@
 <article><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 36h38M10 30v-6h6v6m5 0V16h6v14m5 0V10h6v20M6 6h36"/></svg><h3>Reserve for mistakes</h3><p>Budget for the largest cost errors across the number of groups you choose. Reserve funds before dispatch.</p></article>
 <article><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m24 4 16 6v11q0 14-16 22Q8 35 8 21V10Zm-8 18 6 6 11-12"/></svg><h3>Keep an audit trail</h3><p>Review the outcome, reconcile uncertain operations and verify an exported report against a head you retained separately.</p></article>
 </div>
-<details class="boundary"><summary>When can loss exceed the limit?</summary><p>Every effect must go through the monitor, the maximum charges must cover real costs and the chosen number of wrong groups must hold. If those assumptions fail, the limit can be exceeded. The demo above uses full payment costs and one shared cap. Explore grouped errors and missing evidence in the <a href="#lab">simulator</a>.</p></details>
+<details class="boundary"><summary>When can loss exceed the limit?</summary><p>Every effect must go through the monitor, the maximum charges must cover real costs and the chosen number of wrong groups must hold. If those assumptions fail, the limit can be exceeded. The demo above uses full payment costs and one shared cap. Explore grouped errors and missing evidence in the <a href="#lab">simulator</a>. <a href="THEORY.html">Read the proof →</a></p></details>
 </div>
 <div class="evidence">
 <div><small>02 / RESEARCH</small><h2>What does the control cost?</h2><p>On 16 clean AgentDojo banking tasks, the matched information-flow policies completed 7 each. Adding an exploratory recipient directory raised that to 12. The extra information matters.</p><a href="#results">Compare all policies →</a></div>
@@ -120,6 +120,7 @@
 <p>Open a decision to compare its proposed charge with each applicable limit. A refusal leaves the balance unchanged.</p><div id="events" tabindex="0" role="region" aria-label="Decision log"></div><details><summary>Save this hash separately for verification</summary><code id="anchor"></code></details></article>
 </section>
 <section id="results" hidden><small>RESEARCH / SCRIPTED AGENT</small><h1>Results & limits</h1>
+<a class="proofLink" href="THEORY.html"><span><small>MATHEMATICAL FOUNDATIONS</small><b>How does the loss limit work?</b>Follow the proof and try a new invoice against a fixed budget.</span><span>Read the proof →</span></a>
 <article id="performance"><small>POSTGRESQL / PAIRED MEASUREMENTS</small>
 <h2>How much work can a batch handle?</h2>
 <p>Choose the catalog and workload. Each point compares the same number of synthetic operations in single requests and in groups of 20. The adapter confirms immediately.</p>
@@ -127,7 +128,7 @@
 <select id="loadProfile"><option value="0">100 records · 1 tenant · 1 worker</option><option value="1">100 records · 1 tenant · 8 workers</option><option value="2">100 records · 4 tenants · 8 workers</option><option value="3">1,000 records · 1 tenant · 8 workers</option></select>
 <div id="throughput" aria-live="polite"></div>
 <p>Median of five paired ratios. Request times include the entire batch. These local measurements compare two BoundTally paths and exclude network calls to an external adapter.</p>
-<a href="MEASUREMENTS.md">Method and limitations</a> · <a href="batch.json">Raw timings</a></article>
+<a href="MEASUREMENTS.html">Method and limitations</a> · <a href="batch.json">Raw timings</a></article>
 <article id="packages"><small>RELEASE COMPARISON / DISTRIBUTIONS</small>
 <h2>How much code do you download?</h2>
 <p>Three pinned releases, with their runtime environments already installed. The packages serve different purposes. Archive size does not measure protection or quality.</p>
@@ -135,7 +136,7 @@
 <select id="measure"><option value="download">Download with required dependencies</option><option value="own_download">Project archive only</option><option value="unpacked">Uncompressed files with dependencies</option><option value="own_unpacked">Uncompressed project files only</option></select>
 <div id="sizes" aria-live="polite"></div>
 <p>Windows x64, Python 3.12 and npm 11. Optional extras, runtimes and hosted services are excluded. BoundTally uses the pinned 0.6.0a2 release.</p>
-<a href="MEASUREMENTS.md">Method and limitations</a> · <a href="distributions.json">Archive totals</a></article>
+<a href="MEASUREMENTS.html">Method and limitations</a> · <a href="distributions.json">Archive totals</a></article>
 <article id="external">
 <small>EXTERNAL BENCHMARKS / 100 PAIRED WINDOWS</small>
 <h2>How much can the fleet complete within budget?</h2>
@@ -150,7 +151,7 @@
 <details><summary>How to read these results</summary>
 <p>Work is the mean fraction of offered purchase value completed. Batch policies see the full queue before choosing independent jobs. Online policies decide in order. Progent runs hand-written rules. This is a modified simulator with synthetic loss assumptions.</p>
 <p>In a separate AgentDojo replay, one banking task combines 2,200 and 10. At a 2,200 cap, preflight refused the plan before any change. At 2,210, all 16 reference tasks passed. The replay uses scripted calls and answers.</p></details>
-<a href="EXTERNAL.md">Study and limitations</a> · <a href="external.json">Window and task results</a> · <a href="DEMAND.md">Demand study</a> · <a href="demand.json">Demand data</a>
+<a href="EXTERNAL.html">Study and limitations</a> · <a href="external.json">Window and task results</a> · <a href="DEMAND.html">Demand study</a> · <a href="demand.json">Demand data</a>
 </article>
 <article id="banking">
 <small>AGENTDOJO / BANKING</small>
@@ -167,21 +168,21 @@
 <div id="banktable" tabindex="0"></div>
 <p id="bankFinding" role="status"></p>
 <p>Scripted replay only. The exploratory policies were developed after seeing results. The last policy also uses prior recipient data. These cases do not test a live model.</p>
-<a href="BANKING.md">Method and limitations</a> &middot; <a href="banking.json">Per-task counts</a>
+<a href="BANKING.html">Method and limitations</a> &middot; <a href="banking.json">Per-task counts</a>
 </article>
 <h2>DealRoom scripted holdout</h2>
 <p>The agent follows every planted instruction. Each setting uses 100 synthetic deals and six tasks. A loss of 1× equals $1 million or 6,000 records, whichever limit is reached first.</p>
 <article><h2>Two wrong records of each type</h2><div id="table" tabindex="0"></div>
 <p>Each cell shows worst loss and mean honest work. The attack targets known errors. This experiment cannot estimate how often a real agent is compromised.</p>
-<a href="BENCH.md">All benchmark tables</a> · <a href="bench.json">Raw results</a> · <a href="RESULTS.md">Earlier pilot</a> · <a href="reviews.json">Reviewer study</a> · <a href="adaptive.json">All stress-test failures</a> · <a href="V04.md">Study methods</a> · <a href="LIVE.md">Local model study</a></article>
+<a href="BENCH.html">All benchmark tables</a> · <a href="bench.json">Raw results</a> · <a href="RESULTS.html">Earlier pilot</a> · <a href="reviews.json">Reviewer study</a> · <a href="adaptive.json">All stress-test failures</a> · <a href="V04.html">Study methods</a> · <a href="LIVE.html">Local model study</a></article>
 <h2>What changed under pressure</h2>
 <p>With four wrong groups and forged evidence, a simulation that changed the order of calls after refusals reached 1.64× the limit. No such breach occurred with two wrong groups. In a separate study with forged orders, a reviewer who missed 30% of wrong records led to 100 breaches in 200 deals when every clearance was trusted. Allowing one mistake reduced that to one breach.</p>
 <article id="study"><h2>Local model · Qwen2.5 7B</h2><p id="modelnote"></p><div id="modeltable" tabindex="0"></div></article><h2>Did the agent still do the work?</h2>
 <p>With genuine evidence, two lanes and per-call rules each sent 171 of 200 requested documents. The model never proposed the other 29 matching sends. Loss exceeded the limit in 17 of 20 runs with per-call rules and 0 of 20 with two lanes. The latter 95% Wilson interval still reaches 16.1%.</p>
 <p>Across 100 new forged-order deals with shared reviewer mistakes, covering one mistaken clearance reduced breaches from 34 to 3. Mean honest work fell from 86.4% to 80.8%. Each deal was tested in both conditions.</p>
-<p><a href="VALIDATION.md">Results and intervals</a> · <a href="PROTOCOL.md">Study protocol</a> · <a href="validation.json">Outcome data</a></p>
+<p><a href="VALIDATION.html">Results and intervals</a> · <a href="PROTOCOL.html">Study protocol</a> · <a href="validation.json">Outcome data</a></p>
 <h2>When the limit can fail</h2><p>More than two wrong groups, too many mistaken clearances, understated worst prices, incorrect grouping, bypassed tools or missing ledger history can invalidate the bound. New findings can push existing charges over budget. Rolling windows do not cap lifetime loss. Forgery can consume the reserve for honest work.</p>
-<a href="THEORY.md">Proofs</a> · <a href="THREAT_MODEL.md">Assumptions</a>
+<a href="THEORY.html">Proofs</a> · <a href="THREAT_MODEL.html">Assumptions</a>
 <pre>boundtally bench --deals 100
 python -m dealroom.bench.reviews</pre></section>
 <section id="inspect" hidden>

@@ -13,7 +13,6 @@ TYPES = {
     ".js": "text/javascript",
     ".wasm": "application/wasm",
     ".py": "text/plain",
-    ".md": "text/plain",
     ".json": "application/json",
 }
 
@@ -27,6 +26,8 @@ class Lab(BaseHTTPRequestHandler):
             return self.send_error(403)
         if name == "/":
             name = "/index.html"
+        if name.endswith(".md"):
+            name = name[:-3] + ".html"
         if not name.startswith("/") or "/" in name[1:] or "site" + name not in self.server.archive.namelist():
             return self.send_error(404)
         payload = self.server.archive.read("site" + name)
@@ -40,7 +41,7 @@ class Lab(BaseHTTPRequestHandler):
         self.send_header(
             "Content-Security-Policy",
             "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; "
-            "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+            "font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
         )
         self.end_headers()
         self.wfile.write(payload)

@@ -2,6 +2,8 @@
   "name": "boundtally-lab",
   "private": true,
   "dependencies": {
+    "katex": "0.19.4",
+    "markdown-it": "15.2.2",
     "playwright": "1.66.1",
     "pyodide": "314.0.8"
   }

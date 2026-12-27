@@ -125,6 +125,9 @@ async function smoke(channel,width){
     assert.equal(await page.locator("#fleetRows .breached").count(),1)
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
     const links=await page.locator("#results a").evaluateAll(list=>list.map(a=>a.href))
+    assert.ok(!links.some(link=>link.endsWith(".md")))
+    const articles=[...new Set(links.filter(link=>link.endsWith(".html")))]
+    assert.equal(articles.length,12)
     for(const href of links){
       assert.equal(new URL(href).origin,new URL(url).origin)
       assert.equal((await page.request.get(href)).status(),200)
@@ -132,6 +135,36 @@ async function smoke(channel,width){
     await page.click('.mast a[href="#install"]')
     await page.getByText(/python examples\/finance\/demo/).waitFor()
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await visit("results")
+    await page.click("#results .proofLink")
+    await page.waitForURL("**/THEORY.html")
+    await page.evaluate(()=>document.fonts.ready)
+    assert.ok(await page.locator("article math").count()>130)
+    assert.equal(await page.locator(".equation math").count(),24)
+    assert.equal(await page.locator(".katex-error, [style]").count(),0)
+    assert.ok(await page.evaluate(()=>document.fonts.check("16px KaTeX_Main") &&
+      [...document.querySelectorAll(".equation>div")].every(x=>x.clientWidth>=x.scrollWidth-1)))
+    await page.locator(".meta a").click()
+    await page.waitForURL("**/THEORY.html#worked-example")
+    for(const [n,before,after,outcome] of [
+      [0,"620","670","Admit"],[1,"800","900","Admit"],
+      [2,"920","1,020","Refuse"],[3,"960","1,060","Refuse"]
+    ]){
+      await page.locator("#gamma").fill(String(n))
+      assert.equal(await page.innerText("#before"),before)
+      assert.equal(await page.innerText("#after"),after)
+      assert.ok((await page.innerText("#outcome")).startsWith(outcome))
+    }
+    if(width<920)await page.click(".mobile-nav")
+    await page.click('nav a[href^="#theorem-1-"]')
+    await page.waitForURL("**/THEORY.html#theorem-1-loss-stays-within-budget")
+    for(const article of articles){
+      await page.goto(article)
+      await page.evaluate(()=>document.fonts.ready)
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
+        document.querySelector("article h2") && [...document.querySelectorAll('a[href^="#"]')]
+          .every(link=>document.getElementById(link.hash.slice(1)))))
+    }
     assert.deepEqual(errors,[])
     console.log(channel,width,"passed")
   }finally{await browser.close()}

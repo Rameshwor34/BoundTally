@@ -115,6 +115,7 @@ jobs:
       - run: python scripts/container_test.py
       - run: npm ci --prefix site
       - run: python scripts/site.py
+      - run: python scripts/pages_aliases.py
       - run: python scripts/package_release.py
       - run: python scripts/verify_release.py --enterprise
       - name: Browser checks

@@ -7,7 +7,7 @@ include docs/*.md
 include examples/finance/demo.py examples/finance/bank.py examples/finance/policy.toml examples/finance/approved_invoices.csv
 include results/bench.json results/pilot.json results/reviews.json results/adaptive.json results/live-bounded.json
 include scripts/*.py
-include site/NOTICE.txt site/index.html site/mark.svg site/*.js site/*.cjs site/style.css site/demo.py site/package*.json
+include site/NOTICE.txt site/index.html site/mark.svg site/*.js site/*.cjs site/style.css site/reader.css site/demo.py site/package*.json
 include tests/*.py
 include results/validation.json results/models/qwen2.5-7b.json
 include src/boundtally/enterprise/schema.sql src/boundtally/enterprise/ui/*

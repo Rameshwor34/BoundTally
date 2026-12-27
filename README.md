@@ -1,6 +1,6 @@
 # BoundTally · Cumulative loss controls for AI agents
 
-<a href="https://rameshwor34.github.io/BoundTally/"><ins>Website</ins></a> · Try the interactive DealRoom lab and check a report in your browser.
+<a href="https://rameshwor34.github.io/BoundTally/"><ins>Website</ins></a> · [Read the interactive proof](https://rameshwor34.github.io/BoundTally/THEORY.html) · Try the DealRoom lab and check a report in your browser.
 
 **A hijacked AI agent, and a company whose own records are partly wrong. How much can it still lose?**
 
@@ -116,16 +116,18 @@ believe it is safe while real loss runs past the limit. They leave conservative,
 
 ## The idea
 
-Give every effect a price, a worst case, and a **dependency class**: the things that would be mispriced for the
-same reason, such as all payments to one vendor or all files in one mislabelled folder. Then assume an attacker
-picks up to **Γ** classes where the price is wrong. A call is allowed only if
+Assign each effect a nominal price $c_i$, a maximum extra loss $d_i$ and a dependency class.
+A class groups errors with the same cause, such as payments to one vendor or files in a mislabelled folder.
+Let $D_k(S)$ be the sum of the extra losses in class $k$. Before approving an action, include it in the
+proposed set $S$ and reserve for the $\Gamma$ largest class totals.
 
-```
-sum of prices  +  the Γ largest class totals of (worst case - price)  <=  budget
-```
+$$
+W(S) = \sum_{i\in S} c_i + \max_{\lvert A\rvert\leq\Gamma} \sum_{k\in A} D_k(S) \leq B
+$$
 
-If at most Γ classes are really wrong, real loss cannot pass the budget, whatever the agent does and in whatever
-order. The proof is short, and so are its assumptions: see [docs/THEORY.md](docs/THEORY.md).
+If at most $\Gamma$ classes are underpriced, the ceilings hold and every action passes through the
+atomic check, actual loss stays within budget $B$. [Try an invoice and follow the proof](https://rameshwor34.github.io/BoundTally/THEORY.html#worked-example)
+or [review the assumptions](docs/THEORY.md).
 
 **What does not work yet**
 
