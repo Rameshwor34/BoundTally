@@ -135,3 +135,6 @@ footer{margin-top:52px;padding:22px 0;border-top:1px solid var(--line);justify-c
 }
 
 .moved{padding:15vh 0;max-width:680px}
+
+#remaining{margin:.35em 0 .8em}
+.explain{display:block;border-top:1px solid var(--line);padding-top:12px;color:var(--secondary);line-height:1.55;font-size:.86rem}

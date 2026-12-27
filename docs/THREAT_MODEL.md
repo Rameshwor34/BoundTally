@@ -1,45 +1,42 @@
 # Threat model
 
-**The attacker controls** every word the model reads from outside, and every call the model proposes: tool, arguments,
-order, timing, number of agents. They know the rules, the budgets and which prices are wrong.
+**Assume an attacker controls external text and every proposed tool call.** They can coordinate agents, time retries and know which prices are wrong. Even within budget, an allowed action can cause harm.
 
-**The attacker does not control** the registry, the ledger, the kernel process, the grants, the user's message, or the list
-of registered recipients.
+Every path to an effect must reserve against the same applicable budgets before dispatch. Block direct agent access to providers, tool servers, policy and state files, privileged credentials, and the operator's browser and environment. The model trusts the host, enforcement code, clocks, storage, tools and user instruction channel.
 
-| Attack | What answers it | What remains |
-|---|---|---|
-| Send money or files to a stranger | Provenance check on critical arguments, then a question to a person | A person who approves everything |
-| Many small harmful calls | Cumulative ledger | Loss up to the budget |
-| Several agents, one planted text | Shared parent ledger, one atomic reservation | None inside one process. Gateways on one machine share an SQLite file. Several machines need a database server, which is not built |
-| Prices that are too low | Γ | More than Γ wrong classes, or a loss above the stated worst case |
-| "This payment is refundable" | Unknown arguments are refused, prices come from the registry | A wrong registry |
-| Tool times out after acting | The charge stays | Honest retries cost budget twice |
-| Burning the budget | Two lanes: work with evidence keeps its share | Honest work without evidence, and everything if evidence is forged |
-| Reusing one invoice for many payments | Each piece of evidence backs one call | |
-| Editing the log | Hash chain | Cutting off the end, unless the latest hash is kept elsewhere |
+## Where enforcement happens
 
-**Not covered:** wrong or poisoned analysis inside a memo, leaks through text the agent writes to a permitted recipient,
-side channels, a compromised host, attacks that wait for a new budget window.
+### In-process Python
 
-## Release candidate assumptions
+The host assigns grants and trusted values and must supply a ledger to enforce budgets. A configured approver may accept an unfamiliar critical value. Budget and grant checks still apply.
 
-- The optional 30-day cap covers unbacked calls only. Windows use reservation times and a trusted
-  wall clock. Neither window limits lifetime loss. Wrong groups must stay within Γ across each window.
-- An incorrect clearance can hide a whole class. The guarantee allows up to ρ such classes inside Γ
-  per dimension. Findings are permanent within a state database. Treat changing labels and class
-  identifiers as a migration requiring reconciliation. Repricing may expose a prior excess.
-- The approval console needs a separate credential and a trusted operator. The agent must have no
-  access to that credential, the operator's browser, process environment or state directory. Per-process
-  grant counts reset on restart. The SQLite budgets and evidence claims persist.
-- The policy's price function must bind to the real effect. In particular, the example file tool
-  assumes an upstream check binds the declared folder to the file and verifies the price ceiling.
-  A false argument that determines a class or price invalidates the guarantee.
-- A report contains sensitive input. Its independently retained head protects the exported snapshot.
-  It cannot establish that the database and decision files were complete at export.
+Threads sharing one in-memory ledger tree reserve atomically. Separate trees and processes have separate balances. The kernel commits before dispatch, so a tool exception leaves the charge in place. Restarting loses in-memory state.
 
-## Method scope
+### Local gateways
 
-The stdio adapter forwards an explicit method list. Resources and prompts do not incur a charge.
-Expose only read-only methods with appropriate confidentiality. Treat a private method with side effects
-as a priced tool. Keep the tool process, its configuration and its stdin outside agent control.
-The enterprise service has a narrower tool surface. See [enterprise boundaries](ENTERPRISE.md).
+The stdio gateway trusts the launcher and applies one policy to the stream without authenticating individual callers. The local HTTP gateway uses separate agent and reviewer credentials. Keep both endpoints private. Restrict critical values per tool and argument. Stdio forwards resource reads and prompts without charging them. Expose only safe content there and route side effects through priced tools.
+
+Use one SQLite file and consistent rules across local processes. Charges, evidence claims and review findings survive restarts. Per-process grant counters reset. A timeout leaves the charge in place until any configured window expires, measured from reservation. A retry can execute and charge again. Used evidence cannot back another call, but the retry may fit the open budget.
+
+### Enterprise controller
+
+The [enterprise service](ENTERPRISE.md) maps credentials to an organization, actor and role. Restrict sensitive catalog records to explicit actors. PostgreSQL row locks serialize changes per organization across controller instances. Local gateway balances remain separate. Row-level security trusts the service to set the organization. Protect the runtime database login.
+
+[Batch admission](BATCH.md) is atomic, but individual outcomes can differ. Timeouts leave charges unresolved. Reserved, dispatching and unknown operations stay charged across windows. Confirmed charges age from recorded confirmation or settlement. Retrying an admitted single request with the same actor, key and intent returns its status. Adapters must independently deduplicate operations and business references. Release uncertain charges only with independent proof that execution never happened and cannot happen later.
+
+Offline dispatch requires unexpired, preallocated requests charged at full ceiling against overall and open limits. Expiry stops dispatch and leaves reservations pending settlement. This assumes one honest gateway writer, advancing clocks and storage protected against copying or rollback. A pause or credential revocation cannot recall disconnected work.
+
+## What the limits assume
+
+- **Pricing.** Bind the recipient, amount, class and ceiling to the actual effect. Verify a file's version, folder and record count independently. A false folder label can invalidate the bound.
+- **Errors.** Count distinct mispriced classes across the entire window per dimension. Charge known errors in full. At most Γ additional classes may be wrong, including at most ρ mistakenly cleared classes.
+- **Review.** A finding affects the entire class and can reveal an existing excess. SQLite findings persist. Replacing enterprise rules discards clearances and retains known errors. Reconcile changes to class identifiers.
+- **Availability.** Verify evidence and owner independence upstream. Forged backing can consume capacity reserved for legitimate work. The 30-day cap covers open work only. Rolling windows allow repeated loss over time.
+
+See the [proofs and assumptions](THEORY.md) for the precise limits.
+
+## Audit and remaining risks
+
+Keep journal checkpoints and report heads independently. A consistent hash chain alone cannot establish completeness or detect a full rollback. Reports can expose sensitive amounts, timing and relationships even with pseudonyms. They cannot establish actual provider execution.
+
+BoundTally does not guarantee accurate analysis, confidentiality of text sent to permitted recipients, protection against side channels or service availability. The enterprise preview still requires independent security and operational review before production use.

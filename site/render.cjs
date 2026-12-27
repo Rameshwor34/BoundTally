@@ -63,21 +63,30 @@ md.renderer.rules.link_open = (tokens, i, options, env, self) => {
 }
 
 function example() {
+  const cases = JSON.parse(read(0))
+  const {vendors, scenarios, nominal} = cases
+  if (scenarios.length !== vendors.length + 1) throw Error("Incomplete ledger scenarios")
+  for (const [g, row] of scenarios.entries()) {
+    const displayed = vendors.slice(0, g).reduce((sum, v) => sum + v[1], nominal)
+    if (row.proposed !== displayed) throw Error("Displayed sum disagrees with the ledger")
+  }
   return [
     '<section class="experiment" aria-labelledby="question">',
     '<div class="eyebrow">Interactive example</div>',
     '<h4 id="question">Would the next invoice fit?</h4>',
     '<label for="gamma">Vendor errors covered ' + typeset("\\Gamma") + ' <output id="count" for="gamma">2</output></label>',
-    '<input type="range" min="0" max="3" value="2" step="1" id="gamma">',
+    '<input type="range" min="0" max="3" value="2" step="1" id="gamma" disabled data-ledger="' + esc(JSON.stringify(cases)) + '">',
     '<div class="ticks" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span></div>',
     '<p>The budget is 1,000. A new invoice adds 50 to the nominal total and 50 to vendor A’s possible error. Move the slider to change which errors the ledger covers.</p>',
     '<div class="vendors" aria-label="Potential extra loss after the invoice">',
-    ...["A · 230", "B · 120", "C · 40"].map((v, i) =>
-      '<span data-covered="' + (i < 2) + '">' + v + '<small>' + (i < 2 ? "Covered" : "Outside reserve") + '</small></span>'),
+    ...vendors.map(([name, amount], i) =>
+      '<span data-covered="' + (i < 2) + '">' + esc(name) + ' · ' + amount + '<small>' + (i < 2 ? "Covered" : "Outside reserve") + '</small></span>'),
     '</div><div class="calculation" aria-live="polite" aria-atomic="true">',
     '<div>Before <b id="before">920</b></div><div>Proposed <b id="after">1,020</b></div>',
     '<strong id="outcome" data-fits="false">Refuse · 20 over</strong></div>',
-    '<p id="arithmetic">670 + 230 + 120 = 1,020</p></section>'
+    '<p id="arithmetic">670 + 230 + 120 = 1,020</p>',
+    '<p id="remaining" aria-live="polite">The refused invoice leaves 80 available.</p>',
+    '<small class="explain">Each position uses a reservation calculated by the BoundTally ledger. The written example below uses two vendor errors.</small></section>'
   ].join("\n")
 }
 

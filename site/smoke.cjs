@@ -154,6 +154,7 @@ async function smoke(channel,width){
       assert.equal(await page.innerText("#before"),before)
       assert.equal(await page.innerText("#after"),after)
       assert.ok((await page.innerText("#outcome")).startsWith(outcome))
+      assert.match(await page.innerText("#remaining"), [/reserves 50/, /reserves 100/, /80 available/, /40 available/][n])
     }
     if(width<920)await page.click(".mobile-nav")
     await page.click('nav a[href^="#theorem-1-"]')

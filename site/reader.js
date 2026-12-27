@@ -42,23 +42,25 @@ const gamma = document.querySelector("#gamma")
 if (gamma) {
   const num = n => n.toLocaleString("en-US")
   const display = (id, text) => { document.getElementById(id).textContent = text }
-  const reserve = values => values.reduce((sum, n) => sum + n, 0)
+  const {vendors, nominal, budget, scenarios} = JSON.parse(gamma.dataset.ledger)
+  gamma.disabled = false
   function calculate() {
     const count = gamma.valueAsNumber
-    const selected = [230, 120, 40].slice(0, count)
-    const before = 620 + reserve([180, 120, 40].slice(0, count))
-    const proposed = 670 + reserve(selected)
-    const balance = 1000 - proposed
+    const selected = vendors.slice(0, count).map(v => v[1])
+    const {before, proposed, accepted, left} = scenarios[count]
     display("count", count)
     display("before", num(before))
     display("after", num(proposed))
-    display("arithmetic", [670, ...selected].join(" + ") + " = " + num(proposed))
+    display("arithmetic", [nominal, ...selected].join(" + ") + " = " + num(proposed))
     document.querySelectorAll(".vendors span").forEach((vendor, i) => {
       vendor.dataset.covered = String(i < count)
       vendor.querySelector("small").textContent = i < count ? "Covered" : "Outside reserve"
     })
-    document.getElementById("outcome").dataset.fits = String(balance >= 0)
-    display("outcome", balance >= 0 ? "Admit · " + balance + " left" : "Refuse · " + -balance + " over")
+    document.getElementById("outcome").dataset.fits = String(accepted)
+    display("outcome", accepted ? "Admit · " + num(left) + " left" : "Refuse · " + num(proposed - budget) + " over")
+    display("remaining", accepted
+      ? "The ledger reserves " + num(proposed - before) + " more for the invoice."
+      : "The refused invoice leaves " + num(left) + " available.")
   }
   gamma.addEventListener("input", calculate)
   calculate()

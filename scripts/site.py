@@ -9,6 +9,48 @@ from zipfile import ZipFile, ZipInfo
 
 from check_public import check_asset
 
+from boundtally import Charge, Overdraw, RobustLedger
+
+
+def invoice_example():
+    """Replay the worked example through the same reservation path as the core."""
+    prior = [
+        Charge("loss", 150, 100, "A"),
+        Charge("loss", 130, 80, "A"),
+        Charge("loss", 160, 120, "B"),
+        Charge("loss", 180, 40, "C"),
+    ]
+    invoice = Charge("loss", 50, 50, "A")
+    budget = 1000
+    scenarios = []
+    for gamma in range(4):
+        ledger = RobustLedger("example", {"loss": budget}, gamma)
+        for charge in prior:
+            ledger.commit(ledger.reserve([charge]))
+        before = ledger.exposure("loss")
+        try:
+            ledger.commit(ledger.reserve([invoice]))
+        except Overdraw as exc:
+            proposed = exc.exposure
+            accepted = False
+        else:
+            proposed = ledger.exposure("loss")
+            accepted = True
+        retained = ledger.exposure("loss")
+        if retained != (proposed if accepted else before) or accepted != (proposed <= budget):
+            raise ValueError("invoice outcome disagrees with the reservation")
+        scenarios.append(dict(before=before, proposed=proposed, accepted=accepted, left=budget - retained))
+    totals = {}
+    for charge in [*prior, invoice]:
+        totals[charge.cls] = totals.get(charge.cls, 0) + charge.deviation
+    return dict(
+        budget=budget,
+        nominal=sum(c.nominal for c in prior) + invoice.nominal,
+        vendors=sorted(totals.items(), key=lambda item: -item[1]),
+        scenarios=scenarios,
+    )
+
+
 out = Path("build/site")
 out.mkdir(parents=True, exist_ok=True)
 assets = [
@@ -79,7 +121,11 @@ documents = (
     "BANKING",
     "MEASUREMENTS",
 )
-subprocess.run(["node", "site/render.cjs", str(out), *documents], check=True)
+subprocess.run(
+    ["node", "site/render.cjs", str(out), *documents],
+    input=json.dumps(invoice_example()).encode(),
+    check=True,
+)
 demo = runpy.run_path("site/demo.py")["simulate"]()
 (out / "initial.json").write_text(json.dumps(demo), encoding="utf8")
 
