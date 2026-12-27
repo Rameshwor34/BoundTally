@@ -111,3 +111,14 @@ def test_controller_measurements_match_report():
                 assert sorted(r["iteration"] for r in group) == [1, 2, 3]
                 cells.append(f"{median(row[metric] for row in group):.2f}")
         assert "| " + " | ".join(cells) + " |" in text
+
+
+def test_original_protocol_still_matches_the_published_digest():
+    import hashlib
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).parents[1]
+    protocol = (root / "docs/PROTOCOL.md").read_text(encoding="utf8").encode()
+    saved = json.loads((root / "results/validation.json").read_text(encoding="utf8"))
+    assert hashlib.sha256(protocol).hexdigest() == saved["protocol_sha256"]

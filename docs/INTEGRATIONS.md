@@ -18,6 +18,7 @@ from pathlib import Path
 
 from langchain_core.messages import AIMessage
 from langchain_core.tools import tool
+from langgraph.graph import END, START, MessagesState, StateGraph
 from boundtally.langchain import BoundTallyMiddleware
 from boundtally.policy import load
 from boundtally.session import SessionGuard
@@ -36,7 +37,12 @@ node = middleware.tool_node([pay])
 message = AIMessage(content="", tool_calls=[
     {"name": "pay", "args": {"account": "DEMO-1", "amount": 500}, "id": "demo"}
 ])
-print(node.invoke({"messages": [message]})["messages"][0].status)
+graph = StateGraph(MessagesState)
+graph.add_node("tools", node)
+graph.add_edge(START, "tools")
+graph.add_edge("tools", END)
+result = graph.compile().invoke({"messages": [message]})
+print(result["messages"][-1].status)  # success
 ```
 
 For LangChain, pass `middleware=[middleware]` to `langchain.agents.create_agent` with the same tools. For LangGraph, attach the node to a graph with message state. Use one enforcement point per dispatch. The [tests](../tests/test_sessions.py) run both the agent and compiled graphs without a model API key.

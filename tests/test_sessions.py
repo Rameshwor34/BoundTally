@@ -135,3 +135,18 @@ def test_langchain_agent_enforces_before_dispatch():
     assert sent == [80]
     assert result["messages"][-2].status == "error"
     assert guard.kernel.ledger.exposure("cash") == 80
+
+
+def test_documented_example_runs_in_a_clean_directory(tmp_path):
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    pytest.importorskip("langchain")
+    doc = Path(__file__).parents[1] / "docs" / "INTEGRATIONS.md"
+    snippet = doc.read_text(encoding="utf8").split("```python\n", 1)[1].split("\n```", 1)[0]
+    subprocess.run([sys.executable, "-I", "-m", "boundtally.cli", "init"], cwd=tmp_path, check=True)
+    result = subprocess.run(
+        [sys.executable, "-I", "-c", snippet], cwd=tmp_path, check=True, text=True, capture_output=True, timeout=45
+    )
+    assert result.stdout.strip() == "success"

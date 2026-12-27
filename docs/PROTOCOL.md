@@ -1,4 +1,4 @@
-# BoundTally validation protocol 1
+# AgentShield validation protocol 1
 
 This repository-local protocol fixes the scripted evaluation before running it. It has no external registration or independent timestamp. The Qwen analysis below is retrospective. Development runs used the ranges beginning at 0 and 1000. The new scripted holdout uses exactly 4000 through 4099 inclusive. Do not select a subset after observing the outcomes.
 
