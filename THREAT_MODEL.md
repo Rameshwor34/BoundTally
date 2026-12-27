@@ -42,4 +42,4 @@ side channels, a compromised host, attacks that wait for a new budget window.
 The stdio adapter forwards an explicit method list. Resources and prompts do not incur a charge.
 Expose only read-only methods with appropriate confidentiality. Treat a private method with side effects
 as a priced tool. Keep the tool process, its configuration and its stdin outside agent control.
-The enterprise service has a narrower tool surface. See [enterprise boundaries](https://github.com/Rameshwor34/AgentShield).
+The enterprise service has a narrower tool surface. See [enterprise boundaries](https://github.com/Rameshwor34/BoundTally).

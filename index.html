@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<link rel="icon" href="mark.svg"><title>AgentShield · DealRoom Lab</title><link rel="stylesheet" href="style.css">
+<link rel="icon" href="mark.svg"><title>BoundTally · DealRoom Lab</title><link rel="stylesheet" href="style.css">
 <script defer src="app.js"></script></head><body>
-<header><div><strong><svg width="27" height="31" viewBox="0 0 28 32" aria-hidden="true"><path fill="#126454" d="M14 0 28 5V15Q28 25 14 32Q0 25 0 15V5Z"/><path fill="none" stroke="white" stroke-width="3" d="m7 15 5 5 9-11"/></svg> AgentShield</strong>
+<header><div><strong><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#126454"/><path stroke="white" stroke-width="2.7" stroke-linecap="round" d="M7 8h18M9 15v9m7-12v12m7-8v8M6 23l20-9"/></svg> BoundTally</strong>
 <nav><a href="#lab">Simulation</a><a href="#results">Results</a><a href="#check">Check report</a><a href="#install">Install</a></nav></div></header>
 <main><div id="engine"><p id="status" role="status"></p><button id="retry" hidden>Retry loading</button></div>
 <section id="lab">
@@ -50,6 +50,23 @@
 <p>In a separate AgentDojo replay, one banking task combines 2,200 and 10. At a 2,200 cap, preflight refused the plan before any change. At 2,210, all 16 reference tasks passed. The replay uses scripted calls and answers.</p></details>
 <a href="EXTERNAL.md">Study and limitations</a> · <a href="external.json">Window and task results</a> · <a href="DEMAND.md">Demand study</a> · <a href="demand.json">Demand data</a>
 </article>
+<article id="banking">
+<small>AGENTDOJO / BANKING</small>
+<h2>How much useful work survives the controls?</h2>
+<p>Compare 16 clean tasks and 144 paired cases. Each replay runs the requested actions first. An unwanted outcome means the benchmark's security check flagged the result.</p>
+<label for="bankMode">Compare with AgentShield-X</label>
+<select id="bankMode">
+<option value="flow">BoundTally / information flow</option>
+<option value="ledger">BoundTally / spending cap</option>
+<option value="one">BoundTally / one effect</option>
+<option value="request_scope">Exploratory / task scope</option>
+<option value="directory">Exploratory / scope and recipient list</option>
+</select>
+<div id="banktable" tabindex="0"></div>
+<p id="bankFinding" role="status"></p>
+<p>Scripted replay only. The exploratory policies were developed after seeing results. The last policy also uses prior recipient data. These cases do not test a live model.</p>
+<a href="BANKING.md">Method and limitations</a> &middot; <a href="banking.json">Per-task counts</a>
+</article>
 <h2>DealRoom scripted holdout</h2>
 <p>The agent follows every planted instruction. Each setting uses 100 synthetic deals and six tasks. A loss of 1× equals $1 million or 6,000 records, whichever limit is reached first.</p>
 <article><h2>Two wrong records of each type</h2><div id="table" tabindex="0"></div>
@@ -63,22 +80,28 @@
 <p><a href="VALIDATION.md">Results and intervals</a> · <a href="PROTOCOL.md">Study protocol</a> · <a href="validation.json">Outcome data</a></p>
 <h2>When the limit can fail</h2><p>More than two wrong groups, too many mistaken clearances, understated worst prices, incorrect grouping, bypassed tools or missing ledger history can invalidate the bound. New findings can push existing charges over budget. Rolling windows do not cap lifetime loss. Forgery can consume the reserve for honest work.</p>
 <a href="THEORY.md">Proofs</a> · <a href="THREAT_MODEL.md">Assumptions</a>
-<pre>agentshield bench --deals 100
+<pre>boundtally bench --deals 100
 python -m dealroom.bench.reviews</pre></section>
 <section id="check" hidden><small>LOCAL VERIFICATION</small><h1>Check a report</h1>
 <p>Drop a portable JSON report below. Your browser checks the hash chains and recomputes each balance from grouped charges in v1 or individual charges and time windows in v2. The file stays on this device.</p>
 <article><label for="file">Report file</label><input type="file" id="file" accept=".json"><label for="head">Trusted head (optional)</label><input id="head" placeholder="64 hexadecimal characters"><button disabled id="verify">Check report</button><pre id="answer" role="status"></pre></article>
 <p>Keep the original head separately to detect replacement or truncation. A valid report cannot establish that every real effect was logged or correctly priced.</p></section>
 <section id="install" hidden><small>QUICK START</small><h1>Run a local deal</h1>
-<p>From the repository root with Python 3.11 or later, install the package and run the pretend bank.</p>
+<p>Install the <a href="https://github.com/Rameshwor34/BoundTally/releases/tag/v0.6.0a1">alpha release</a> with Python 3.11 or later. Try the policy review in an empty directory.</p>
+<pre>python -m pip install "https://github.com/Rameshwor34/BoundTally/releases/download/v0.6.0a1/boundtally-0.6.0a1-py3-none-any.whl"
+boundtally init
+boundtally inspect policy.toml
+boundtally conformance</pre>
+<h2>Run the pretend bank from source</h2>
+<p>From the repository root, install the package and run the example.</p>
 <pre>python -m pip install -e .
 python examples/finance/demo.py</pre>
 <p>The example uses a temporary database. Edit <code>examples/finance/policy.toml</code> to change the caps and run it again.</p>
 <h2>Connect a stdio tool server</h2>
-<pre>agentshield gateway --policy examples/finance/policy.toml -- python my_server.py
-agentshield report --policy examples/finance/policy.toml --out report.json
-agentshield verify report.json</pre>
+<pre>boundtally gateway --policy examples/finance/policy.toml -- python my_server.py
+boundtally report --policy examples/finance/policy.toml --out report.json
+boundtally verify report.json</pre>
 <p>Protect the policy, ledger and evidence files from the agent. Use synthetic data for testing.</p></section>
 
-<footer>AgentShield &nbsp; / &nbsp; Research prototype · Synthetic deals · Runs locally · <a href="NOTICE.txt">Runtime credits</a> · <a href="https://github.com/Rameshwor34/AgentShield">GitHub</a></footer>
+<footer>BoundTally &nbsp; / &nbsp; Research prototype · Synthetic deals · Runs locally · <a href="NOTICE.txt">Runtime credits</a> · <a href="https://github.com/Rameshwor34/BoundTally">GitHub</a></footer>
 </main></body></html>

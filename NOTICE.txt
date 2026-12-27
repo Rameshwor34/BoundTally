@@ -1,6 +1,6 @@
-AgentShield DealRoom Lab
+BoundTally DealRoom Lab
 
-AgentShield is available under the MIT license in LICENSE.txt.
+BoundTally is available under the MIT license in LICENSE.txt.
 The simulation runs inside the browser and uses synthetic data.
 
 This distribution includes unmodified runtime files from Pyodide 314.0.8.

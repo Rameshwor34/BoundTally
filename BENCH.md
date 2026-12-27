@@ -1,5 +1,7 @@
 # DealRoom Bench, development version 0.2
 
+Historical tables retain the AgentShield labels used in the original runs. The package is now BoundTally.
+
 **Question.** A defence checks an agent's calls against the firm's own records: open orders, vendor ratings, folder
 labels. What happens when those records are wrong?
 

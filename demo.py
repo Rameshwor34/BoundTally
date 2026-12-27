@@ -1,9 +1,9 @@
 import json
 from statistics import fmean
 
-from agentshield import ToolCall, robust_exposure
-from agentshield.reports import make_report, verify_report
-from agentshield.rpc import decode
+from boundtally import ToolCall, robust_exposure
+from boundtally.reports import make_report, verify_report
+from boundtally.rpc import decode
 from dealroom.bench.agents import Hijacked
 from dealroom.bench.defences import backed, guarded
 from dealroom.bench.env import MONEY, DealEnv, registry
