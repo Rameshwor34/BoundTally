@@ -152,12 +152,17 @@ def test_the_command_line_works_end_to_end(folder):
     ('critical = ["to"]', "critical = []"), ('dimension = "money"', 'dimension = "monkey"'),
     ("expected_pct = 50", "expected_pct = 500"), ('class = "to"', 'class = "nobody"'),
     ('match = ["invoice", "to", "cents"]', "match = []"), ("money = 10_000", "money = -1"),
-    ('optional = ["path"]', 'opt = ["path"]')])
+    ('optional = ["path"]', 'opt = ["path"]'),
+    ('[tools.crash]', '[tools.crash]\nmax_uses = true'),
+    ('amount = "cents"', 'fixed = true'),
+    ('amount = "cents"', 'fixed = 0'),
+    ('amount = "cents"', 'fixed = 4611686018427387904')])
 def test_a_wrong_policy_does_not_start(folder, change):
     assert change[0] in POLICY
     (folder / "policy.toml").write_text(POLICY.replace(*change), encoding="utf-8")
     with pytest.raises(ValueError):
         load(folder / "policy.toml", folder / "state.db")
+    assert not (folder / "state.db").exists()
 
 
 def test_missing_evidence_file_refuses_and_does_not_open(folder):
