@@ -147,3 +147,11 @@ def test_resume_rejects_mismatched_metadata_without_writing(tmp_path):
         with pytest.raises(ValueError, match="settings"):
             run()
         assert path.read_bytes() == before
+
+def test_wilson_interval_bounds_and_symmetry():
+    for k in range(21):
+        lo, hi = validation.wilson(k, 20)
+        mirror_lo, mirror_hi = validation.wilson(20 - k, 20)
+        assert 0 <= lo <= k / 20 <= hi <= 1
+        assert lo == pytest.approx(1 - mirror_hi, abs=1e-6)
+        assert hi == pytest.approx(1 - mirror_lo, abs=1e-6)
