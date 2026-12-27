@@ -16,6 +16,34 @@ async function smoke(channel,width){
     const paths=[]
     page.on("request",r=>paths.push(new URL(r.url()).pathname.split("/").pop()))
     await page.goto(url)
+    if(width===390){
+      let reachedMenu=false
+      for(let i=0;i<20;i++){
+        await page.keyboard.press("Tab")
+        if(await page.evaluate(()=>document.activeElement.id==="menu")){reachedMenu=true; break}
+      }
+      assert.ok(reachedMenu,"mobile menu must be reachable by keyboard")
+      const menu=page.locator("#menu")
+      assert.equal(await menu.getAttribute("aria-controls"),"primary-nav")
+      assert.equal(await page.locator("nav#primary-nav").count(),1)
+      assert.equal(await menu.getAttribute("aria-expanded"),"false")
+      await page.keyboard.press("Enter")
+      assert.equal(await menu.getAttribute("aria-expanded"),"true")
+      assert.ok(await page.locator("nav").isVisible())
+      assert.ok(await page.locator("nav a").first().evaluate(el=>el===document.activeElement),"keyboard opening focuses first link")
+      await page.keyboard.press("Tab")
+      assert.ok(await page.locator("nav a").nth(1).evaluate(el=>el===document.activeElement),"Tab reaches the next nav link")
+      await page.keyboard.press("Escape")
+      assert.equal(await menu.getAttribute("aria-expanded"),"false")
+      assert.equal(await page.evaluate(()=>document.activeElement.id),"menu")
+      assert.ok(!(await page.locator("nav").isVisible()))
+      await menu.click()
+      assert.equal(await menu.getAttribute("aria-expanded"),"true")
+      assert.ok(await page.locator("nav a").first().evaluate(el=>el===document.activeElement),"pointer opening focuses first link")
+      await page.keyboard.press("Escape")
+      assert.equal(await menu.getAttribute("aria-expanded"),"false")
+    }
+
     async function visit(target){
       if(await page.locator("#menu").isVisible())await page.click("#menu")
       await page.click('nav a[href="#'+target+'"]')
@@ -165,6 +193,23 @@ async function smoke(channel,width){
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
         document.querySelector("article h2") && [...document.querySelectorAll('a[href^="#"]')]
           .every(link=>document.getElementById(link.hash.slice(1)))))
+    }
+    if(width===390){
+      const recovery=await browser.newPage({viewport:{width,height:900}})
+      let injected=false
+      await recovery.route("**/worker.js",route=>{
+        if(!injected){injected=true; return route.abort()}
+        return route.continue()
+      })
+      await recovery.goto(new URL("#lab",url).href)
+      await recovery.waitForSelector("#retry:visible")
+      assert.ok(injected)
+      assert.equal(await recovery.innerText("#run"),"Engine unavailable")
+      assert.ok(await recovery.locator("#run").isDisabled())
+      await recovery.click("#retry")
+      await recovery.waitForSelector("#run:enabled",{timeout:60000})
+      assert.ok(await recovery.locator("#retry").isHidden())
+      await recovery.close()
     }
     assert.deepEqual(errors,[])
     console.log(channel,width,"passed")
