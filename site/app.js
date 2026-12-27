@@ -7,13 +7,18 @@ function add(parent,tag,text,cls=""){
   return el
 }
 function route(){
-  const hash=Array.from(document.querySelectorAll("nav a")).some(a=>a.hash===location.hash)?location.hash:"#lab"
+  const hash=["#overview","#pilot","#lab","#check","#results","#install"].includes(location.hash)?location.hash:"#overview"
+  $("menu").setAttribute("aria-expanded","false")
+  document.querySelector("nav").classList.remove("open")
+  $("engine").hidden=!["#check","#lab","#results"].includes(hash)
+  document.title=({overview:"Loss limits for AI agents",pilot:"Pilot planner",lab:"Simulator",results:"Research",install:"Install",check:"Verify report"})[hash.slice(1)]+" | BoundTally"
   document.querySelectorAll("section").forEach(s=>s.hidden="#"+s.id!==hash)
   document.querySelectorAll("nav a").forEach(a=>{a.classList.toggle("active",a.hash===hash);if(a.hash===hash)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})
+  if(hash==="#lab"||hash==="#check")startLab()
+  if(hash==="#results")startStudies()
   scrollTo(0,0)
 }
 onhashchange=route
-route()
 $("wrong").oninput=()=> $("number").value=$("wrong").value
 let url, current, ran=false, worker, timer, dirty=false
 $("controls").oninput=()=>{
@@ -73,7 +78,6 @@ fetchJSON("initial.json").then(data=>{
   if(!ran&&!dirty) render(data,"Pay cancelled orders · 2 wrong per type · Genuine evidence",2,"Two lanes")
 }).catch(()=>loadFailure("Saved run unavailable. Run a fresh simulation."))
 }
-loadSaved()
 function loadFailure(message){
   $("status").textContent=message
   $("retry").hidden=false
@@ -145,7 +149,16 @@ $("verify").onclick=async()=>{
   try{worker.postMessage({file:await file.text(),head:$("head").value.trim()})}
   catch{clearTimeout(timer);$("answer").textContent="Cannot read file.";busy(false)}
 }
-restart()
+let labStarted=false, studiesStarted=false
+function startLab(){
+  if(labStarted)return
+  labStarted=true
+  loadSaved()
+  restart()
+}
+function startStudies(){
+  if(studiesStarted)return
+  studiesStarted=true
 fetchJSON("banking.json").then(data=>{
   const select=$("bankMode")
   function renderBanking(){
@@ -244,3 +257,5 @@ Promise.all([fetchJSON("external.json"),fetchJSON("demand.json")]).then(([report
   $("faults").addEventListener("change",renderFleet)
   renderFleet()
 }).catch(()=>{$("finding").textContent="Comparison unavailable. Open the study for the saved results."})
+}
+route()

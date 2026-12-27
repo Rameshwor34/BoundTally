@@ -187,9 +187,30 @@ function policy(){
   if(!state.rules){p.append(el("p","An administrator token is required to edit rules."));return;}
   p.append(action(state.suspended?"Resume admissions":"Pause admissions",()=>mutate("policy",{revision:state.revision,suspended:!state.suspended},"Change admission status?")));
   const editor=el("textarea");editor.value=JSON.stringify(state.rules,null,2);editor.spellcheck=false;editor.setAttribute("aria-label","Policy JSON");
-  show(panel("Edit rules",el("p","Publishing resets pending reviews and removes clearance discounts. Previously identified errors remain charged."),editor,
-    action("Publish revision",()=>{let rules;try{rules=JSON.parse(editor.value);}catch{$("error").textContent="Check policy JSON syntax.";return;}
-    mutate("policy",{revision:state.revision,rules},"Replace the current rules and invalidate previous clearances?");},"primary")));
+  const result=el("div");
+  result.setAttribute("aria-live","polite");
+  editor.oninput=()=>result.replaceChildren();
+  const preview=action("Preview impact",()=>run(async()=>{
+    result.replaceChildren();
+    let rules;
+    try{rules=JSON.parse(editor.value);}catch{throw Error("Check policy JSON syntax.");}
+    if(!rules||typeof rules!=="object"||Array.isArray(rules))throw Error("Enter a rules object.");
+    const body={revision:state.revision,rules};
+    const data=await api("policy/preview",body);
+    const rows=data.after.map((r,i)=>{
+      const before=data.before[i], f=n=>amount(n,r.dimension);
+      return [unit(r.dimension)+" / "+lane[r.ledger],f(before.remaining),f(r.remaining),
+              badge(r.remaining<0?"Over limit":"Within limit",r.remaining<0?"amber":"green")];
+    });
+    const c=data.catalog;
+    result.append(el("h3","Projected availability"),el("p","Read only · journal entry "+data.sequence+
+      " · "+data.reviews_reset+" pending reviews reset · "+c.added+" records added · "+c.changed+" changed · "+c.removed+" removed"),
+      table(["Budget","Now","Proposed","Result"],rows),
+      el("p","Review negative balances and existing offline grants. Any intervening journal update requires a new preview."),
+      action("Publish revision",()=>mutate("policy",{...body,checkpoint:data.checkpoint},
+        "Replace the current rules and invalidate previous clearances?"),"primary"));
+  }),"primary");
+  show(panel("Edit rules",el("p","Publishing resets pending reviews and removes clearance discounts. Previously identified errors remain charged."),editor,preview,result));
 }
 function audit(){
   const p=panel("Journal checkpoint",el("p","Sequence "+state.seq),el("code",state.head),el("p","Retain this journal head independently. The pseudonymous report has a separate export head for the offline verifier."));

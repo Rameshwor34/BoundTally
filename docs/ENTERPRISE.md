@@ -1,4 +1,4 @@
-# BoundTally enterprise preview 0.6.0a1
+# BoundTally enterprise preview 0.6.0a2
 
 The controller keeps one authoritative set of budgets per organization. Use the synthetic demo to inspect a policy, answer a review, investigate an uncertain outcome or verify a report. This is an engineering preview. Do not attach live payment credentials or confidential files.
 

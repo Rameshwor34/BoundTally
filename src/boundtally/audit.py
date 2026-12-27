@@ -19,7 +19,8 @@ def _digest(prev: str, body: str) -> str:
 
 
 class AuditLog:
-    def __init__(self, path: str | Path | None = None):
+    def __init__(self, path: str | Path | None = None, *, decisions_only: bool = False):
+        self.decisions_only = decisions_only
         self.path = Path(path) if path else None
         self.entries: list[dict[str, Any]] = []
         self.head = GENESIS
@@ -32,6 +33,20 @@ class AuditLog:
 
     def append(self, event: dict[str, Any]) -> str:
         with self._lock:
+            if self.decisions_only:
+                # Retain only the monitor's fixed codes. Exclude even tool names,
+                # which may be supplied by callers and carry private identifiers.
+                codes = {
+                    "ok", "tool_error", "unknown_tool", "bad_arguments", "untrusted_critical_value",
+                    "rule", "review_pending", "budget", "no_capability", "internal_error", "unclassified",
+                    "task_scope", "mixed_sources", "effect_limit", "effect_mismatch", "invalid_effect",
+                }
+                verdict = event.get("verdict")
+                reason = event.get("reason")
+                event = {
+                    "verdict": verdict if verdict in ("allow", "deny") else "other",
+                    "reason": reason if isinstance(reason, str) and reason in codes else "other",
+                }
             body = json.dumps(event, sort_keys=True, default=str)
             entry = {"prev": self.head, "event": json.loads(body), "hash": _digest(self.head, body)}
             if self.path:

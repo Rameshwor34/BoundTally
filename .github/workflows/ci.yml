@@ -22,9 +22,15 @@ jobs:
       - run: python -m pip install -e ".[dev]"
       - run: python scripts/check_public.py
       - uses: ./
+        id: review
         with:
           policy: examples/finance/policy.toml
+          baseline: examples/finance/policy.toml
           fail-on: never
+      - name: Validate policy review artifact
+        env:
+          REPORT_PATH: ${{ steps.review.outputs.sarif }}
+        run: python -c "import os,json; assert json.load(open(os.environ['REPORT_PATH']))['version']=='2.1.0'"
       - run: python -m ruff check .
       - run: python -m pytest -q
   control-arena:
@@ -75,7 +81,7 @@ jobs:
       - run: python scripts/restore_drill.py
       - name: Verify non-root deployment and restart
         run: |
-          docker build --platform linux/amd64 -f deploy/Dockerfile -t boundtally-controller:0.6.0a1 .
+          docker build --platform linux/amd64 -f deploy/Dockerfile -t boundtally-controller:0.6.0a2 .
           python scripts/controller_test.py
       - run: npm ci --prefix site
       - run: python scripts/site.py

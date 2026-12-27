@@ -5,6 +5,7 @@ import sys
 import tomllib
 from collections import Counter
 from pathlib import Path
+from urllib.parse import quote
 
 from .policy import _compile
 
@@ -37,10 +38,27 @@ RULES = {
     "BT008": ("info", "A priced tool has no use limit. Consider task-specific quotas."),
     "BT009": ("info", "No rolling window is configured. Confirm a lifetime budget is intended."),
     "BT010": ("high", "Evidence can match a subset of effective arguments. Review optional inputs or remove them."),
+    "BT011": ("high", "A budget increased or a new dimension was added. Verify the authorized maximum."),
+    "BT012": ("high", "The allowance for wrong groups decreased. Reconfirm the error model."),
+    "BT013": ("high", "The share available without evidence increased. Review the open budget."),
+    "BT014": ("high", "The accounting window shortened. Review the resulting rolling exposure."),
+    "BT015": ("high", "A monthly open cap increased or disappeared. Verify long-window exposure."),
+    "BT016": ("medium", "A tool was added. Review its effects and who can invoke it."),
+    "BT017": ("high", "An existing tool lost its price. Confirm it cannot create an unpriced effect."),
+    "BT018": ("high", "An existing tool lost evidence matching. Review its admission lane."),
+    "BT019": ("high", "A known-value restriction was removed or widened. Review approved identifiers."),
+    "BT020": ("high", "A use limit increased or disappeared. Verify the authorized task scope."),
+    "BT021": ("high", "A required argument became optional or disappeared. Review the handler contract."),
+    "BT022": ("high", "A price discount increased or a fixed charge decreased. Recheck maximum loss."),
+    "BT023": ("high", "Two-owner verification starts later or was removed. Review the threshold."),
+    "BT024": ("medium", "An argument type changed or was removed. Check the deployed tool schema."),
+    "BT025": ("medium", "A pricing input or dimension changed. Confirm grouping, values and units."),
+    "BT026": ("medium", "An evidence source or owner changed. Verify independence outside the policy."),
+    "BT027": ("medium", "Optional inputs expanded. Check whether they can affect the result."),
 }
 
 
-def inspect_policy(path: Path):
+def _read(path: Path):
     if not path.is_file():
         raise ValueError("expected policy file")
     with path.open("rb") as stream:
@@ -49,8 +67,57 @@ def inspect_policy(path: Path):
         raise ValueError("policy too large")
     data = tomllib.loads(raw.decode("utf8"))
     _compile(data, path, None, None, schema_only=True)
+    return data
+
+
+def _changes(old, new, counts):
+    before, after = (v.get("ledger", {}) for v in (old, new))
+
+    def flag(code, condition):
+        if condition:
+            counts[code] += 1
+
+    inf = float("inf")
+    for dim, limit in new["budgets"].items():
+        flag("BT011", dim not in old["budgets"] or limit > old["budgets"][dim])
+        prior = before.get("monthly_open", {}).get(dim, inf)
+        flag("BT015", after.get("monthly_open", {}).get(dim, inf) > prior)
+    flag("BT012", after.get("gamma", 1) < before.get("gamma", 1))
+    flag("BT013", after.get("open_pct", 100) > before.get("open_pct", 100))
+    flag("BT014", after.get("window_hours", inf) < before.get("window_hours", inf))
+    for name, tool in new["tools"].items():
+        previous = old["tools"].get(name)
+        if previous is None:
+            counts["BT016"] += 1
+            continue
+        flag("BT017", "price" in previous and "price" not in tool)
+        flag("BT018", "evidence" in previous and "evidence" not in tool)
+        known = tool.get("known", {})
+        for field, values in previous.get("known", {}).items():
+            flag("BT019", field not in known or not set(known[field]) <= set(values))
+        flag("BT020", tool.get("max_uses", inf) > previous.get("max_uses", inf))
+        flag("BT021", set(previous.get("required", [])) - set(tool.get("required", [])))
+        if "price" in previous and "price" in tool:
+            p, q = previous["price"], tool["price"]
+            flag(
+                "BT022",
+                q.get("expected_pct", 100) < p.get("expected_pct", 100) or q.get("fixed", inf) < p.get("fixed", 0),
+            )
+            flag("BT025", any(p.get(k) != q.get(k) for k in ("class", "dimension", "amount")))
+        if "evidence" in previous and "evidence" in tool:
+            a, b = previous["evidence"], tool["evidence"]
+            flag("BT023", b.get("threshold", inf) > a.get("threshold", inf))
+            flag("BT026", any(a.get(k) != b.get(k) for k in ("csv", "sources")))
+        flag("BT024", any(tool.get("types", {}).get(k) != v for k, v in previous.get("types", {}).items()))
+        flag("BT027", set(tool.get("optional", [])) - set(previous.get("optional", [])))
+
+
+def inspect_policy(path: Path, baseline: Path | None = None):
+    data = _read(path)
     ledger = data.get("ledger", {})
     counts = Counter()
+    if baseline is not None:
+        _changes(_read(baseline), data, counts)
     if ledger.get("open_pct", 100) == 100:
         counts["BT003"] += 1
     if "window_hours" not in ledger:
@@ -76,12 +143,31 @@ def inspect_policy(path: Path):
             counts["BT006"] += 1
         if "max_uses" not in tool:
             counts["BT008"] += 1
-    findings = [
-        dict(id=k, severity=RULES[k][0], count=counts[k], advice=RULES[k][1]) for k in sorted(counts)
-    ]
+    findings = [dict(id=k, severity=RULES[k][0], count=counts[k], advice=RULES[k][1]) for k in sorted(counts)]
     levels = {f["severity"] for f in findings}
     grade = "D" if "high" in levels else "C" if "medium" in levels else "B" if levels else "A"
     return dict(schema=1, grade=grade, tools=len(data["tools"]), findings=findings)
+
+
+def sarif(result, path):
+    # Only publish paths inside the selected working tree. Findings are file-wide.
+    relative = path.resolve().relative_to(Path.cwd().resolve()).as_posix()
+    rules = []
+    findings = []
+    levels = {"high": "error", "medium": "warning", "info": "note"}
+    for index, row in enumerate(result["findings"]):
+        rules.append(dict(id=row["id"], shortDescription=dict(text=row["advice"])))
+        findings.append(
+            dict(
+                ruleId=row["id"],
+                ruleIndex=index,
+                level=levels[row["severity"]],
+                message=dict(text=f"{row['advice']} Occurrences: {row['count']}."),
+                locations=[dict(physicalLocation=dict(artifactLocation=dict(uri=quote(relative))))],
+            )
+        )
+    driver = dict(name="BoundTally", informationUri="https://github.com/Rameshwor34/BoundTally", rules=rules)
+    return dict(version="2.1.0", runs=[dict(tool=dict(driver=driver), results=findings)])
 
 
 def run(args):
@@ -95,12 +181,19 @@ def run(args):
         print("Created a synthetic policy. Review limits and bindings before use.")
         return 0
     try:
-        result = inspect_policy(args.path)
+        result = inspect_policy(args.path, args.baseline)
+        if args.sarif:
+            report = sarif(result, args.path)
     except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
         error = "Invalid, unreadable or oversized policy. Check the local TOML and schema."
-        print(json.dumps(dict(schema=1, error=error)) if args.json else error)
+        if args.sarif:
+            print(error, file=sys.stderr)
+        else:
+            print(json.dumps(dict(schema=1, error=error)) if args.json else error)
         return 2
-    if args.json:
+    if args.sarif:
+        print(json.dumps(report, sort_keys=True))
+    elif args.json:
         print(json.dumps(result, sort_keys=True))
     else:
         print(f"Grade {result['grade']} across {result['tools']} tools (schema only)")

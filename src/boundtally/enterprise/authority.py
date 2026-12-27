@@ -64,6 +64,38 @@ def state_hash(state):
     return digest({k: v for k, v in state.items() if k != "head"})
 
 
+def _policy_change(state, now, revision, rules, suspended):
+    """Calculate both review and commit with exactly the same policy transition."""
+    if type(revision) is not int or revision != state["revision"]:
+        raise Fault("policy revision conflict")
+    if rules is None and suspended is None:
+        raise Fault("policy update is empty", 422)
+    draft = dict(state, revision=revision + 1)
+    if rules is not None:
+        draft["rules"] = rules.model_dump()
+        draft["findings"] = {dim: {k: v for k, v in group.items() if v} for dim, group in state["findings"].items()}
+        draft["questions"] = {}
+    if suspended is not None:
+        draft["suspended"] = suspended
+    old = {(r["intent"]["kind"], r["intent"]["reference"]): r for r in state["rules"]["catalog"]}
+    new = {(r["intent"]["kind"], r["intent"]["reference"]): r for r in draft["rules"]["catalog"]}
+    preview = dict(
+        revision=revision,
+        sequence=state["seq"],
+        suspended=draft["suspended"],
+        policy=digest(draft["rules"]),
+        reviews_reset=sum(q["pending"] for q in state["questions"].values()) if rules is not None else 0,
+        catalog=dict(
+            added=len(new.keys() - old.keys()),
+            removed=len(old.keys() - new.keys()),
+            changed=sum(old[k] != new[k] for k in old.keys() & new.keys()),
+        ),
+        before=public_balances(state, now),
+        after=public_balances(draft, now),
+    )
+    return draft, preview
+
+
 class Authority:
     def __init__(self, dsn, *, pool=None):
         self.dsn = dsn
@@ -187,22 +219,23 @@ class Authority:
             raise denied
         return result
 
-    def activate(self, who, revision, rules=None, suspended=None):
+    def preview_policy(self, who, revision, rules=None, suspended=None):
+        who.require("admin")
+        with self.db(who, consistent=True) as db:
+            state, now = self._read(db, who)
+        _, preview = _policy_change(state, now, revision, rules, suspended)
+        return dict(preview, checkpoint=digest([who.tenant, who.actor, state["head"], preview]))
+
+    def activate(self, who, revision, rules=None, suspended=None, checkpoint=None):
         who.require("admin")
 
         def update(s, now):
-            if type(revision) is not int or revision != s["revision"]:
-                raise Fault("policy revision conflict")
-            if rules is not None:
-                s["rules"] = rules.model_dump()
-                # A positive finding remains charged even when the source disappears.
-                s["findings"] = {dim: {k: v for k, v in group.items() if v} for dim, group in s["findings"].items()}
-                s["questions"] = {}
-            if suspended is not None:
-                s["suspended"] = suspended
-            s["revision"] += 1
+            draft, preview = _policy_change(s, now, revision, rules, suspended)
+            if checkpoint is not None and checkpoint != digest([who.tenant, who.actor, s["head"], preview]):
+                raise Fault("policy preview changed, preview again")
+            s.update(draft)
             return s["revision"], dict(
-                suspended=s["suspended"], policy=digest(s["rules"]), balances=public_balances(s, now)
+                suspended=s["suspended"], policy=preview["policy"], balances=preview["after"]
             )
 
         return self.change(who, "policy", update)

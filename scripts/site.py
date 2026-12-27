@@ -10,7 +10,7 @@ from check_public import check_asset
 
 out = Path("build/site")
 out.mkdir(parents=True, exist_ok=True)
-assets = ["index.html", "mark.svg", "app.js", "worker.js", "demo.py", "style.css"]
+assets = ["index.html", "mark.svg", "app.js", "product.js", "worker.js", "demo.py", "style.css"]
 runtime = ["pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "pyodide-lock.json", "python_stdlib.zip"]
 for name in assets:
     shutil.copy(Path("site") / name, out)

@@ -112,3 +112,57 @@ def test_policy_inspection_stays_offline(example):
     assert "ACC-1001" not in result.stdout and "approved_invoices" not in result.stdout
     assert run("check-policy", example).returncode != 0
     assert not (example.parent / ".boundtally").exists()
+
+
+def test_differential_review_and_sarif(tmp_path, monkeypatch):
+    from boundtally.inspection import TEMPLATE
+
+    monkeypatch.chdir(tmp_path)
+    previous = tmp_path / "before.toml"
+    policy = tmp_path / "next policy.toml"
+    previous.write_text(TEMPLATE.replace("window_hours = 24", "window_hours = 24\nmonthly_open = {money_cents = 500}"))
+    changed = (
+        TEMPLATE.replace("10000", "20000")
+        .replace("DEMO-1", "DEMO-2")
+        .replace("max_uses = 1", "max_uses = 2")
+        .replace("window_hours = 24", "window_hours = 12")
+        .replace("gamma = 1", "gamma = 0")
+        .replace("open_pct = 20", "open_pct = 30")
+    )
+    policy.write_text(changed)
+    assert run("inspect", policy).returncode == 0
+    output = run("inspect", policy, "--baseline", previous, "--sarif")
+    assert output.returncode == 1
+    assert str(tmp_path) not in output.stdout and "DEMO-" not in output.stdout
+    report = json.loads(output.stdout)
+    assert report["version"] == "2.1.0"
+    data = report["runs"][0]
+    assert {r["ruleId"] for r in data["results"]} == {
+        "BT011", "BT012", "BT013", "BT014", "BT015", "BT019", "BT020"
+    }
+    for row in data["results"]:
+        assert data["tool"]["driver"]["rules"][row["ruleIndex"]]["id"] == row["ruleId"]
+        assert row["locations"][0]["physicalLocation"]["artifactLocation"]["uri"] == "next%20policy.toml"
+    previous.write_text("invalid-private-policy")
+    refused = run("inspect", policy, "--baseline", previous, "--sarif", "--fail-on", "never")
+    assert refused.returncode == 2 and not refused.stdout and "invalid-private" not in refused.stderr
+    assert run("inspect", ROOT / "examples/finance/policy.toml", "--sarif").returncode == 2
+
+
+def test_differential_tool_contracts():
+    from collections import Counter
+
+    from boundtally.inspection import RULES, _changes
+
+    old = dict(
+        required=["amount"], types={"amount": "integer"}, price=dict(class_key="a", dimension="b", fixed=220),
+        evidence=dict(csv="a.csv", threshold=300)
+    )
+    new = dict(
+        optional=["id"], price=dict(dimension="c", fixed=130), evidence=dict(csv="b.csv", threshold=500)
+    )
+    counts = Counter()
+    _changes({"tools": {"a": old, "b": old}}, {"budgets": {}, "tools": {"a": new, "b": {}, "c": {}}}, counts)
+    assert set(counts) == {"BT016", "BT017", "BT018", "BT021", "BT022", "BT023", "BT024", "BT025", "BT026", "BT027"}
+    assert set(counts) <= set(RULES)
+    assert counts["BT021"] == 2

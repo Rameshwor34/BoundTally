@@ -44,10 +44,14 @@ class Outcome(Schema):
     reference: Key
 
 
-class PolicyUpdate(Schema):
+class PolicyPreview(Schema):
     revision: Amount
     rules: Rules | None = None
     suspended: bool | None = None
+
+
+class PolicyUpdate(PolicyPreview):
+    checkpoint: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
 
 class Entry(Schema):
@@ -262,11 +266,15 @@ def create_app(authority, config_path, origin):
     def reconcile(request: WebRequest, body: Outcome):
         return authority.reconcile(request.state.who, body.operation, body.occurred, body.reference)
 
+    @app.post("/api/policy/preview")
+    def preview(request: WebRequest, body: PolicyPreview):
+        return authority.preview_policy(request.state.who, body.revision, body.rules, body.suspended)
+
     @app.post("/api/policy")
     def policy(request: WebRequest, body: PolicyUpdate):
         if body.rules is None and body.suspended is None:
             raise Fault("policy update is empty", 422)
-        return authority.activate(request.state.who, body.revision, body.rules, body.suspended)
+        return authority.activate(request.state.who, body.revision, body.rules, body.suspended, body.checkpoint)
 
     @app.post("/api/allocate")
     def allocate(request: WebRequest, body: list[Request]):

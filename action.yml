@@ -5,10 +5,18 @@ inputs:
     description: Optional TOML file relative to the workspace. Evidence files are never accessed.
     required: false
     default: ""
+  baseline:
+    description: Optional trusted previous policy relative to the workspace.
+    required: false
+    default: ""
   fail-on:
     description: Minimum finding level for failure (high, medium or never).
     required: false
     default: high
+outputs:
+  sarif:
+    description: Runner-local SARIF path when a policy is inspected successfully.
+    value: ${{ steps.inspect.outputs.sarif }}
 runs:
   using: composite
   steps:
@@ -18,10 +26,12 @@ runs:
         python -I -c 'import os,sys; sys.path.insert(0,os.path.join(os.environ["GITHUB_ACTION_PATH"],"src")); from boundtally.cli import main; sys.exit(main())' conformance --json
 
     - name: Grade the selected policy
+      id: inspect
       if: inputs.policy != ''
       shell: bash
       env:
         POLICY_PATH: ${{ inputs.policy }}
+        BASELINE_PATH: ${{ inputs.baseline }}
         FAIL_LEVEL: ${{ inputs.fail-on }}
       run: |
         python -I - <<'PY'
@@ -36,6 +46,25 @@ runs:
         level = os.environ["FAIL_LEVEL"]
         if level not in ("high", "medium", "never"):
             sys.exit("Invalid fail-on setting")
-        sys.argv = ["boundtally", "inspect", str(path), "--json", "--fail-on", level]
-        sys.exit(main())
+        from contextlib import redirect_stdout
+        from tempfile import NamedTemporaryFile
+        os.chdir(root)
+        sys.argv = ["boundtally", "inspect", str(path), "--sarif", "--fail-on", level]
+        if os.environ["BASELINE_PATH"]:
+            old = (root / os.environ["BASELINE_PATH"]).resolve()
+            if not old.is_relative_to(root) or not old.is_file() or old.suffix != ".toml":
+                sys.exit("Expected a baseline TOML policy inside the workspace")
+            sys.argv.extend(["--baseline", str(old)])
+        with NamedTemporaryFile("w", dir=os.environ["RUNNER_TEMP"], suffix=".sarif", delete=False, encoding="utf8") as f:
+            with redirect_stdout(f):
+                status = main()
+        if status in (0, 1):
+            import json
+            results = json.loads(Path(f.name).read_text(encoding="utf8"))["runs"][0]["results"]
+            print("BoundTally policy findings:", len(results))
+            for row in results:
+                print(row["level"], row["ruleId"], row["message"]["text"])
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf8") as output:
+                print("sarif=" + f.name, file=output)
+        sys.exit(status)
         PY

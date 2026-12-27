@@ -137,16 +137,84 @@ def test_langchain_agent_enforces_before_dispatch():
     assert guard.kernel.ledger.exposure("cash") == 80
 
 
-def test_documented_example_runs_in_a_clean_directory(tmp_path):
+@pytest.mark.parametrize("index,expected", [(1, "success"), (2, "simulated")])
+def test_documented_example_runs_in_a_clean_directory(tmp_path, index, expected):
     import subprocess
     import sys
     from pathlib import Path
 
-    pytest.importorskip("langchain")
+    if index == 1:
+        pytest.importorskip("langchain")
     doc = Path(__file__).parents[1] / "docs" / "INTEGRATIONS.md"
-    snippet = doc.read_text(encoding="utf8").split("```python\n", 1)[1].split("\n```", 1)[0]
+    snippet = doc.read_text(encoding="utf8").split("```python\n")[index].split("\n```", 1)[0]
     subprocess.run([sys.executable, "-I", "-m", "boundtally.cli", "init"], cwd=tmp_path, check=True)
     result = subprocess.run(
         [sys.executable, "-I", "-c", snippet], cwd=tmp_path, check=True, text=True, capture_output=True, timeout=45
     )
-    assert result.stdout.strip() == "success"
+    assert result.stdout.strip() == expected
+
+
+def test_exact_one_time_grants_and_sync_wrapper():
+    from boundtally.session import Refused
+
+    planned = {"amount": 15}
+    guard = example(authorized_calls=[ToolCall("pay", planned), ToolCall("pay", {"amount": 11})])
+    planned["amount"] = 10
+    sent = []
+
+    @guard.tool("pay")
+    def pay(amount=15):
+        sent.append(amount)
+        return amount
+
+    for amount in (10, 15.0, True, 16, float("inf")):
+        with pytest.raises(Refused):
+            pay(amount)
+    assert pay() == 15
+    with pytest.raises(Refused, match="effect_mismatch"):
+        pay(15)
+    assert pay(amount=11) == 11
+    assert sent == [15, 11]
+    assert guard.kernel.ledger.exposure("cash") == 26
+    with pytest.raises(ValueError):
+        example(authorized_calls=[ToolCall("notes", {})])
+    with pytest.raises(ValueError):
+        example(authorized_calls=[ToolCall("pay", {"amount": 3})] * 2)
+    with pytest.raises(TypeError):
+        guard.tool("pay")(lambda *a: a)
+
+
+def test_exact_grants_in_async_tools_and_failed_handler():
+    from boundtally.session import Refused
+
+    guard = example(authorized_calls=[ToolCall("pay", {"amount": 9})])
+    sent = []
+
+    @guard.tool("pay")
+    async def pay(amount):
+        sent.append(amount)
+        await asyncio.sleep(0)
+        raise RuntimeError("uncertain outcome")
+
+    async def batch():
+        return await asyncio.gather(*[pay(9) for _ in range(12)], return_exceptions=True)
+
+    results = asyncio.run(batch())
+    assert sent == [9]
+    assert sum(isinstance(r, Refused) for r in results) == 11
+    assert guard.kernel.ledger.exposure("cash") == 9
+
+
+def test_minimal_log_has_no_arguments_or_caller_names(tmp_path):
+    from boundtally import AuditLog
+
+    log = AuditLog(tmp_path / "events.jsonl", decisions_only=True)
+    guard = example(authorized_calls=[])
+    guard.kernel.audit = log
+    guard.admit(ToolCall("private-name", {"message": "private-value"}))
+    guard.admit(ToolCall("pay", {"amount": 15}))
+    guard.admit(ToolCall("notes", {}))
+    assert "private" not in log.path.read_text()
+    assert "amount" not in log.path.read_text()
+    assert AuditLog.verify(log.entries, log.head)
+    assert [e["event"]["reason"] for e in log.entries] == ["unclassified", "effect_mismatch", "ok"]

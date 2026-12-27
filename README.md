@@ -4,7 +4,7 @@
 
 **A hijacked AI agent, and a company whose own records are partly wrong. How much can it still lose?**
 
-**0.6.0a1 enterprise preview.** BoundTally checks tool requests against trusted records and shared budgets. DealRoom Bench measures simulated damage and useful work when a finance agent follows planted instructions. Live payment use and independent security review remain outside this preview.
+**0.6.0a2 enterprise preview.** BoundTally checks tool requests against trusted records and shared budgets. DealRoom Bench measures simulated damage and useful work when a finance agent follows planted instructions. Live payment use and independent security review remain outside this preview.
 
 - [Compare AgentDojo, Progent and Irreversibility Budget](docs/EXTERNAL.md) or [inspect all ten references and OWASP coverage](docs/COMPARISONS.md).
 - [Run DealRoom as a ControlArena setting](docs/CONTROL_ARENA.md) with synthetic invoice and disclosure tasks.
@@ -14,18 +14,22 @@
 - [Inspect the 50 improvements](docs/IMPROVEMENTS.md) and the [literature review](docs/RESEARCH.md).
 - [Read the new results](docs/VALIDATION.md), [fixed protocol](docs/PROTOCOL.md), [model study](docs/LIVE.md) and [earlier local gateway guide](docs/V04.md).
 
+### Evaluate a self-hosted pilot
+
+[Build a synthetic pilot plan](https://rameshwor34.github.io/BoundTally/#pilot) or follow the [evaluation guide](docs/PILOT.md). New in this release are exact one-time approvals for Python tools, a privacy option for decision logs, comparisons against previous policies and [admin previews](docs/PILOT.md#reviewing-a-policy-change) of the balances a change would leave.
+
 ### Install the preview
 
 In a fresh Python 3.11+ environment and an empty directory, run
 
 ```sh
-python -m pip install "https://github.com/Rameshwor34/BoundTally/releases/download/v0.6.0a1/boundtally-0.6.0a1-py3-none-any.whl"
+python -m pip install "https://github.com/Rameshwor34/BoundTally/releases/download/v0.6.0a2/boundtally-0.6.0a2-py3-none-any.whl"
 boundtally init
 boundtally inspect policy.toml
 boundtally conformance
 ```
 
-- [Download the release and checksums](https://github.com/Rameshwor34/BoundTally/releases/tag/v0.6.0a1) or [migrate the original AgentShield ledger](docs/INTEGRATIONS.md#upgrade-the-original-agentshield-preview).
+- [Download the release and checksums](https://github.com/Rameshwor34/BoundTally/releases/tag/v0.6.0a2) or [migrate the original AgentShield ledger](docs/INTEGRATIONS.md#upgrade-the-original-agentshield-preview).
 - [Connect LangChain, LangGraph, OpenTelemetry or GitHub Actions](docs/INTEGRATIONS.md) and [review the security boundaries](SECURITY.md).
 - [Replay 16 clean tasks and 144 paired banking cases](docs/BANKING.md). The matched flow control tied AgentShield-X on completion and unwanted outcomes. An exploratory policy with prior recipient data completed 12 clean tasks versus 7 while both recorded zero unwanted outcomes. The cap alone left 91 unwanted outcomes.
 

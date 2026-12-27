@@ -34,6 +34,16 @@ async function smoke(channel,width){
       await login("Northstar/"+role)
       await page.locator("nav button").nth(index).click()
       await page.waitForSelector("#content "+selector)
+      if(role==="admin"){
+        await page.getByRole("button",{name:"Preview impact"}).click()
+        await page.getByText("Projected availability").waitFor()
+        assert.equal(await page.locator("#content tbody tr").count(),6)
+        const publish=page.getByRole("button",{name:"Publish revision"})
+        await publish.waitFor()
+        await page.fill("textarea","{}")
+        assert.equal(await publish.count(),0)
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+      }
       if(role==="auditor"){
         const [dl]=await Promise.all([page.waitForEvent("download"),page.click("#content .primary")])
         const result=JSON.parse(fs.readFileSync(await dl.path()))

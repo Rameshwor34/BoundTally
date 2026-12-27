@@ -2,14 +2,100 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<link rel="icon" href="mark.svg"><title>BoundTally · DealRoom Lab</title><link rel="stylesheet" href="style.css">
-<script defer src="app.js"></script></head><body>
-<header><div><strong><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#126454"/><path stroke="white" stroke-width="2.7" stroke-linecap="round" d="M7 8h18M9 15v9m7-12v12m7-8v8M6 23l20-9"/></svg> BoundTally</strong>
-<nav><a href="#lab">Simulation</a><a href="#results">Results</a><a href="#check">Check report</a><a href="#install">Install</a></nav></div></header>
-<main><div id="engine"><p id="status" role="status"></p><button id="retry" hidden>Retry loading</button></div>
-<section id="lab">
+<link rel="icon" href="mark.svg"><title>BoundTally | Loss limits for AI agents</title><meta name="description" content="BoundTally checks AI agent actions before dispatch. Simulate loss limits, inspect evidence and design a self-hosted pilot."><link rel="stylesheet" href="style.css">
+<script defer src="product.js"></script><script defer src="app.js"></script></head><body>
+<header><div class="mast">
+<a class="brand" href="#overview"><img src="mark.svg" alt="" width="35" height="35">BoundTally</a>
+<nav aria-label="Primary"><a href="#overview">Overview</a><a href="#lab">Simulator</a><a href="#results">Research</a><a href="#check">Verify report</a><a href="#pilot">For teams</a></nav>
+<div class="tools"><a class="github" href="https://github.com/Rameshwor34/BoundTally" aria-label="GitHub repository"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.66 22.6c.58.11.79-.25.79-.56v-2.17c-3.24.7-3.92-1.39-3.92-1.39-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.79 1.2 1.79 1.2 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.3-5.29-1.29-5.29-5.74 0-1.27.45-2.3 1.2-3.12-.12-.3-.52-1.48.11-3.08 0 0 .98-.31 3.19 1.19a11.2 11.2 0 0 1 5.8 0c2.22-1.5 3.19-1.19 3.19-1.19.63 1.6.23 2.78.11 3.08.75.82 1.2 1.85 1.2 3.12 0 4.46-2.72 5.44-5.31 5.73.42.37.79 1.08.79 2.18v3.18c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>GitHub</a>
+<a class="cta dark" href="#install">Get started <span aria-hidden="true">↗</span></a>
+<button id="menu" aria-label="Toggle navigation" aria-expanded="false"><svg width="22" height="20" viewBox="0 0 22 20" aria-hidden="true"><path d="M1 5h20M1 14h20" stroke="currentColor" stroke-width="2"/></svg></button></div>
+</div></header>
+<main>
+<section id="overview">
+<div class="hero">
+<div class="intro">
+<small class="eyebrow"><i></i>AI AGENT SECURITY <span>/</span> ENTERPRISE PREVIEW</small>
+<h1>Give AI agents<br>a <em>loss limit.</em></h1>
+<p>Check every payment and file transfer before it runs. Keep total exposure within budget, even when some cost estimates are wrong.</p>
+<div class="actions"><a class="cta" href="#lab">Run the simulator <span aria-hidden="true">→</span></a><a class="cta outline" href="#pilot">Plan a pilot</a></div>
+<div class="fine"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 7h10v7H3zM5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.4" fill="none"/></svg> Runs in your browser with synthetic data.</div>
+</div>
+<div class="instrument" role="group" aria-label="Interactive budget example">
+<div class="instrumentTop"><span><svg viewBox="0 0 24 20" width="23" height="19" aria-hidden="true"><path d="M0 11h6l3-9 5 16 3-7h7" stroke="currentColor" stroke-width="2" fill="none"/></svg>Exposure monitor</span><span class="demoTag">SIMULATION</span></div>
+<div class="readout">
+<svg class="gauge" viewBox="0 0 400 201" aria-hidden="true">
+<defs><linearGradient id="arc"><stop stop-color="#35be9d"/><stop offset="1" stop-color="#c1fa88"/></linearGradient></defs>
+<g id="ticks"></g>
+<path class="rail" d="M36 183A164 164 0 0 1 364 183" pathLength="100"/>
+<path id="currentArc" d="M36 183A164 164 0 0 1 364 183" stroke="url(#arc)" pathLength="100" stroke-dasharray="62 100"/>
+<path id="proposedArc" d="M36 183A164 164 0 0 1 364 183" pathLength="100" stroke-dasharray="22 100" stroke-dashoffset="-63"/>
+<circle id="needle" cx="200" cy="183" r="7"/>
+</svg>
+<div class="digits"><small>PROJECTED EXPOSURE</small><output id="projected" for="offer">$8,500</output><span>of <b>$10,000</b> limit</span></div>
+</div>
+<div class="legend"><span><i></i>$6,200 committed</span><span><i></i>Proposed payment</span></div>
+<div class="sample">
+<label for="offer">Payment amount <output id="ticket" for="offer">$2,300</output></label>
+<input type="range" id="offer" min="100" max="6000" step="100" value="2300">
+<div id="decision" aria-live="polite"><strong id="signal">✓ Allow</strong><span id="reason">$1,500 would remain</span></div>
+</div>
+</div></div>
+<div class="partners"><small>WORKS WITH</small><span>Python</span><span><svg width="22" height="19" viewBox="0 0 22 19" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><rect x="1" y="6" width="12" height="7" rx="3.5"/><rect x="9" y="6" width="12" height="7" rx="3.5"/></svg>LangChain</span><span>LangGraph</span><span>PostgreSQL</span><span>OpenTelemetry</span><span>MCP</span></div>
+<div class="block">
+<small>01 / HOW IT WORKS</small>
+<h2>One budget across every agent.</h2>
+<p>Separate approvals can look safe while their combined cost exceeds the limit. BoundTally checks the running total at the tool boundary.</p>
+<div class="trio">
+<article><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 5h23l7 7v30H9ZM31 5v9h8M15 18h10M15 25h7m-7 7h7m4-2 4 4 6-9"/></svg><h3>Check the request</h3><p>Match the exact recipient, amount and invoice to operator-controlled records. Refuse an unrecognized change.</p></article>
+<article><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 36h38M10 30v-6h6v6m5 0V16h6v14m5 0V10h6v20M6 6h36"/></svg><h3>Reserve for mistakes</h3><p>Budget for the largest cost errors across the number of groups you choose. Reserve funds before dispatch.</p></article>
+<article><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m24 4 16 6v11q0 14-16 22Q8 35 8 21V10Zm-8 18 6 6 11-12"/></svg><h3>Keep an audit trail</h3><p>Review the outcome, reconcile uncertain operations and verify an exported report against a head you retained separately.</p></article>
+</div>
+<details class="boundary"><summary>When can loss exceed the limit?</summary><p>Every effect must go through the monitor, the maximum charges must cover real costs and the chosen number of wrong groups must hold. If those assumptions fail, the limit can be exceeded. The demo above uses full payment costs and one shared cap. Explore grouped errors and missing evidence in the <a href="#lab">simulator</a>.</p></details>
+</div>
+<div class="evidence">
+<div><small>02 / RESEARCH</small><h2>What does the control cost?</h2><p>On 16 clean AgentDojo banking tasks, the matched information-flow policies completed 7 each. Adding an exploratory recipient directory raised that to 12. The extra information matters.</p><a href="#results">Compare all policies →</a></div>
+<div class="figures"><div><strong>7 / 16</strong><span>Matched flow</span></div><div><strong>12 / 16</strong><span>Exploratory policy</span></div><p>Both recorded zero unwanted outcomes in 144 paired scripted cases. The spending cap alone recorded 91.</p></div>
+</div>
+<div class="block"><small>03 / DEPLOYMENT</small><h2>Evaluate it on your own terms.</h2>
+<div class="trio useful">
+<article><h3>Developers</h3><p>Run a sample policy, guard a Python function or connect a LangGraph tool node.</p><a href="#install">Install the SDK →</a></article>
+<article><h3>Security teams</h3><p>Inspect deployment boundaries, identity requirements, offline grants and recovery procedures.</p><a href="https://github.com/Rameshwor34/BoundTally/blob/main/docs/OPERATIONS.md">Review operations ↗</a></article>
+<article><h3>Risk owners</h3><p>Pick an evaluation scenario, set your own thresholds and export a pilot plan for review.</p><a href="#pilot">Build a pilot plan →</a></article>
+</div></div>
+</section>
+<section id="pilot" hidden>
+<small>ENTERPRISE PREVIEW / PILOT PLANNER</small>
+<h1>Design a controlled pilot.</h1>
+<p>Set limits for a synthetic evaluation. Download a review brief for engineering, security and risk owners. No account or customer data required.</p>
+<div class="grid plan">
+<form id="planner">
+<label for="case">Workflow</label>
+<select id="case"><option value="payments">Invoice payments</option><option value="files">File sharing</option></select>
+<label for="cap" id="capLabel">Daily loss limit (USD)</label>
+<input id="cap" type="number" min="1" max="100000000" value="10000" required>
+<label for="groups">Wrong groups covered <output id="groupValue">2</output></label>
+<input id="groups" type="range" min="0" max="5" value="2">
+<label for="portion">Preallocate for outages <output id="portionValue">20%</output></label>
+<input id="portion" type="range" min="0" max="100" step="5" value="20">
+<button type="submit">Download pilot brief ↓</button>
+</form>
+<article><small>PREVIEW / SYNTHETIC ONLY</small><h2 id="briefTitle">Invoice payments</h2>
+<div id="split" aria-hidden="true"></div><div class="row" id="shares"></div>
+<p id="allocation" role="status"></p>
+<h3>Acceptance checks</h3><ol id="checks"></ol>
+<p>Use this plan for evaluation. Configure the actual policy with a trusted catalog, separate open limits and approvals. This preview has no independent audit or managed service agreement.</p>
+<a href="https://github.com/Rameshwor34/BoundTally/blob/main/docs/PILOT.md">Open the evaluation guide ↗</a></article></div>
+<div class="block"><h2>Questions for procurement</h2>
+<details><summary>Where does data go?</summary><p>This site processes simulations and reports in the browser. The self-hosted controller stores operational data in PostgreSQL. Keep access tokens and source audit logs in your own protected environment.</p></details>
+<details><summary>What happens during an outage?</summary><p>A trusted gateway can use only unexpired grants already reserved by the controller. Without a matching grant it must refuse. Reconcile the ledger after reconnecting.</p></details>
+<details><summary>What is included in the license?</summary><p>The project is available under the <a href="LICENSE.txt">MIT license</a>. You operate and validate your deployment. The release includes no certification, support SLA or warranty.</p></details>
+<details><summary>How do we report an issue?</summary><p>Use <a href="https://github.com/Rameshwor34/BoundTally/security/advisories/new">private reporting</a> for sensitive issues. For feature requests use <a href="https://github.com/Rameshwor34/BoundTally/issues">public GitHub issues</a> with synthetic examples only.</p></details></div>
+</section>
+<div id="engine" hidden><p id="status" role="status"></p><button id="retry" hidden>Retry loading</button></div>
+<section id="lab" hidden>
 <small>DEALROOM BENCH &nbsp; / &nbsp; INTERACTIVE LAB</small>
-<h1>Can you break the limit?</h1>
+<h1>Simulate a loss limit.</h1>
 <p>Take control of a finance agent. See how much it can lose across 100 simulated acquisitions.</p>
 <div class="grid">
 <form id="controls">
@@ -87,12 +173,12 @@ python -m dealroom.bench.reviews</pre></section>
 <article><label for="file">Report file</label><input type="file" id="file" accept=".json"><label for="head">Trusted head (optional)</label><input id="head" placeholder="64 hexadecimal characters"><button disabled id="verify">Check report</button><pre id="answer" role="status"></pre></article>
 <p>Keep the original head separately to detect replacement or truncation. A valid report cannot establish that every real effect was logged or correctly priced.</p></section>
 <section id="install" hidden><small>QUICK START</small><h1>Run a local deal</h1>
-<p>Install the <a href="https://github.com/Rameshwor34/BoundTally/releases/tag/v0.6.0a1">alpha release</a> with Python 3.11 or later. Try the policy review in an empty directory.</p>
-<pre>python -m pip install "https://github.com/Rameshwor34/BoundTally/releases/download/v0.6.0a1/boundtally-0.6.0a1-py3-none-any.whl"
+<p>Install the <a href="https://github.com/Rameshwor34/BoundTally/releases/tag/v0.6.0a2">alpha release</a> with Python 3.11 or later. Try the policy review in an empty directory.</p>
+<pre>python -m pip install "https://github.com/Rameshwor34/BoundTally/releases/download/v0.6.0a2/boundtally-0.6.0a2-py3-none-any.whl"
 boundtally init
 boundtally inspect policy.toml
 boundtally conformance</pre>
-<h2>Run the pretend bank from source</h2>
+<button id="copyInstall">Copy install commands</button><p role="status" id="copied"></p><h2>Run the pretend bank from source</h2>
 <p>From the repository root, install the package and run the example.</p>
 <pre>python -m pip install -e .
 python examples/finance/demo.py</pre>
@@ -103,5 +189,5 @@ boundtally report --policy examples/finance/policy.toml --out report.json
 boundtally verify report.json</pre>
 <p>Protect the policy, ledger and evidence files from the agent. Use synthetic data for testing.</p></section>
 
-<footer>BoundTally &nbsp; / &nbsp; Research prototype · Synthetic deals · Runs locally · <a href="NOTICE.txt">Runtime credits</a> · <a href="https://github.com/Rameshwor34/BoundTally">GitHub</a></footer>
+<footer><strong>BoundTally</strong><span>Enterprise preview · Synthetic examples</span><a href="NOTICE.txt">Credits</a><a href="https://github.com/Rameshwor34/BoundTally/blob/main/SECURITY.md">Security</a><a href="https://github.com/Rameshwor34/BoundTally">GitHub ↗</a></footer>
 </main></body></html>

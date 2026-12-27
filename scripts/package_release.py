@@ -71,6 +71,8 @@ def bundle():
             "results/banking.json",
             "docs/BANKING.md",
             "docs/INTEGRATIONS.md",
+            "docs/PILOT.md",
+            "site/product.js",
             "src/boundtally/session.py",
             "src/boundtally/langchain.py",
             "src/boundtally/inspection.py",

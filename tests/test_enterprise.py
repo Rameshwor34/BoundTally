@@ -810,3 +810,50 @@ def test_provision_only_creates_once_and_redacts_dsn(database, tmp_path, capsys)
     s = a.snapshot(Identity(tenant, "admin", "admin"))
     assert s["revision"] == 1 and len(s["rules"]["catalog"]) == 2
     assert not s["operations"]
+
+
+def test_read_only_change_preview_bound_to_the_reviewed_snapshot(org, tmp_path):
+    a, u = org
+    admin = u("admin")
+    a.execute(u("submitter"), req(), lambda _: True)
+    original = a.snapshot(admin)
+    rules = policy()
+    rules.catalog.pop()
+    rules = rules.model_copy(update={"money_cents": Limits(daily=40, monthly_open=120, open_pct=100)})
+    with pytest.raises(Fault, match="permission"):
+        a.preview_policy(u("viewer"), 1, rules)
+    preview = a.preview_policy(admin, 1, rules)
+    assert preview["catalog"] == {"added": 0, "changed": 0, "removed": 1}
+    assert preview["before"][0]["remaining"] == 50
+    assert preview["after"][0]["remaining"] == -10
+    assert "payee1" not in json.dumps(preview)
+    assert a.snapshot(admin)["head"] == original["head"]
+    with pytest.raises(Fault, match="preview changed"):
+        a.activate(admin, 1, policy(), checkpoint=preview["checkpoint"])
+    assert a.snapshot(admin)["revision"] == 1
+    preview = a.preview_policy(admin, 1, rules)
+    a.execute(u("submitter"), req(2), lambda _: True)
+    with pytest.raises(Fault, match="preview changed"):
+        a.activate(admin, 1, rules, checkpoint=preview["checkpoint"])
+    latest = a.preview_policy(admin, 1, rules)
+    assert a.activate(admin, 1, rules, checkpoint=latest["checkpoint"]) == 2
+    assert a.snapshot(admin)["balances"] == latest["after"]
+
+
+def test_admin_preview_endpoint(org, tmp_path):
+    a, u = org
+    cfg = tmp_path / "access.json"
+    tenant = u("admin").tenant
+    member = dict(tenant=tenant, actor="test", role="admin", hashes=[hashlib.sha256(b"demo").hexdigest()])
+    cfg.write_text(json.dumps(dict(members=[member], adapters={tenant: dict(simulation=True)}, synthetic=True)))
+    with running_app(a, cfg) as client:
+        body = {"revision": 1, "rules": policy().model_dump()}
+        url = "/api/policy/preview"
+        assert client.post(url, json=body).status_code == 401
+        client.headers.update({"Authorization": "Bearer demo"})
+        assert client.post(url, json={"revision": 1}).status_code == 422
+        info = client.post(url, json=body).json()
+        assert len(info["after"]) == 6
+        assert client.get("/api/state").json()["seq"] == 0
+        assert client.post("/api/policy", json=body | {"checkpoint": info["checkpoint"]}).status_code == 200
+        assert client.post(url, json=body).status_code == 409

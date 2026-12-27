@@ -21,7 +21,7 @@ Eight pinned repository roots contain MIT licenses and CaMeL contains Apache 2.0
 
 ## Additional comparison with AgentShield-X
 
-The [scripted banking study](BANKING.md) uses the original [AdityaBelhekar/AgentShield](https://github.com/AdityaBelhekar/AgentShield/tree/b6be3827a19299efd944925c8f78e69a3bedf70d) harness. The comparable information-flow configuration ties. The directory result uses extra information and needs independent replication. The [policy inspector](INTEGRATIONS.md#grade-policies-in-ci) checks ten conditions in BoundTally policies. The affaan-m scanner covers a wider range of environment and configuration issues, so the banking results cannot establish a scanner ranking.
+The [scripted banking study](BANKING.md) uses the original [AdityaBelhekar/AgentShield](https://github.com/AdityaBelhekar/AgentShield/tree/b6be3827a19299efd944925c8f78e69a3bedf70d) harness. The comparable information-flow configuration ties. The directory result uses extra information and needs independent replication. The [policy inspector](INTEGRATIONS.md#grade-policies-in-ci) checks ten conditions in a single BoundTally policy and seventeen more when given a baseline. The affaan-m scanner covers a wider range of environment and configuration issues, so the banking results cannot establish a scanner ranking.
 
 ## Run the checks
 

@@ -27,7 +27,9 @@ def _guard(a: argparse.Namespace) -> int:
             return 2
         for stream in (sys.stdin, sys.stdout):
             stream.reconfigure(encoding="utf-8", errors="strict")
-        log = AuditLog(state / f"log-{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}.jsonl")
+        log = AuditLog(
+            state / f"log-{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}.jsonl", decisions_only=a.decisions_only
+        )
         if a.cmd == "http":
             from .http_gateway import serve
 
@@ -81,7 +83,10 @@ def main() -> int:
     template.add_argument("--out", type=Path, default=Path("policy.toml"))
     inspect = sub.add_parser("inspect", help="grade a policy without accessing any evidence files")
     inspect.add_argument("path", type=Path)
-    inspect.add_argument("--json", action="store_true")
+    inspection_format = inspect.add_mutually_exclusive_group()
+    inspection_format.add_argument("--json", action="store_true")
+    inspection_format.add_argument("--sarif", action="store_true", help="SARIF 2.1.0 with a relative workspace path")
+    inspect.add_argument("--baseline", type=Path, help="compare with a trusted previous policy")
     inspect.add_argument("--fail-on", choices=["high", "medium", "never"], default="high")
     pilot = sub.add_parser("pilot", help="first pilot: random work against a budget")
     pilot.add_argument("--episodes", type=int, default=100)
@@ -124,6 +129,7 @@ def main() -> int:
         if name == "http":
             g.add_argument("--port", type=int, default=8787)
         if name in ("gateway", "http"):
+            g.add_argument("--decisions-only", action="store_true", help="omit arguments and tool names in new logs")
             g.add_argument("command", nargs=argparse.REMAINDER)
     pair = sub.add_parser("test", help="compare clean and injected sandbox effects")
     pair.add_argument("--seed", type=int, default=0)

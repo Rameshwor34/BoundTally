@@ -3,7 +3,7 @@
 Use Python 3.11+ in a fresh virtual environment. The base wheel has no runtime dependencies. For LangChain, LangGraph and the OpenTelemetry API, install the extra from the tagged release.
 
 ```sh
-python -m pip install "boundtally[integrations] @ https://github.com/Rameshwor34/BoundTally/releases/download/v0.6.0a1/boundtally-0.6.0a1-py3-none-any.whl"
+python -m pip install "boundtally[integrations] @ https://github.com/Rameshwor34/BoundTally/releases/download/v0.6.0a2/boundtally-0.6.0a2-py3-none-any.whl"
 boundtally init
 boundtally inspect policy.toml
 boundtally check-policy policy.toml
@@ -56,13 +56,52 @@ For optional traces supply `tracer=trace.get_tracer("my-service")` from `opentel
 ## Grade policies in CI
 
 ```yaml
-- uses: Rameshwor34/BoundTally@v0.6.0a1
+- uses: Rameshwor34/BoundTally@v0.6.0a2
   with:
     policy: policy.toml
     fail-on: medium
 ```
 
-Run after checkout and Python setup. Pin the action to a reviewed commit in protected deployments. It runs the six synthetic conformance checks and optionally grades one workspace TOML file, capped at 1 MiB. The CLI equivalent is `boundtally inspect policy.toml --json --fail-on medium`. Grade A means no findings, B means informational findings, C means medium severity and D means high severity. A grade describes these ten checks only. The default high threshold returns status 1 on D. Medium fails on C or D. Never reports without failing on findings. Invalid input returns 2 at every threshold. Inspection skips evidence access. Run `check-policy` separately in a trusted environment to check CSV headers.
+Run after checkout and Python setup. Pin the action to a reviewed commit in protected deployments. It runs the six synthetic conformance checks and optionally grades one workspace TOML file, capped at 1 MiB. The CLI equivalent is `boundtally inspect policy.toml --json --fail-on medium`. Grade A means no findings, B means informational findings, C means medium severity and D means high severity. A grade describes the ten single-policy checks and, when supplied, seventeen comparisons with the previous configuration. The default high threshold returns status 1 on D. Medium fails on C or D. Never reports without failing on findings. Invalid input returns 2 at every threshold. Inspection skips evidence access. Run `check-policy` separately in a trusted environment to check CSV headers.
+
+## Review a policy change
+
+Supply a trusted baseline from the existing deployment or protected base branch. In the GitHub action, use `baseline: policies/approved.toml` alongside `policy`. The optional output `steps.<id>.outputs.sarif` is a temporary runner file. A repository owner can opt in to [GitHub code scanning](https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support). The action requests no upload permissions and sends no reports externally.
+
+```sh
+boundtally inspect proposed.toml --baseline approved.toml --json
+boundtally inspect proposed.toml --baseline approved.toml --sarif > review.sarif
+```
+
+The comparison flags wider budgets, lower error coverage, weaker windows, removed checks, changed evidence owners, more permissive identifiers, new tool inputs and other changes in the [rule catalog](../src/boundtally/inspection.py). Findings remain file-wide. JSON contains codes, counts and advice. SARIF 2.1.0 additionally includes the workspace-relative policy filename. Run it inside the checkout and treat that path as public before sharing. An identical baseline still reports current findings. This does not compare the actual evidence contents or certify that either policy is safe.
+
+## Bind a Python handler to an approved action
+
+Use the generated policy with a fresh state directory. The trusted host supplies the exact grant before passing a wrapped callable to the agent.
+
+```python
+from boundtally import AuditLog, ToolCall
+from boundtally.policy import load
+from boundtally.session import SessionGuard
+
+audit = AuditLog(decisions_only=True)
+policy = load("policy.toml", "example.db", audit)
+guard = SessionGuard(
+    policy.kernel,
+    effects={"pay"},
+    authorized_calls=[ToolCall("pay", {"account": "DEMO-1", "amount": 500})],
+)
+
+@guard.tool("pay")
+def pay(account, amount):
+    return "simulated"
+
+print(pay("DEMO-1", 500))
+```
+
+The wrapper works with named parameters, including defaults, for sync and async functions. Use JSON data only. A refusal raises `boundtally.session.Refused` before dispatch. Repeating the call or changing a value is refused. An empty grant list denies all effects. Omitting the parameter disables this additional check. A failed dispatch consumes its grant. A guard is local to one task and process. Recreating a guard from old approvals can restore spent rights. Use the enterprise controller for durable business references, coordination and uncertain outcomes.
+
+For local HTTP or stdio logs pass `--decisions-only` before the server command. This removes argument values, tool names, free-text details and error strings from new entries before hashing. Existing files, private ledgers, external framework logs and underlying tool output are unaffected. The tradeoff is reduced forensic detail.
 
 ## Upgrade the original AgentShield preview
 

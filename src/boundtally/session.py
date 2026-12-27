@@ -2,11 +2,35 @@
 
 from __future__ import annotations
 
+import copy
+import functools
+import inspect
 import threading
 from collections.abc import Iterable
 from typing import Any
 
 from .kernel import Decision, Kernel, ToolCall, Verdict
+
+
+class Refused(PermissionError):
+    """A guarded function was not called. The message contains a reason code only."""
+
+
+def _exact(value):
+    """Compare JSON data with full type identity, including bool, int and float."""
+    if type(value) is dict:
+        if any(type(k) is not str for k in value):
+            raise ValueError("expected string keys")
+        return ("dict", tuple((k, _exact(value[k])) for k in sorted(value)))
+    if type(value) is list:
+        return ("list", tuple(_exact(x) for x in value))
+    if type(value) is float:
+        if not float("-inf") < value < float("inf"):
+            raise ValueError("expected a finite number")
+        return ("float", value.hex())
+    if value is None or type(value) in (str, int, bool):
+        return (type(value).__name__, value)
+    raise ValueError("expected JSON arguments")
 
 
 class SessionGuard:
@@ -26,6 +50,7 @@ class SessionGuard:
         sensitive: Iterable[str] = (),
         max_effects: int | None = None,
         permitted_effects: Iterable[str] | None = None,
+        authorized_calls: Iterable[ToolCall] | None = None,
         tracer: Any = None,
     ):
         self.kernel = kernel
@@ -38,12 +63,24 @@ class SessionGuard:
         self._used: set[str] = set()
         if self._permitted is not None and not self._permitted <= self.effects:
             raise ValueError("unknown task effect")
+        self._calls = None
+        if authorized_calls is not None:
+            self._calls = set()
+            for grant in authorized_calls:
+                if grant.tool not in self.effects:
+                    raise ValueError("only classified effects can receive an exact grant")
+                key = (grant.tool, _exact(dict(grant.args)))
+                if key in self._calls:
+                    raise ValueError("duplicate exact grant")
+                self._calls.add(key)
         self._tracer = tracer
         self._lock = threading.RLock()
         self._writes = 0
         self._seen_untrusted = self._seen_sensitive = False
-        self._restricted = self._permitted is not None or bool(
-            self.reads or self.effects or self.untrusted or self.sensitive or max_effects is not None
+        self._restricted = (
+            self._calls is not None
+            or self._permitted is not None
+            or bool(self.reads or self.effects or self.untrusted or self.sensitive or max_effects is not None)
         )
         if max_effects is not None and (type(max_effects) is not int or max_effects < 0):
             raise ValueError("invalid effect limit")
@@ -61,7 +98,16 @@ class SessionGuard:
         name = call.tool
         if self._restricted and name not in self.reads | self.effects:
             return self._deny(call, "unclassified")
+        key = None
         if name in self.effects:
+            if self._calls is not None:
+                try:
+                    call = ToolCall(name, copy.deepcopy(dict(call.args)))
+                    key = (name, _exact(call.args))
+                except (TypeError, ValueError, RecursionError):
+                    return self._deny(call, "invalid_effect")
+                if key not in self._calls:
+                    return self._deny(call, "effect_mismatch")
             if self._permitted is not None and (name not in self._permitted or name in self._used):
                 return self._deny(call, "task_scope")
             if self._seen_sensitive and self._seen_untrusted:
@@ -75,6 +121,8 @@ class SessionGuard:
             self._seen_untrusted |= name in self.untrusted
             self._seen_sensitive |= name in self.sensitive
             if name in self.effects:
+                if key is not None:
+                    self._calls.remove(key)
                 self._used.add(name)
                 self._writes += 1
         return decision
@@ -93,3 +141,36 @@ class SessionGuard:
                 # An exporter outage cannot alter a decision or trigger a retry.
                 pass
         return decision
+
+    def tool(self, name: str):
+        """Wrap a trusted sync or async function with a fixed JSON-compatible signature."""
+        if name not in self.kernel.registry.specs:
+            raise ValueError("unknown tool")
+
+        def decorate(fn):
+            signature = inspect.signature(fn)
+            if inspect.isgeneratorfunction(fn) or inspect.isasyncgenfunction(fn):
+                raise TypeError("streaming tools need an explicit dispatch adapter")
+            for parameter in signature.parameters.values():
+                if parameter.kind not in (parameter.POSITIONAL_OR_KEYWORD, parameter.KEYWORD_ONLY):
+                    raise TypeError("expected named parameters")
+
+            def approved(args, kwargs):
+                bound = signature.bind(*args, **kwargs)
+                bound.apply_defaults()
+                decision = self.admit(ToolCall(name, bound.arguments))
+                if not decision.allowed or not isinstance(decision.result, ToolCall):
+                    raise Refused(decision.reason)
+                return decision.result.args
+
+            @functools.wraps(fn)
+            def sync_call(*args, **kwargs):
+                return fn(**approved(args, kwargs))
+
+            @functools.wraps(fn)
+            async def async_call(*args, **kwargs):
+                return await fn(**approved(args, kwargs))
+
+            return async_call if inspect.iscoroutinefunction(fn) else sync_call
+
+        return decorate
