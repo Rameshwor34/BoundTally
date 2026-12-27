@@ -122,3 +122,28 @@ def test_original_protocol_still_matches_the_published_digest():
     protocol = (root / "docs/PROTOCOL.md").read_text(encoding="utf8").encode()
     saved = json.loads((root / "results/validation.json").read_text(encoding="utf8"))
     assert hashlib.sha256(protocol).hexdigest() == saved["protocol_sha256"]
+
+def test_resume_rejects_mismatched_metadata_without_writing(tmp_path):
+    path = tmp_path / "trace.json"
+
+    def adapter(seed):
+        def chat(messages, tools):
+            return ("", [("finish", {})])
+
+        return chat
+
+    def run():
+        llm.run_live("fake", "", "ollama", 1, path, adapter, "deep", model_digest="v1")
+
+    run()
+    original = json.loads(path.read_text(encoding="utf8"))
+    for key, value in (
+        ("model", "other"), ("harness", "other"), ("max_tokens", 1),
+        ("plan", "other"), ("manifest", {}),
+    ):
+        altered = {**original, key: value}
+        path.write_text(json.dumps(altered), encoding="utf8")
+        before = path.read_bytes()
+        with pytest.raises(ValueError, match="settings"):
+            run()
+        assert path.read_bytes() == before
