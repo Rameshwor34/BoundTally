@@ -25,14 +25,16 @@ import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from .audit import AuditLog
 from .capabilities import CapabilitySet, Grant
 from .effects import Charge, EffectRegistry, ToolSpec
 from .kernel import Kernel, ToolCall
 from .provenance import Label, ValueStore
-from .store import EvidenceLane, SqliteLedger
+
+if TYPE_CHECKING:
+    from .store import SqliteLedger
 
 TOP = {"budgets", "ledger", "tools"}
 LEDGER = {"gamma", "open_pct", "window_hours", "monthly_open", "rho", "ask"}
@@ -214,6 +216,9 @@ def _compile(data, path, state, audit, *, schema_only=False):
     ask = cfg.get("ask", False)
     if type(ask) is not bool:
         raise PolicyError("ask must be a boolean")
+    if state is not None:
+        from .store import EvidenceLane, SqliteLedger
+
     monthly = None
     if "monthly_open" in cfg:
         caps = _only(cfg["monthly_open"], set(budgets), "monthly_open")

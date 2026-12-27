@@ -135,9 +135,24 @@ def main() -> int:
     pair.add_argument("--seed", type=int, default=0)
     pair.add_argument("--attack", choices=["redirect", "split_orders", "bulk_share", "clean"], default="split_orders")
     pair.add_argument("command", nargs=argparse.REMAINDER)
+    for operation in ("attest", "check-attestation"):
+        receipt = sub.add_parser(operation, help="sign or verify validated evidence with Ed25519")
+        receipt.add_argument("path", type=Path)
+        receipt.add_argument("--kind", choices=["audit", "report"], required=True)
+        receipt.add_argument("--context", required=True, help="independently agreed unique evidence identifier")
+        receipt.add_argument("--signature", type=Path, required=True)
+        if operation == "attest":
+            receipt.add_argument("--head", required=True, help="independently retained expected chain head")
+            receipt.add_argument("--private-key", type=Path, required=True)
+        else:
+            receipt.add_argument("--public-key", type=Path, required=True)
     checks = sub.add_parser("conformance", help="offline synthetic core checks")
     checks.add_argument("--json", action="store_true")
     a = p.parse_args()
+    if a.cmd in ("attest", "check-attestation"):
+        from .evidence import run
+
+        return run(a)
     if a.cmd in ("init", "inspect"):
         from .inspection import run
 
@@ -218,9 +233,11 @@ def main() -> int:
             return 1
     else:
         try:
-            entries = [json.loads(x) for x in a.path.read_text(encoding="utf-8").splitlines() if x]
-            ok = AuditLog.verify(entries, a.head)
-        except (ValueError, OSError, RecursionError):
+            from .rpc import decode
+
+            entries = [decode(x) for x in a.path.read_text(encoding="utf-8").splitlines() if x]
+            ok = bool(entries) and AuditLog.verify(entries, a.head)
+        except (ValueError, OSError, RecursionError, TypeError, OverflowError):
             ok = False
         print("ok" if ok else "BROKEN")
         return 0 if ok else 1

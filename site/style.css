@@ -239,3 +239,25 @@ footer strong{color:var(--ink);font-size:17px}
   .intro p{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.reviewGrid{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:start}
+.reviewGrid form,.reviewGrid article{min-width:0}
+.reviewGrid article h2{margin-top:15px;font-size:24px}
+.reviewGrid textarea{display:block;resize:vertical;border:1px solid #adc4b9;width:100%;font:14px/1.56 Consolas,monospace;background:#f6faf7;color:#163a30;padding:15px;border-radius:9px;min-height:310px;tab-size:2}
+#samplePolicy{background:transparent;color:#075840;border:1px solid #a0b8b0;width:auto;padding:8px 14px;margin:0;font-size:14px}
+#policyResult{margin:18px 0}
+.reviewHead{display:flex;gap:16px;align-items:center}
+.reviewHead h2{margin:0!important}
+.grade{background:#d7f2e2;color:#00533f;border-radius:12px;display:grid;place-items:center;font-size:34px;width:58px;height:58px}
+.grade-D{background:#ffe5da;color:#992c14}
+.grade-C{background:#fff0d4;color:#734a00}
+.issue{padding:13px 0;border-bottom:1px solid var(--rule)}
+.issue p{margin:5px 0}
+#sizes,#throughput{margin:24px 0}
+#sizes .row,#throughput .row{margin:17px 0 7px;gap:4px}
+#sizes strong,#throughput strong{font:600 15px/1.5 Consolas,monospace;letter-spacing:0}
+#sizes meter,#throughput meter{height:15px}
+#performance p,#packages p{max-width:94ch}
+@media(max-width:1030px){nav{gap:12px}nav a{font-size:13px}}
+@media(max-width:900px){.reviewGrid{grid-template-columns:minmax(0,1fr)}nav a{font-size:16px}}
+@media(max-width:600px){.reviewGrid textarea{font-size:13px}.reviewGrid .row{gap:12px}#sizes .row,#throughput .row{flex-direction:column;align-items:start}}

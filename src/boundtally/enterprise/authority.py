@@ -271,6 +271,71 @@ class Authority:
 
         return self.change(who, "dispatch", finish)
 
+    def execute_batch(self, who, requests, dispatch):
+        """Admit the entire ordered batch before one adapter call. Outcomes can differ per item."""
+        who.require("gateway", "submitter")
+        batch = tuple(requests)
+        if not 1 <= len(batch) <= 25:
+            raise Fault("expected 1 to 25 operations", 422)
+        keys = tuple(r.operation for r in batch)
+        if len(set(keys)) != len(keys):
+            raise Fault("duplicate batch operation", 422)
+        batch_id = digest([who.tenant, who.actor, [r.model_dump() for r in batch]])
+
+        def result(s, replayed):
+            return dict(batch=batch_id, replayed=replayed, statuses={k: s["ops"][k]["status"] for k in keys})
+
+        def start(s, now):
+            ops = s["ops"]
+            if any(k in ops for k in keys):
+                if not all(
+                    k in ops and ops[k]["actor"] == who.actor and ops[k].get("batch") == batch_id for k in keys
+                ):
+                    raise Fault("batch contains a conflicting operation")
+                return result(s, True), dict(batch=batch_id, retry=True)
+            known_questions = set(s["questions"])
+            for position, req in enumerate(batch, 1):
+                if admit(s, req, now, who.actor) != "dispatching":
+                    # Keep the reviewer question, but no part of this proposal is reserved.
+                    for key in keys[: position - 1]:
+                        del ops[key]
+                    question_key, = s["questions"].keys() - known_questions
+                    question = s["questions"][question_key]
+                    question.update(batch=batch_id, position=position, size=len(batch))
+                    return (
+                        dict(batch=batch_id, replayed=False, statuses={}, review_at=position),
+                        dict(batch=batch_id, review_at=position),
+                    )
+                ops[req.operation]["batch"] = batch_id
+            return result(s, False), dict(batch=batch_id, charges={k: ops[k] for k in keys})
+
+        first = self.change(who, "admit_batch", start)
+        if first["replayed"] or "review_at" in first:
+            return first
+        confirmed = set()
+        try:
+            # The remote adapter receives one committed group, never a sequence of
+            # independently dispatched requests. Uncertain effects stay charged.
+            response = dispatch(batch_id, batch)
+            if (
+                type(response) is dict
+                and response.keys() == set(keys)
+                and all(type(v) is bool for v in response.values())
+            ):
+                confirmed = {k for k in keys if response[k]}
+        except Exception:
+            pass
+
+        def finish(s, now):
+            for key in keys:
+                op = s["ops"][key]
+                if op["status"] == "dispatching":
+                    op.update(status="confirmed" if key in confirmed else "unknown", at=now)
+            final = result(s, False)
+            return final, dict(batch=batch_id, statuses=final["statuses"])
+
+        return self.change(who, "dispatch_batch", finish)
+
     def reconcile(self, who, key, occurred, reference):
         who.require("reconciler")
 

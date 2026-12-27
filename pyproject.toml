@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "boundtally"
-version = "0.6.0a2"
+version = "0.6.0a3"
 description = "Risk-bounded capability enforcement for LLM agents: a cumulative-loss bound that holds even when some prices are wrong."
 readme = "README.md"
 license = "MIT"
@@ -19,6 +19,7 @@ Documentation = "https://github.com/Rameshwor34/BoundTally#readme"
 Issues = "https://github.com/Rameshwor34/BoundTally/issues"
 
 [project.optional-dependencies]
+signing = ["cryptography>=44"]
 enterprise = [
     "psycopg[binary]>=3.2,<4",
     "psycopg-pool>=3.2.4,<4",

@@ -100,24 +100,29 @@ def authenticate(value, config):
     raise Fault("invalid credential", 401)
 
 
-def connector(cfg, who):
+def connector(cfg, who, *, batch=False):
     """The tenant's trusted adapter must durably deduplicate operation and reference."""
     endpoint = cfg.get("adapters", {}).get(who.tenant)
     if not endpoint:
         raise Fault("adapter not configured", 503)
     if endpoint.get("simulation") is True and cfg.get("synthetic") is True:
+        if batch:
+            return lambda batch_id, requests: {r.operation: True for r in requests}
         return lambda req: True
-    if not endpoint.get("url", "").startswith("https://"):
+    url = endpoint.get("batch_url" if batch else "url")
+    if not url:
+        raise Fault("adapter does not support batch dispatch", 503)
+    if not url.startswith("https://"):
         raise Fault("HTTPS required", 503)
 
-    def call(req):
+    def post(key, payload):
         with (
             httpx.Client(timeout=8, trust_env=False, follow_redirects=False) as client,
             client.stream(
                 "POST",
-                endpoint["url"],
-                json=req.model_dump(),
-                headers={"Authorization": "Bearer " + endpoint["token"], "Idempotency-Key": req.operation},
+                url,
+                json=payload,
+                headers={"Authorization": "Bearer " + endpoint["token"], "Idempotency-Key": key},
             ) as resp,
         ):
             if resp.status_code != 200:
@@ -128,7 +133,20 @@ def connector(cfg, who):
                 if len(buf) > 65536:
                     return False
             result = decode(buf)
-            return result.get("confirmed") is True and result.get("operation") == req.operation
+            return result if type(result) is dict else {}
+
+    def call(req):
+        result = post(req.operation, req.model_dump())
+        return bool(result) and result.get("confirmed") is True and result.get("operation") == req.operation
+
+    if batch:
+        def group(batch_id, requests):
+            data = dict(batch=batch_id, requests=[r.model_dump() for r in requests])
+            result = post(batch_id, data)
+            if not result or result.get("batch") != batch_id:
+                return None
+            return result.get("confirmed")
+        return group
 
     return call
 
@@ -289,6 +307,12 @@ def create_app(authority, config_path, origin):
         who = request.state.who
         who.require("gateway", "submitter")
         return authority.execute(who, body, connector(request.state.cfg, who))
+
+    @app.post("/api/execute/batch")
+    def execute_batch(request: WebRequest, body: list[Request]):
+        who = request.state.who
+        who.require("gateway", "submitter")
+        return authority.execute_batch(who, body, connector(request.state.cfg, who, batch=True))
 
     @app.post("/mcp")
     def rpc(request: WebRequest):

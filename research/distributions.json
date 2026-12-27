@@ -1,0 +1,425 @@
+{
+  "schema": 1,
+  "targets": {
+    "agentshield_x": [
+      {
+        "project": "agentshield_x",
+        "sha256": "3dc8c7a63403e0ede19ba25ae9e4c67f3ba4b11ab4260614923c707c2f0a8b1a",
+        "url": "https://files.pythonhosted.org/packages/95/00/89e39fa03efce76bb55a970a7f0c3a95785992f37e834c03ca4ce69ac8a8/agentshield_x-0.3.0-py3-none-any.whl",
+        "version": "0.3.0"
+      },
+      {
+        "project": "annotated_types",
+        "sha256": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0",
+        "url": "https://files.pythonhosted.org/packages/99/91/8acff4f5e50511b911bbccb72b8628a49c68ce14148cd9f6431094859a90/annotated_types-0.8.0-py3-none-any.whl",
+        "version": "0.8.0"
+      },
+      {
+        "project": "pydantic",
+        "sha256": "653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc",
+        "url": "https://files.pythonhosted.org/packages/8a/8c/824a686c4ba815ddb0722f9e66272088bccd4e1ae1d2f7015375e4a4fc7f/pydantic-2.14.4-py3-none-any.whl",
+        "version": "2.14.4"
+      },
+      {
+        "project": "pydantic_core",
+        "sha256": "baa107902f8e38011a5f79836d905eb6bfaac1d4b0bd09fc86509b711d0b09c8",
+        "url": "https://files.pythonhosted.org/packages/65/9d/666343e8bf3c1540f82e3a7bd1d3a844746e6827889c9b0a68561795e933/pydantic_core-2.50.5-cp312-cp312-win_amd64.whl",
+        "version": "2.50.5"
+      },
+      {
+        "project": "pyyaml",
+        "sha256": "f570b8a68c24563f835c398a63114daabc93edac6d96500018bf944ebe6b3e17",
+        "url": "https://files.pythonhosted.org/packages/53/e8/1f393fa258c0f26d284e8d511b928106754871d2b62a1bb3365aaf220540/pyyaml-6.0.5-cp312-cp312-win_amd64.whl",
+        "version": "6.0.5"
+      },
+      {
+        "project": "typing_extensions",
+        "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+        "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+        "version": "4.16.0"
+      },
+      {
+        "project": "typing_inspection",
+        "sha256": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39",
+        "url": "https://files.pythonhosted.org/packages/de/0c/ea2544850a7c135e15033a5c7a8e7211136184b7ae63e2239d557c2b3019/typing_inspection-0.4.5-py3-none-any.whl",
+        "version": "0.4.5"
+      }
+    ],
+    "boundtally": [
+      {
+        "project": "boundtally",
+        "sha256": "5e5d64d414852c14dd981785331940e0b4a55a246566c4e6a890b16bac89a4f0",
+        "url": "https://github.com/Rameshwor34/BoundTally/releases/download/v0.6.0a2/boundtally-0.6.0a2-py3-none-any.whl",
+        "version": "0.6.0a2"
+      }
+    ],
+    "ecc-agentshield": [
+      {
+        "project": "@anthropic-ai/sdk",
+        "sha512": "78cc8320f4596edd4208b12b4428b77b1940bcd901b517be916e6fbc9c9e7fddcf98daff725b2d6201e1b6f9a4c4df369e52a0cf218f0b21b1ae6d0943564876",
+        "url": "https://registry.npmjs.org/@anthropic-ai/sdk/-/sdk-0.39.0.tgz",
+        "version": "0.39.0"
+      },
+      {
+        "project": "@isaacs/cliui",
+        "sha512": "0289099b8b6e0478a5953f85a4cb7143ad27f0e6f25c16adabb8c3dbf240f5dc5b0c3a242909bc28c86de626c6ccb554f4824320a2b84cf2a0307118327de532",
+        "url": "https://registry.npmjs.org/@isaacs/cliui/-/cliui-9.0.0.tgz",
+        "version": "9.0.0"
+      },
+      {
+        "project": "@types/node",
+        "sha512": "191697431ea319f2fcb0a7da2030fa3aea5b20706bf63bfb2676a697db41ee5e2fd3af0f00e5ea7dcba330ca393e16c8b3a8204755ce0c42ea6a14f647cbf47e",
+        "url": "https://registry.npmjs.org/@types/node/-/node-18.19.130.tgz",
+        "version": "18.19.130"
+      },
+      {
+        "project": "@types/node-fetch",
+        "sha512": "406a51569cd2694b37d0905218f8ce83852f7aedfce1eadb1c1a13d7378e36fc827f043122452c84b00ea8dfe4f448c6be23d19964d37ba687daac9258a4d54b",
+        "url": "https://registry.npmjs.org/@types/node-fetch/-/node-fetch-2.6.13.tgz",
+        "version": "2.6.13"
+      },
+      {
+        "project": "abort-controller",
+        "sha512": "87c950f2d69c6589d1def3504e089b8feb4e0c7239ffe974e80bb63dcae2bff1a67add1e6a3e13c161f8d6c3bdc271c3890b048f5f6ad1daf375675e007b707a",
+        "url": "https://registry.npmjs.org/abort-controller/-/abort-controller-3.0.0.tgz",
+        "version": "3.0.0"
+      },
+      {
+        "project": "agentkeepalive",
+        "sha512": "9236bc8fb3e39a770e36a693b01f1f43ec04da6494d8327d0f85caa09e4f15621d44c6ba48b48dd5f7f898eaf88c26df452b3147891e222c92254d0df53e6121",
+        "url": "https://registry.npmjs.org/agentkeepalive/-/agentkeepalive-4.6.0.tgz",
+        "version": "4.6.0"
+      },
+      {
+        "project": "asynckit",
+        "sha512": "39e8bd387e2d461d18a94dc6c615fbf5d33f9b0560bdb64969235a464f9bb21923d12e5c7c772061a92b7818eb1f06ad5ca6f3f88a087582f1aca8a6d8c8d6d1",
+        "url": "https://registry.npmjs.org/asynckit/-/asynckit-0.4.0.tgz",
+        "version": "0.4.0"
+      },
+      {
+        "project": "balanced-match",
+        "sha512": "04bae011c453c17da8ea01b118e08dc8cbc64a9df96287ee633c3d87520c4d198aaadb40659554ebb6dd6fd3ebdaf50703cfa3de2dad25f8cee82ebee26c864c",
+        "url": "https://registry.npmjs.org/balanced-match/-/balanced-match-4.0.4.tgz",
+        "version": "4.0.4"
+      },
+      {
+        "project": "brace-expansion",
+        "sha512": "e6510543e974c9cc329d191cedff429f2df63dedad981bc4d86eeab655d1f9b168dbbd23f4dd2fe69503b89403cdbcc53f05631048a3b3bd0531e027bf86ec4b",
+        "url": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.6.tgz",
+        "version": "5.1.6"
+      },
+      {
+        "project": "call-bind-apply-helpers",
+        "sha512": "4a9d5a6e52748af0e44b38dc68977112e9cde7f5ef92c149dac30115fabac74af285057fd9bfcac057b6d5c329987b4f3928a3f0af7dff049fa04b9339b9ae31",
+        "url": "https://registry.npmjs.org/call-bind-apply-helpers/-/call-bind-apply-helpers-1.0.2.tgz",
+        "version": "1.0.2"
+      },
+      {
+        "project": "chalk",
+        "sha512": "ecdcc12f4acde9f3145be7fb03a228e21e34a90946fb11a6b4cc5f6e71ff2bb4c0b6df094165502beea0d145ca31e549a3257912490db04ad0f29543ddb2c76c",
+        "url": "https://registry.npmjs.org/chalk/-/chalk-5.6.2.tgz",
+        "version": "5.6.2"
+      },
+      {
+        "project": "combined-stream",
+        "sha512": "1503783117ee25e1dfedc05b04c2455e12920eafb690002b06599106f72f144e410751d9297b5214048385d973f73398c3187c943767be630e7bffb971da0476",
+        "url": "https://registry.npmjs.org/combined-stream/-/combined-stream-1.0.8.tgz",
+        "version": "1.0.8"
+      },
+      {
+        "project": "commander",
+        "sha512": "feb15e0a934941b852663195c0ef51155df13ea6e71114bc326210cc2b43ff397a82926e57f6cc2ee37dda81b717b77ca031071d1aee8d25cd52bf1fa639ed2b",
+        "url": "https://registry.npmjs.org/commander/-/commander-13.1.0.tgz",
+        "version": "13.1.0"
+      },
+      {
+        "project": "cross-spawn",
+        "sha512": "f013cadabfac2960bcb038a74702f0ac532ada55d3041c33618101f4b882ce77ccbab3a2e053af41f96add738b186f873dd3125697be93fb3debe02d0c43a03e",
+        "url": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz",
+        "version": "7.1.2"
+      },
+      {
+        "project": "delayed-stream",
+        "sha512": "672483ecd7fdd5a2c1d11c4be0a1ab28705797b11db350c098475ca156b05e72c3ed20e1a4d82db88236680920edaed04b8d63c4f499d7ba7855d1a730793731",
+        "url": "https://registry.npmjs.org/delayed-stream/-/delayed-stream-1.0.0.tgz",
+        "version": "1.0.0"
+      },
+      {
+        "project": "dunder-proto",
+        "sha512": "28837f9c3241411717c3430b561644f62407986ebca80548060f42aa65188e64088608a3f54e4c16faea9142f915bb72cb366e39e3add3375e45ee1463b72df8",
+        "url": "https://registry.npmjs.org/dunder-proto/-/dunder-proto-1.0.1.tgz",
+        "version": "1.0.1"
+      },
+      {
+        "project": "ecc-agentshield",
+        "sha512": "9697871bde83b449fba1fabb222cafab6f698903b03daada89939d0c1db4ea2e197822f8ca3c13eb1379052188e3284210037478ed1ff45f61c472c1b91a9ffe",
+        "url": "https://registry.npmjs.org/ecc-agentshield/-/ecc-agentshield-1.6.0.tgz",
+        "version": "1.6.0"
+      },
+      {
+        "project": "es-define-property",
+        "sha512": "7b79d17e07d4678acd18bdb7da05205f4e90372c9ecf4e0a76316b17e2d34683979ab3a014a0e0e0109db235bc1274faf5ea9d606991a49c223d560dac2696de",
+        "url": "https://registry.npmjs.org/es-define-property/-/es-define-property-1.0.1.tgz",
+        "version": "1.0.1"
+      },
+      {
+        "project": "es-errors",
+        "sha512": "65fe47d8ac6ddb18d3bdb26f3f66562c4202c40ea3fa1026333225ca9cb8c5c060d6f2959f1f3d5b2d066d2fa47f9730095145cdd0858765d20853542d2e9cb3",
+        "url": "https://registry.npmjs.org/es-errors/-/es-errors-1.3.0.tgz",
+        "version": "1.3.0"
+      },
+      {
+        "project": "es-object-atoms",
+        "sha512": "1d6701a0de8d8a57aab52c9d2b616a1db4bf2e80ddda9aab9d01cbc89cc18f890ea7f932d8c58c37af78c4e7e42bcfd29d4b16d831fb11fc9597274a0ac9b567",
+        "url": "https://registry.npmjs.org/es-object-atoms/-/es-object-atoms-1.1.2.tgz",
+        "version": "1.1.2"
+      },
+      {
+        "project": "es-set-tostringtag",
+        "sha512": "8fabd6cdfac655fc97c607be3b4c79b21e9cbf10288346bfe1175dd8adfacc2315e5e27effeb4e0278113bc70e0cc3566d545d5659866502f6612df247c6c850",
+        "url": "https://registry.npmjs.org/es-set-tostringtag/-/es-set-tostringtag-2.1.0.tgz",
+        "version": "2.1.0"
+      },
+      {
+        "project": "event-target-shim",
+        "sha512": "8bfd976e74b3feec51094ebe35d54980a5834cce36efe32a61b910cc3df6d43b8240952a3ae24a200d08336f96db1b581dd28e999e1d47a7c4c6c7784972fe59",
+        "url": "https://registry.npmjs.org/event-target-shim/-/event-target-shim-5.0.1.tgz",
+        "version": "5.0.1"
+      },
+      {
+        "project": "foreground-child",
+        "sha512": "8085e32aab45b96120cc544903d58241e4892d90e380950e302333c6dbc5abfdfb2a88ccd41146b9faac0b2d2be2a4909982ec65831ec91ab321638cba9d37b3",
+        "url": "https://registry.npmjs.org/foreground-child/-/foreground-child-3.3.1.tgz",
+        "version": "3.3.1"
+      },
+      {
+        "project": "form-data",
+        "sha512": "8a1d6685428eebb65489a745cd19d59afb7ef86e61fc2bf3dbe34152bc41f6597ccfcf49dec4e7bf14561573cdb6d094134f976149d69bcceb071db127cf49e6",
+        "url": "https://registry.npmjs.org/form-data/-/form-data-4.0.7.tgz",
+        "version": "4.0.7"
+      },
+      {
+        "project": "form-data-encoder",
+        "sha512": "a9faad61a9f7af1ae70a4d5561a0381fe32cf717693eabcb65aeb198c805be13b7db1effdc9fc4c5c4ddeaaa71334bc7d8674c23ea687a1c8166fa9f313b68f0",
+        "url": "https://registry.npmjs.org/form-data-encoder/-/form-data-encoder-1.7.2.tgz",
+        "version": "1.7.2"
+      },
+      {
+        "project": "formdata-node",
+        "sha512": "d228ab669dee5438d51adf69e3d6936aa8e4f384eb82510d103baa7dd959435ae80bd09694f93a02f7fc1049d935c02a3e89f0906df9c789f7c30ff54c760079",
+        "url": "https://registry.npmjs.org/formdata-node/-/formdata-node-4.4.1.tgz",
+        "version": "4.4.1"
+      },
+      {
+        "project": "function-bind",
+        "sha512": "ed71cdc47eea5fdc46e66230c6486e993a31fcc21135c3a00ebc56b0cb76a40af6dd61e9e8cad194dec50521690a9afea153b417be38894811f369c931f1b648",
+        "url": "https://registry.npmjs.org/function-bind/-/function-bind-1.1.2.tgz",
+        "version": "1.1.2"
+      },
+      {
+        "project": "get-intrinsic",
+        "sha512": "f5f4a349aa2cfdf448548a7ec5226513a95fc21112ecb36d29a08121a987b23af69dad418800493e8d263a38f3f062435116ab9823c6a9a89583999f8dbf7c09",
+        "url": "https://registry.npmjs.org/get-intrinsic/-/get-intrinsic-1.3.0.tgz",
+        "version": "1.3.0"
+      },
+      {
+        "project": "get-proto",
+        "sha512": "b1349f063a17069f3d26f20a21e7eac3b53608279bb1cef892263a6b0886a202ada1219b823604fc6ffe97db05dcc5853cd73d21ca0e0b83837ca1dfc459a9d2",
+        "url": "https://registry.npmjs.org/get-proto/-/get-proto-1.0.1.tgz",
+        "version": "1.0.1"
+      },
+      {
+        "project": "glob",
+        "sha512": "bee37029268a8aa9bb8344c7501bb6c7b7244acdd724b5c4fb6b2c2fbfcc7d318f2cb72b250ff852ad428cf4ed3b9702222471aaf37a4f0cb5a8ec212f45e373",
+        "url": "https://registry.npmjs.org/glob/-/glob-11.1.0.tgz",
+        "version": "11.1.0"
+      },
+      {
+        "project": "gopd",
+        "sha512": "65429187afe4505a0089302d4d83d9277870f70371c7e04804e8a39e51bd3e7ac9b027128ecd70cb20fabc9a5a62d827cc3aca6114aa7f738ee917daf77c6c46",
+        "url": "https://registry.npmjs.org/gopd/-/gopd-1.2.0.tgz",
+        "version": "1.2.0"
+      },
+      {
+        "project": "has-symbols",
+        "sha512": "d5c0cd77027625aa2199bdec8383a629a301c2e0b8f2c6278b91d4c360efb02f0b8c64cb2bd87e79bd57e91cae3877b8853d142c25baf22a26863528294aa53d",
+        "url": "https://registry.npmjs.org/has-symbols/-/has-symbols-1.1.0.tgz",
+        "version": "1.1.0"
+      },
+      {
+        "project": "has-tostringtag",
+        "sha512": "36a00307c5633c52ccd95d15bc751ec30c2cc3465605a21d828fa2787b4ade16ac2f3e2a78246361ca9f07a010ac182044aa69285f0be76fd5a9d56c3b8ec397",
+        "url": "https://registry.npmjs.org/has-tostringtag/-/has-tostringtag-1.0.2.tgz",
+        "version": "1.0.2"
+      },
+      {
+        "project": "hasown",
+        "sha512": "4f651b7db044177db089ea5722c3254d6f7e743602eb0321fedfef600e2db8e30aa96cff9f7bebd4d152c508b23fece4da65eca0c03f8bfeea57a2cabadd6dd4",
+        "url": "https://registry.npmjs.org/hasown/-/hasown-2.0.4.tgz",
+        "version": "2.0.4"
+      },
+      {
+        "project": "humanize-ms",
+        "sha512": "165ef4bd8b6c0056ff0b4e8f4d2f5d641a3b8a16aef93bbf0cd0a4fcec8785e6b4ed2f9a78c5a914591469745af1f23e49c65b108f1d7d2c7063b83167d48055",
+        "url": "https://registry.npmjs.org/humanize-ms/-/humanize-ms-1.2.1.tgz",
+        "version": "1.2.1"
+      },
+      {
+        "project": "isexe",
+        "sha512": "447c4c2e9f659ca1c61d19e0f5016144231b600715a67ebdb2648672addfdfac638155564e18f8aaa2db4cb96aed2b23f01f9f210d44b8210623694ab3241e23",
+        "url": "https://registry.npmjs.org/isexe/-/isexe-2.0.0.tgz",
+        "version": "2.0.0"
+      },
+      {
+        "project": "jackspeak",
+        "sha512": "ca4915470ad8bc59b59dbd8025f28a60faf47a617a2225c3614685c78667f59b881fb32bcc4677b03e5196a197351a47b6f5072723a70841713a5343b46a3bc2",
+        "url": "https://registry.npmjs.org/jackspeak/-/jackspeak-4.2.3.tgz",
+        "version": "4.2.3"
+      },
+      {
+        "project": "lru-cache",
+        "sha512": "8b984cd195d8e49b6359dceda5da2c95eb9447e2ba69e1a8495147fd9ee50e322a5279c1b44ff61ed0d4be5ba72ef58cd68fe21915268f357a98dd620e0b42c8",
+        "url": "https://registry.npmjs.org/lru-cache/-/lru-cache-11.6.8.tgz",
+        "version": "11.6.8"
+      },
+      {
+        "project": "math-intrinsics",
+        "sha512": "fc85ed6f0124e474cfc84c32297ea11a4617c4cf676e3eb807e8a55499c2fd1e81d291f91b85776f4a556cbec3063e2d921040a696d05257fa17a5e5f4b1eed6",
+        "url": "https://registry.npmjs.org/math-intrinsics/-/math-intrinsics-1.1.0.tgz",
+        "version": "1.1.0"
+      },
+      {
+        "project": "mime-db",
+        "sha512": "b0f538b95edd625bed589c70c311c3d0fba285536213b4f201b439496c43081f66518bce82ba103b061040e28f27c0886c4fb51135653a82b5502da7537818be",
+        "url": "https://registry.npmjs.org/mime-db/-/mime-db-1.52.0.tgz",
+        "version": "1.52.0"
+      },
+      {
+        "project": "mime-types",
+        "sha512": "64363e6cf9b9cd34c5f98a42ac053d9cad148080983d3d10b53d4d65616fe2cfbe4cd91c815693d20ebee11dae238323423cf2b07075cf1b962f9d21cda7978b",
+        "url": "https://registry.npmjs.org/mime-types/-/mime-types-2.1.35.tgz",
+        "version": "2.1.35"
+      },
+      {
+        "project": "minimatch",
+        "sha512": "be92d012cf952c2af59d4d015d2d3b99a628170943007d209e042ebadb71230bad0c510c1ead9b957fbcbe98310dd2b72753f08c22627a9efb3a2b536782e5d4",
+        "url": "https://registry.npmjs.org/minimatch/-/minimatch-10.2.6.tgz",
+        "version": "10.2.6"
+      },
+      {
+        "project": "minipass",
+        "sha512": "b44047a839c8a0cff5ad7304d738246bd83a43695ca029311cbb9cece0c9e41c5b3f977873667970682d5c092ee7ddb4d02c7b762b874ce61f4810fc9fa9a6f0",
+        "url": "https://registry.npmjs.org/minipass/-/minipass-7.1.3.tgz",
+        "version": "7.1.3"
+      },
+      {
+        "project": "ms",
+        "sha512": "e85973b9b4cb646dc9d9afcd542025784863ceae68c601f268253dc985ef70bb2fa1568726afece715c8ebf5d73fab73ed1f7100eb479d23bfb57b45dd645394",
+        "url": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz",
+        "version": "2.1.3"
+      },
+      {
+        "project": "node-domexception",
+        "sha512": "fe3299a0ca70d05f06470978fde2d138f03771f717b4b0293f44332e6513fc7b8f0995b207b218f59acc78ac363bf9c522a3d00773d533d6989b4177d760170d",
+        "url": "https://registry.npmjs.org/node-domexception/-/node-domexception-1.0.0.tgz",
+        "version": "1.0.0"
+      },
+      {
+        "project": "node-fetch",
+        "sha512": "7381517d49bf75b71667b53ed56ab40300b214bfb79edd9b130d39c1fc52cfe0d6a56b22b609928189b2d9d41d5b2282d7af7810b3ea32cfd8cd448da332edf0",
+        "url": "https://registry.npmjs.org/node-fetch/-/node-fetch-2.7.0.tgz",
+        "version": "2.7.0"
+      },
+      {
+        "project": "package-json-from-dist",
+        "sha512": "5046484b7fdbcb8382f2f2f73f67535d1113a5e6cb236362239bc8ae3683ff952dae4157fed35bc234d2440182ffeec2028da921c05a4605a670104772c68223",
+        "url": "https://registry.npmjs.org/package-json-from-dist/-/package-json-from-dist-1.0.1.tgz",
+        "version": "1.0.1"
+      },
+      {
+        "project": "path-key",
+        "sha512": "a2399e374a9dfb2d23b3312da18e3caf43deab97703049089423aee90e5fe3595f92cc17b8ab58ae18284e92e7c887079b6e1486ac7ee53aa6d889d2c0b844e9",
+        "url": "https://registry.npmjs.org/path-key/-/path-key-3.1.1.tgz",
+        "version": "3.1.1"
+      },
+      {
+        "project": "path-scurry",
+        "sha512": "dcefe2555b0900fb0e9e9c1621e0fe77acffecf9aa029c9078f52d0a77636ad8fff48e4bca51efb79aa5b856814f7239877af57a37d1d39e9cf850aff8d9cd5e",
+        "url": "https://registry.npmjs.org/path-scurry/-/path-scurry-2.0.2.tgz",
+        "version": "2.0.2"
+      },
+      {
+        "project": "shebang-command",
+        "sha512": "907c6bdb366962d766acdd6a0e3aeb5ff675ad1d641bc0f1fa09292b51b87979af5ecc26704d614d6056614ce5ada630d7fc99a7a62e0d8efb62dbdb3747660c",
+        "url": "https://registry.npmjs.org/shebang-command/-/shebang-command-2.0.0.tgz",
+        "version": "2.0.0"
+      },
+      {
+        "project": "shebang-regex",
+        "sha512": "efef9d161b5cc77df9dee05aabc0c347836ec417ad0730bb6503a19934089c711de9b4ab5dd884cb30af1b4ed9e3851874b4a1594c97b7933fca1cfc7a471bd4",
+        "url": "https://registry.npmjs.org/shebang-regex/-/shebang-regex-3.0.0.tgz",
+        "version": "3.0.0"
+      },
+      {
+        "project": "signal-exit",
+        "sha512": "6f3c99d5ef3cc3d3b588d25b2a73a5bd84eb58f0e5e3a3b56c6d03dd7227bfef6d90faf1acdf235144e21650e4926296827d4ce827c8035dd2b86a8e6bd2a8af",
+        "url": "https://registry.npmjs.org/signal-exit/-/signal-exit-4.1.0.tgz",
+        "version": "4.1.0"
+      },
+      {
+        "project": "smol-toml",
+        "sha512": "8fb5b23dd7f4089a2eb4cccca0f2c5fdb5571ed299213f516f87867846d6c3c5f6b79a22ae33e0a4bf8ea5a10d66b20b61a5ea6309d51feaa053055b97ea5425",
+        "url": "https://registry.npmjs.org/smol-toml/-/smol-toml-1.9.1.tgz",
+        "version": "1.9.1"
+      },
+      {
+        "project": "tr46",
+        "sha512": "37758cb2ea95eba953df40ab5cd6c48f1e06130968c37bfaaebe2609cbfaa6b9dfc214b4d6b920c857633cd05877d6ebecba57575f849a1d357c79ead86760af",
+        "url": "https://registry.npmjs.org/tr46/-/tr46-0.0.3.tgz",
+        "version": "0.0.3"
+      },
+      {
+        "project": "undici-types",
+        "sha512": "26508c3be7a174420aaa517193a21f568014566833edc53bcc3fe1f57674ab37a8b121e650954ecd242fbd84985979055c2f887cb29221f7e1bf4b1566ea7aa4",
+        "url": "https://registry.npmjs.org/undici-types/-/undici-types-5.26.5.tgz",
+        "version": "5.26.5"
+      },
+      {
+        "project": "web-streams-polyfill",
+        "sha512": "416f794c24da1e6b187c70f26c63303b920920cf7723feaf4d193e75a1d35853e1c21f82f0283b8fb5f22abc2b8fc21beaf6177b4a1c60dae6cd8e3100037aba",
+        "url": "https://registry.npmjs.org/web-streams-polyfill/-/web-streams-polyfill-4.0.0-beta.3.tgz",
+        "version": "4.0.0-beta.3"
+      },
+      {
+        "project": "webidl-conversions",
+        "sha512": "d89027df3f0047aae32bc4a6f28ad10b487f6dc97f0ea2fbb513dd199e08d428dd17e11a30b998c411f25ee28bf38f5eb9c3c586f068c4cb1f95f39bf24c5a79",
+        "url": "https://registry.npmjs.org/webidl-conversions/-/webidl-conversions-3.0.1.tgz",
+        "version": "3.0.1"
+      },
+      {
+        "project": "whatwg-url",
+        "sha512": "b1a139ee7ba9c64eafdc7637e7e8f307061ad2b292cb45d1f094b164fc202ebef2b34201ce11af880d7f4d41892e6495aacf296fd027bc809712e3872e9ad84f",
+        "url": "https://registry.npmjs.org/whatwg-url/-/whatwg-url-5.0.0.tgz",
+        "version": "5.0.0"
+      },
+      {
+        "project": "which",
+        "sha512": "04b2374e5d535b73ef97bd25df2ab763ae22f9ac29c17aac181616924a8cb676d782b303fb28fbae15b492e103c7325a6171a3116e6881aa4a34c10a34c8e26c",
+        "url": "https://registry.npmjs.org/which/-/which-2.0.2.tgz",
+        "version": "2.0.2"
+      },
+      {
+        "project": "yaml",
+        "sha512": "dcdc4df3eefc39dcdb4fb0bf5a31acc9f3c0b4968ddc5343b16c6fed8ee6703b13fe83a6816f01a72410145067bd91378fd63649dcf550b14b7b32fb11bdb217",
+        "url": "https://registry.npmjs.org/yaml/-/yaml-2.9.1.tgz",
+        "version": "2.9.1"
+      },
+      {
+        "project": "zod",
+        "sha512": "83352dfeab7cd675ec14628815c0b76277c4031e4d92e9c27e70e5bee0524854b4d9b717bb82e679ad001485306cb5b158fc7777da7c4b94286ae8ca70d43171",
+        "url": "https://registry.npmjs.org/zod/-/zod-3.25.76.tgz",
+        "version": "3.25.76"
+      }
+    ]
+  }
+}

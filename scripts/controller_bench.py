@@ -17,7 +17,9 @@ from boundtally.enterprise.model import Intent, Limits, Record, Request, Rules
 from boundtally.reports import verify_report
 
 
-def measure(owner, a, n, active, tenants, workers):
+def measure(owner, a, n, active, tenants, workers, batch_size=1, *, paired_order=False):
+    if not 1 <= batch_size <= 25 or active % batch_size:
+        raise ValueError("choose a batch size from 1 to 25 that divides the workload")
     requests = [
         Request(
             operation=f"op{i}",
@@ -35,15 +37,36 @@ def measure(owner, a, n, active, tenants, workers):
     keys = ["pressure_" + secrets.token_hex(5) for _ in range(tenants)]
     for tenant in keys:
         provision(owner, tenant, rules)
-    work = [(Identity(t, "run", "submitter"), req) for t in keys for req in requests[:active]]
-    random.Random(2026).shuffle(work)
+    order = list(requests[:active])
+    if paired_order:
+        random.Random(2026).shuffle(order)
+        work = [
+            (Identity(t, "run", "submitter"), order[i : i + batch_size])
+            for i in range(0, active, batch_size)
+            for t in keys
+        ]
+    else:
+        if batch_size != 1:
+            raise ValueError("batch comparisons require paired ordering")
+        work = [(Identity(t, "run", "submitter"), [r]) for t in keys for r in requests[:active]]
+        random.Random(2026).shuffle(work)
     calls = []
 
     def send(item):
-        who, req = item
+        who, group = item
+
+        def confirm(r):
+            calls.append((who.tenant, r.operation))
+            return True
+
         start = time.perf_counter()
-        result = a.execute(who, req, lambda r: calls.append((who.tenant, r.operation)) is None)
-        if result["replayed"] or result["status"] != "confirmed":
+        if batch_size == 1:
+            result = a.execute(who, group[0], confirm)
+            confirmed = result["status"] == "confirmed"
+        else:
+            result = a.execute_batch(who, group, lambda _, rows: {r.operation: confirm(r) for r in rows})
+            confirmed = len(result["statuses"]) == batch_size and set(result["statuses"].values()) == {"confirmed"}
+        if result["replayed"] or not confirmed:
             raise AssertionError("unexpected admission state")
         return (time.perf_counter() - start) * 1000
 
@@ -51,20 +74,23 @@ def measure(owner, a, n, active, tenants, workers):
     with ThreadPoolExecutor(workers) as pool:
         ms = sorted(pool.map(send, work))
     duration = time.perf_counter() - start
-    assert len(calls) == len(set(calls)) == len(work)
+    assert len(calls) == len(set(calls)) == len(work) * batch_size
+    assert set(calls) == {(t, r.operation) for t in keys for r in order}
     for k in keys:
         view = a.snapshot(Identity(k, "viewer", "viewer"))
         assert view["balances"][0]["remaining"] == 0
-        assert view["seq"] == active * 2
+        assert view["seq"] == active * 2 // batch_size
         assert verify_report(a.export(Identity(k, "audit", "auditor")))
     return dict(
         tenants=tenants,
         threads=workers,
         catalog_per_tenant=n,
-        operations=len(work),
+        operations=len(work) * batch_size,
+        batch_size=batch_size,
+        journal_events=len(work) * 2,
         calls=len(calls),
         seconds=round(duration, 3),
-        ops_sec=round(len(work) / duration, 2),
+        ops_sec=round(len(work) * batch_size / duration, 2),
         **{f"p{q}_ms": round(ms[math.ceil(q / 100 * len(ms)) - 1], 2) for q in (50, 95, 99)},
     )
 
@@ -74,6 +100,10 @@ def main():
     parser.add_argument("--repeats", type=int, default=3, choices=range(1, 11))
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        if args.out.exists():
+            parser.error("choose an unused output file")
     runtime, _ = setup()
     results = []
     conditions = [(100, 100, 1, 1), (100, 100, 1, 8), (100, 100, 4, 8), (1000, 100, 1, 8)]

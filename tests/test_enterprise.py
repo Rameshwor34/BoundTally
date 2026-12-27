@@ -857,3 +857,173 @@ def test_admin_preview_endpoint(org, tmp_path):
         assert client.get("/api/state").json()["seq"] == 0
         assert client.post("/api/policy", json=body | {"checkpoint": info["checkpoint"]}).status_code == 200
         assert client.post(url, json=body).status_code == 409
+
+
+def test_batch_budget_admission_is_indivisible_and_role_limited(org):
+    a, u = org
+    called = []
+
+    def adapter(batch, rows):
+        called.append(batch)
+        return {r.operation: True for r in rows}
+
+    for items, message in [
+        ([], "1 to 25"), ([req(i) for i in range(26)], "1 to 25"),
+        ([req(), req()], "duplicate"),
+        ([req(), req(2), req(3)], "budget exceeded"),
+        ([req(), req(2, amount=35)], "trusted record"),
+        ([req(), req(2, rev=2)], "refresh policy"),
+    ]:
+        with pytest.raises(Fault, match=message):
+            a.execute_batch(u("gateway"), items, adapter)
+    with pytest.raises(Fault, match="permission"):
+        a.execute_batch(u("viewer"), [req()], adapter)
+    assert called == []
+    view = a.snapshot(u("admin"))
+    assert not view["operations"] and view["balances"][0]["remaining"] == 100
+    assert all(e["denied"] for e in view["events"])
+    a.activate(u("admin"), 1, suspended=True)
+    with pytest.raises(Fault, match="paused"):
+        a.execute_batch(u("gateway"), [req(rev=2)], adapter)
+    assert not called
+
+
+def test_batch_concurrent_retries_change_no_rights(org):
+    a, u = org
+    seen = []
+    requests = [req(), req(2)]
+
+    def adapter(batch, items):
+        seen.append(batch)
+        snapshot = a.snapshot(u("viewer"))
+        assert snapshot["balances"][0]["remaining"] == 0
+        assert all(op["status"] == "dispatching" for op in snapshot["operations"])
+        return {r.operation: True for r in items}
+
+    def submit(_):
+        return a.execute_batch(u("gateway"), requests, adapter)
+
+    with ThreadPoolExecutor(6) as workers:
+        outcomes = list(workers.map(submit, range(10)))
+    assert len(seen) == 1 and sum(not r["replayed"] for r in outcomes) == 1
+    assert all(r["batch"] == seen[0] for r in outcomes)
+    assert submit(0)["statuses"] == {"op1": "confirmed", "op2": "confirmed"}
+    assert a.execute(u("gateway"), req(), lambda _: seen.append("bad"))["replayed"]
+    for who, group in [
+        (u("submitter"), requests), (u("gateway"), requests[::-1]), (u("gateway"), [req()]),
+        (u("gateway"), [req(), req(3)]), (u("gateway"), [req(amount=10), req(2)]),
+    ]:
+        with pytest.raises(Fault, match="conflicting"):
+            a.execute_batch(who, group, adapter)
+    assert len(seen) == 1
+    assert verify_report(a.export(u("auditor")))
+
+
+@pytest.mark.parametrize("response", [None, {"op1": True}, {"op1": 1, "op2": True}, {"unexpected": True}, "error"])
+def test_unknown_batch_outcomes_keep_all_charges(org, response):
+    a, u = org
+
+    def dispatch(batch, requests):
+        if response == "error":
+            raise TimeoutError
+        return response
+
+    result = a.execute_batch(u("submitter"), [req(), req(2)], dispatch)
+    assert result["statuses"] == {"op1": "unknown", "op2": "unknown"}
+    assert a.snapshot(u("viewer"))["balances"][0]["remaining"] == 0
+    assert a.execute_batch(u("submitter"), [req(), req(2)], lambda *_: pytest.fail("repeated"))["replayed"]
+    a.reconcile(u("reconciler"), "op1", False, "confirmed-absent")
+    a.reconcile(u("reconciler"), "op2", True, "confirmed-posted")
+    assert a.snapshot(u("viewer"))["balances"][0]["remaining"] == 50
+
+
+def test_batch_mixed_outcomes_and_review(org):
+    a, u = org
+    rules = policy(questions=2, review_pct=10)
+    edited = rules.catalog[1].model_copy(update={"expected_pct": 20})
+    rules.catalog[1] = edited
+    a.activate(u("admin"), 1, rules)
+    group = [req(rev=2), req(2, rev=2)]
+    held = a.execute_batch(u("gateway"), group, lambda *_: pytest.fail("premature dispatch"))
+    assert held["review_at"] == 2 and not held["statuses"]
+    assert not a.snapshot(u("viewer"))["operations"]
+    a.activate(u("admin"), 2, policy())
+    response = a.execute_batch(
+        u("gateway"), [req(rev=3), req(2, rev=3)], lambda *_: {"op1": True, "op2": False}
+    )
+    assert response["statuses"] == {"op1": "confirmed", "op2": "unknown"}
+    assert len(a.snapshot(u("viewer"))["unknown"]) == 1
+
+
+def test_batch_adapter_requires_explicit_endpoint_and_checks_response(monkeypatch):
+    from boundtally.enterprise.config import Adapter
+    from boundtally.enterprise.server import connector
+
+    who = Identity("A", "edge", "gateway")
+    base = {"url": "https://stub.invalid/one", "token": "demo"}
+    for invalid in ("https://other.invalid/batch", "http://stub.invalid/batch", base["url"]):
+        with pytest.raises(ValidationError):
+            Adapter(**base, batch_url=invalid)
+    cfg = {"adapters": {"A": base}}
+    with pytest.raises(Fault, match="does not support batch"):
+        connector(cfg, who, batch=True)
+    base["batch_url"] = "https://stub.invalid/batch"
+    reply = {"batch": "other", "confirmed": {"op1": True}}
+    old = httpx.Client
+
+    def transport(request):
+        assert str(request.url) == base["batch_url"]
+        assert request.headers["Idempotency-Key"] == "plan"
+        assert json.loads(request.content)["requests"] == [req().model_dump()]
+        return httpx.Response(200, json=reply)
+
+    monkeypatch.setattr(httpx, "Client", lambda **kw: old(transport=httpx.MockTransport(transport), **kw))
+    send = connector(cfg, who, batch=True)
+    assert send("plan", [req()]) is None
+    reply["batch"] = "plan"
+    assert send("plan", [req()]) == {"op1": True}
+
+
+def test_batch_http_and_replay(org, tmp_path):
+    a, u = org
+    cfg = tmp_path / "access.json"
+    tenant = u("admin").tenant
+    member = dict(tenant=tenant, actor="test", role="submitter", hashes=[hashlib.sha256(b"demo").hexdigest()])
+    cfg.write_text(json.dumps(dict(members=[member], adapters={tenant: dict(simulation=True)}, synthetic=True)))
+    with running_app(a, cfg) as client:
+        url = "/api/execute/batch"
+        body = [req().model_dump(), req(2).model_dump()]
+        assert client.post(url, json=body).status_code == 401
+        client.headers.update({"Authorization": "Bearer demo"})
+        assert client.post(url, json=[]).status_code == 422
+        assert client.post(url, json=body + [req(3).model_dump()]).status_code == 409
+        result = client.post(url, json=body).json()
+        assert result["statuses"] == {"op1": "confirmed", "op2": "confirmed"}
+        assert client.post(url, json=body).json() == result | {"replayed": True}
+
+
+def test_batch_threshold_can_depend_on_earlier_proposals(org):
+    a, u = org
+    rules = policy(questions=2, review_pct=30)
+    for i in range(2):
+        rules.catalog[i] = rules.catalog[i].model_copy(update={"group": "shared", "expected_pct": 60})
+    a.activate(u("admin"), 1, rules)
+    group = [req(rev=2), req(2, rev=2)]
+    for request in group:
+        state = initial(rules)
+        state["revision"] = 2
+        assert admit(state, request, 100, "gateway") == "dispatching"
+    held = a.execute_batch(u("gateway"), group, lambda *_: pytest.fail("unexpected dispatch"))
+    assert held["review_at"] == 2 and held["statuses"] == {}
+    state = a.snapshot(u("admin"))
+    assert not state["operations"] and len(state["questions"]) == 1
+    assert state["balances"][0]["remaining"] == 100
+    q = state["questions"][0]
+    assert q["projected"] == 40 and q["batch"] == held["batch"]
+    with pytest.raises(Fault, match="review pending"):
+        a.execute_batch(u("gateway"), group, lambda *_: pytest.fail("unexpected dispatch"))
+    view = a.snapshot(u("reviewer"))
+    q = view["questions"][0]
+    a.review(u("reviewer"), q["key"], view["seq"], False, "checked", q["checkpoint"])
+    result = a.execute_batch(u("gateway"), group, lambda _, rows: {r.operation: True for r in rows})
+    assert result["statuses"] == {"op1": "confirmed", "op2": "confirmed"}

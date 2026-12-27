@@ -72,11 +72,16 @@ class Simulation(Schema):
 
 class Adapter(Schema):
     url: Value
+    batch_url: Value | None = None
     token: str = Field(min_length=1, max_length=8192, pattern=r"^[!-~]+$")
 
     @model_validator(mode="after")
     def valid_endpoint(self):
         check_url(self.url)
+        if self.batch_url is not None:
+            check_url(self.batch_url)
+            if urlsplit(self.batch_url).netloc != urlsplit(self.url).netloc or self.batch_url == self.url:
+                raise ValueError("batch endpoint needs a distinct path on the same adapter")
         return self
 
 

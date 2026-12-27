@@ -3,7 +3,7 @@
 Use Python 3.11+ in a fresh virtual environment. The base wheel has no runtime dependencies. For LangChain, LangGraph and the OpenTelemetry API, install the extra from the tagged release.
 
 ```sh
-python -m pip install "boundtally[integrations] @ https://github.com/Rameshwor34/BoundTally/releases/download/v0.6.0a2/boundtally-0.6.0a2-py3-none-any.whl"
+python -m pip install "boundtally[integrations] @ https://github.com/Rameshwor34/BoundTally/releases/download/v0.6.0a3/boundtally-0.6.0a3-py3-none-any.whl"
 boundtally init
 boundtally inspect policy.toml
 boundtally check-policy policy.toml
@@ -56,7 +56,7 @@ For optional traces supply `tracer=trace.get_tracer("my-service")` from `opentel
 ## Grade policies in CI
 
 ```yaml
-- uses: Rameshwor34/BoundTally@v0.6.0a2
+- uses: Rameshwor34/BoundTally@v0.6.0a3
   with:
     policy: policy.toml
     fail-on: medium
@@ -111,3 +111,18 @@ For local HTTP or stdio logs pass `--decisions-only` before the server command. 
 4. Compare reports, outstanding amounts and trusted heads before enabling effects. Wire format IDs, database tenant settings and historical benchmark labels retain their original identifiers. No bulk rewriting of prior decisions is required.
 
 The GitHub repository and Pages URL now use BoundTally. Update external links and pinned action references. For the package index, the maintainer can configure a [pending trusted publisher](https://pypi.org/manage/account/publishing/) for project `boundtally`, owner `Rameshwor34`, repository `BoundTally`, workflow `publish.yml`, environment `pypi`. Review the release and protect the environment before manually dispatching that workflow on the release tag. Supply the lowercase SHA-256 digest of the reviewed `SHA256SUMS` file as the workflow input. No API token is needed in the repository.
+
+## Sign an evidence receipt
+
+The optional signing extra uses [Ed25519 from the cryptography library](https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ed25519/). Install it from the repository root with `python -m pip install ".[signing]"`. The enterprise extra also provides this dependency. Use a separately managed Ed25519 private key in PEM format on a restricted signing host. The local command supports unencrypted PEM files only. Restrict file access to the signing identity and keep the key outside the repository. On POSIX, group or world access is rejected. On Windows, configure and verify a suitable ACL separately.
+
+Obtain a trusted chain head through a separate channel before signing. Agree on a unique non-sensitive context per review, such as `demo-2026-run-01`. Replace the example paths and head below on your own authorized host.
+
+```sh
+boundtally attest report.json --kind report --context demo-2026-run-01 --head TRUSTED_HEAD --private-key /secure/operator.pem --signature receipt.json
+boundtally check-attestation report.json --kind report --context demo-2026-run-01 --public-key /trusted/operator-public.pem --signature receipt.json
+```
+
+Use `--kind audit` with a non-empty JSONL journal for the corresponding log operations. Each command validates the evidence first, including balance replay for reports. The signed message binds a version identifier, evidence kind, review context, entry count and chain head. Signing refuses to replace an existing receipt. The verifier must get the trusted public key and expected context independently. Never accept a key supplied alongside untrusted evidence without checking its provenance. Evidence inputs are limited to 64 MiB.
+
+The receipt itself includes only the format version, algorithm and signature. Keep original evidence private. A signature establishes a statement from the signing key holder. It cannot demonstrate completeness of an underlying tool history, correctness of prices, unique freshness without independent context tracking or compliance. Browser verification checks the underlying report only. Run the CLI for the detached signature.

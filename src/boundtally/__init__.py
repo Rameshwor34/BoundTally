@@ -11,4 +11,4 @@ __all__ = [
     "AuditLog", "CapabilitySet", "Charge", "Decision", "EffectRegistry", "Grant", "Kernel", "Label",
     "Overdraw", "RobustLedger", "ToolCall", "ToolSpec", "ValueStore", "Verdict", "robust_exposure", "two_lanes",
 ]
-__version__ = "0.6.0a2"
+__version__ = "0.6.0a3"

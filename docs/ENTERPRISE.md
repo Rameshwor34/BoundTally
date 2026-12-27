@@ -1,4 +1,4 @@
-# BoundTally enterprise preview 0.6.0a2
+# BoundTally enterprise preview 0.6.0a3
 
 The controller keeps one authoritative set of budgets per organization. Use the synthetic demo to inspect a policy, answer a review, investigate an uncertain outcome or verify a report. This is an engineering preview. Do not attach live payment credentials or confidential files.
 
@@ -72,11 +72,13 @@ def recover_and_settle(remote, path):
 | GET /api/ready | Authenticated organization and database readiness, checkpoint consistency and pause status |
 | GET /api/state | Organization snapshot, recent 30 events, latest 100 operations, open queues and process-local metrics |
 | POST /api/execute | Submit a typed request with a durable operation ID |
+| POST /api/execute/batch | [Admit 1–25 independent requests together](BATCH.md) and record individual outcomes |
 | POST /api/allocate | Reserve an array of 1–100 requests atomically |
 | POST /api/settle | Submit a grant ID and ordered outcomes |
 | POST /api/review | Send question key, sequence, snapshot checkpoint, wrong boolean and evidence basis |
 | POST /api/reconcile | Send an operation ID, occurred boolean and external reference |
-| POST /api/policy | Send current revision and updated rules or suspension flag |
+| POST /api/policy/preview | Preview the impact on six balances without a write or dispatch |
+| POST /api/policy | Send current revision and updated rules or suspension flag, optionally binding the update to a [reviewed checkpoint](PILOT.md#reviewing-a-policy-change) |
 | GET /api/export | Validate the journal and export a v2 charge snapshot |
 | POST /mcp | Restricted JSON-RPC profile with tools/list and tools/call for submit_effect |
 

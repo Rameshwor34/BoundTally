@@ -81,7 +81,7 @@ jobs:
       - run: python scripts/restore_drill.py
       - name: Verify non-root deployment and restart
         run: |
-          docker build --platform linux/amd64 -f deploy/Dockerfile -t boundtally-controller:0.6.0a2 .
+          docker build --platform linux/amd64 -f deploy/Dockerfile -t boundtally-controller:0.6.0a3 .
           python scripts/controller_test.py
       - run: npm ci --prefix site
       - run: python scripts/site.py

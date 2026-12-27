@@ -1,5 +1,6 @@
 include SECURITY.md .github/workflows/publish.yml
 include research/banking-inputs.json results/banking.json
+include research/distributions.json results/distributions.json results/batch.json
 include README.md LICENSE pyproject.toml run_live.bat .dockerignore Dockerfile compose.yaml
 include .github/workflows/ci.yml .gitattributes .gitignore
 include docs/*.md

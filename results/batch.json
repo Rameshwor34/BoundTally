@@ -1,0 +1,767 @@
+{
+  "schema": 1,
+  "python": "3.12.10",
+  "system": "Windows",
+  "runs": [
+    {
+      "condition": 0,
+      "repetition": 0,
+      "order": [
+        1,
+        20
+      ],
+      "results": {
+        "1": {
+          "tenants": 1,
+          "threads": 1,
+          "catalog_per_tenant": 100,
+          "operations": 100,
+          "batch_size": 1,
+          "journal_events": 200,
+          "calls": 100,
+          "seconds": 1.773,
+          "ops_sec": 56.39,
+          "p50_ms": 17.45,
+          "p95_ms": 20.71,
+          "p99_ms": 21.64
+        },
+        "20": {
+          "tenants": 1,
+          "threads": 1,
+          "catalog_per_tenant": 100,
+          "operations": 100,
+          "batch_size": 20,
+          "journal_events": 10,
+          "calls": 100,
+          "seconds": 0.102,
+          "ops_sec": 976.64,
+          "p50_ms": 19.59,
+          "p95_ms": 24.27,
+          "p99_ms": 24.27
+        }
+      }
+    },
+    {
+      "condition": 1,
+      "repetition": 0,
+      "order": [
+        20,
+        1
+      ],
+      "results": {
+        "20": {
+          "tenants": 1,
+          "threads": 8,
+          "catalog_per_tenant": 100,
+          "operations": 100,
+          "batch_size": 20,
+          "journal_events": 10,
+          "calls": 100,
+          "seconds": 0.09,
+          "ops_sec": 1117.03,
+          "p50_ms": 73.88,
+          "p95_ms": 87.13,
+          "p99_ms": 87.13
+        },
+        "1": {
+          "tenants": 1,
+          "threads": 8,
+          "catalog_per_tenant": 100,
+          "operations": 100,
+          "batch_size": 1,
+          "journal_events": 200,
+          "calls": 100,
+          "seconds": 1.121,
+          "ops_sec": 89.17,
+          "p50_ms": 89.6,
+          "p95_ms": 109.98,
+          "p99_ms": 113.86
+        }
+      }
+    },
+    {
+      "condition": 2,
+      "repetition": 0,
+      "order": [
+        1,
+        20
+      ],
+      "results": {
+        "1": {
+          "tenants": 4,
+          "threads": 8,
+          "catalog_per_tenant": 100,
+          "operations": 400,
+          "batch_size": 1,
+          "journal_events": 800,
+          "calls": 400,
+          "seconds": 2.185,
+          "ops_sec": 183.09,
+          "p50_ms": 43.14,
+          "p95_ms": 58.67,
+          "p99_ms": 61.72
+        },
+        "20": {
+          "tenants": 4,
+          "threads": 8,
+          "catalog_per_tenant": 100,
+          "operations": 400,
+          "batch_size": 20,
+          "journal_events": 40,
+          "calls": 400,
+          "seconds": 0.179,
+          "ops_sec": 2236.66,
+          "p50_ms": 57.39,
+          "p95_ms": 78.26,
+          "p99_ms": 86.44
+        }
+      }
+    },
+    {
+      "condition": 3,
+      "repetition": 0,
+      "order": [
+        20,
+        1
+      ],
+      "results": {
+        "20": {
+          "tenants": 1,
+          "threads": 8,
+          "catalog_per_tenant": 1000,
+          "operations": 100,
+          "batch_size": 20,
+          "journal_events": 10,
+          "calls": 100,
+          "seconds": 0.142,
+          "ops_sec": 704.72,
+          "p50_ms": 114.82,
+          "p95_ms": 140.11,
+          "p99_ms": 140.11
+        },
+        "1": {
+          "tenants": 1,
+          "threads": 8,
+          "catalog_per_tenant": 1000,
+          "operations": 100,
+          "batch_size": 1,
+          "journal_events": 200,
+          "calls": 100,
+          "seconds": 2.492,
+          "ops_sec": 40.13,
+          "p50_ms": 198.14,
+          "p95_ms": 212.18,
+          "p99_ms": 214.09
+        }
+      }
+    },
+    {
+      "condition": 0,
+      "repetition": 1,
+      "order": [
+        20,
+        1
+      ],
+      "results": {
+        "20": {
+          "tenants": 1,
+          "threads": 1,
+          "catalog_per_tenant": 100,
+          "operations": 100,
+          "batch_size": 20,
+          "journal_events": 10,
+          "calls": 100,
+          "seconds": 0.122,
+          "ops_sec": 822.59,
+          "p50_ms": 25.0,
+          "p95_ms": 25.92,
+          "p99_ms": 25.92
+        },
+        "1": {
+          "tenants": 1,
+          "threads": 1,
+          "catalog_per_tenant": 100,
+          "operations": 100,
+          "batch_size": 1,
+          "journal_events": 200,
+          "calls": 100,
+          "seconds": 1.7,
+          "ops_sec": 58.81,
+          "p50_ms": 16.25,
+          "p95_ms": 21.28,
+          "p99_ms": 26.06
+        }
+      }
+    },
+    {
+      "condition": 1,
+      "repetition": 1,
+      "order": [
+        1,
+        20
+      ],
+      "results": {
+        "1": {
+          "tenants": 1,
+          "threads": 8,
+          "catalog_per_tenant": 100,
+          "operations": 100,
+          "batch_size": 1,
+          "journal_events": 200,
+          "calls": 100,
+          "seconds": 1.08,
+          "ops_sec": 92.57,
+          "p50_ms": 87.61,
+          "p95_ms": 103.26,
+          "p99_ms": 109.24
+        },
+        "20": {
+          "tenants": 1,
+          "threads": 8,
+          "catalog_per_tenant": 100,
+          "operations": 100,
+          "batch_size": 20,
+          "journal_events": 10,
+          "calls": 100,
+          "seconds": 0.077,
+          "ops_sec": 1295.55,
+          "p50_ms": 63.79,
+          "p95_ms": 75.15,
+          "p99_ms": 75.15
+        }
+      }
+    },
+    {
+      "condition": 2,
+      "repetition": 1,
+      "order": [
+        20,
+        1
+      ],
+      "results": {
+        "20": {
+          "tenants": 4,
+          "threads": 8,
+          "catalog_per_tenant": 100,
+          "operations": 400,
+          "batch_size": 20,
+          "journal_events": 40,
+          "calls": 400,
+          "seconds": 0.167,
+          "ops_sec": 2397.52,
+          "p50_ms": 54.56,
+          "p95_ms": 69.74,
+          "p99_ms": 71.22
+        },
+        "1": {
+          "tenants": 4,
+          "threads": 8,
+          "catalog_per_tenant": 100,
+          "operations": 400,
+          "batch_size": 1,
+          "journal_events": 800,
+          "calls": 400,
+          "seconds": 2.157,
+          "ops_sec": 185.47,
+          "p50_ms": 43.26,
+          "p95_ms": 56.25,
+          "p99_ms": 59.04
+        }
+      }
+    },
+    {
+      "condition": 3,
+      "repetition": 1,
+      "order": [
+        1,
+        20
+      ],
+      "results": {
+        "1": {
+          "tenants": 1,
+          "threads": 8,
+          "catalog_per_tenant": 1000,
+          "operations": 100,
+          "batch_size": 1,
+          "journal_events": 200,
+          "calls": 100,
+          "seconds": 2.494,
+          "ops_sec": 40.09,
+          "p50_ms": 197.18,
+          "p95_ms": 217.94,
+          "p99_ms": 221.67
+        },
+        "20": {
+          "tenants": 1,
+          "threads": 8,
+          "catalog_per_tenant": 1000,
+          "operations": 100,
+          "batch_size": 20,
+          "journal_events": 10,
+          "calls": 100,
+          "seconds": 0.142,
+          "ops_sec": 705.06,
+          "p50_ms": 114.4,
+          "p95_ms": 139.92,
+          "p99_ms": 139.92
+        }
+      }
+    },
+    {
+      "condition": 0,
+      "repetition": 2,
+      "order": [
+        1,
+        20
+      ],
+      "results": {
+        "1": {
+          "tenants": 1,
+          "threads": 1,
+          "catalog_per_tenant": 100,
+          "operations": 100,
+          "batch_size": 1,
+          "journal_events": 200,
+          "calls": 100,
+          "seconds": 1.706,
+          "ops_sec": 58.6,
+          "p50_ms": 16.42,
+          "p95_ms": 22.05,
+          "p99_ms": 23.8
+        },
+        "20": {
+          "tenants": 1,
+          "threads": 1,
+          "catalog_per_tenant": 100,
+          "operations": 100,
+          "batch_size": 20,
+          "journal_events": 10,
+          "calls": 100,
+          "seconds": 0.099,
+          "ops_sec": 1014.36,
+          "p50_ms": 20.31,
+          "p95_ms": 23.34,
+          "p99_ms": 23.34
+        }
+      }
+    },
+    {
+      "condition": 1,
+      "repetition": 2,
+      "order": [
+        20,
+        1
+      ],
+      "results": {
+        "20": {
+          "tenants": 1,
+          "threads": 8,
+          "catalog_per_tenant": 100,
+          "operations": 100,
+          "batch_size": 20,
+          "journal_events": 10,
+          "calls": 100,
+          "seconds": 0.083,
+          "ops_sec": 1200.16,
+          "p50_ms": 69.18,
+          "p95_ms": 81.12,
+          "p99_ms": 81.12
+        },
+        "1": {
+          "tenants": 1,
+          "threads": 8,
+          "catalog_per_tenant": 100,
+          "operations": 100,
+          "batch_size": 1,
+          "journal_events": 200,
+          "calls": 100,
+          "seconds": 1.082,
+          "ops_sec": 92.41,
+          "p50_ms": 89.55,
+          "p95_ms": 114.14,
+          "p99_ms": 122.48
+        }
+      }
+    },
+    {
+      "condition": 2,
+      "repetition": 2,
+      "order": [
+        1,
+        20
+      ],
+      "results": {
+        "1": {
+          "tenants": 4,
+          "threads": 8,
+          "catalog_per_tenant": 100,
+          "operations": 400,
+          "batch_size": 1,
+          "journal_events": 800,
+          "calls": 400,
+          "seconds": 2.129,
+          "ops_sec": 187.89,
+          "p50_ms": 43.39,
+          "p95_ms": 52.31,
+          "p99_ms": 56.97
+        },
+        "20": {
+          "tenants": 4,
+          "threads": 8,
+          "catalog_per_tenant": 100,
+          "operations": 400,
+          "batch_size": 20,
+          "journal_events": 40,
+          "calls": 400,
+          "seconds": 0.154,
+          "ops_sec": 2595.18,
+          "p50_ms": 49.85,
+          "p95_ms": 66.83,
+          "p99_ms": 67.18
+        }
+      }
+    },
+    {
+      "condition": 3,
+      "repetition": 2,
+      "order": [
+        20,
+        1
+      ],
+      "results": {
+        "20": {
+          "tenants": 1,
+          "threads": 8,
+          "catalog_per_tenant": 1000,
+          "operations": 100,
+          "batch_size": 20,
+          "journal_events": 10,
+          "calls": 100,
+          "seconds": 0.141,
+          "ops_sec": 709.54,
+          "p50_ms": 113.35,
+          "p95_ms": 139.1,
+          "p99_ms": 139.1
+        },
+        "1": {
+          "tenants": 1,
+          "threads": 8,
+          "catalog_per_tenant": 1000,
+          "operations": 100,
+          "batch_size": 1,
+          "journal_events": 200,
+          "calls": 100,
+          "seconds": 2.444,
+          "ops_sec": 40.92,
+          "p50_ms": 194.16,
+          "p95_ms": 211.85,
+          "p99_ms": 213.15
+        }
+      }
+    },
+    {
+      "condition": 0,
+      "repetition": 3,
+      "order": [
+        20,
+        1
+      ],
+      "results": {
+        "20": {
+          "tenants": 1,
+          "threads": 1,
+          "catalog_per_tenant": 100,
+          "operations": 100,
+          "batch_size": 20,
+          "journal_events": 10,
+          "calls": 100,
+          "seconds": 0.122,
+          "ops_sec": 817.2,
+          "p50_ms": 25.84,
+          "p95_ms": 26.5,
+          "p99_ms": 26.5
+        },
+        "1": {
+          "tenants": 1,
+          "threads": 1,
+          "catalog_per_tenant": 100,
+          "operations": 100,
+          "batch_size": 1,
+          "journal_events": 200,
+          "calls": 100,
+          "seconds": 1.961,
+          "ops_sec": 50.98,
+          "p50_ms": 20.46,
+          "p95_ms": 25.47,
+          "p99_ms": 26.57
+        }
+      }
+    },
+    {
+      "condition": 1,
+      "repetition": 3,
+      "order": [
+        1,
+        20
+      ],
+      "results": {
+        "1": {
+          "tenants": 1,
+          "threads": 8,
+          "catalog_per_tenant": 100,
+          "operations": 100,
+          "batch_size": 1,
+          "journal_events": 200,
+          "calls": 100,
+          "seconds": 1.315,
+          "ops_sec": 76.02,
+          "p50_ms": 109.0,
+          "p95_ms": 138.79,
+          "p99_ms": 155.01
+        },
+        "20": {
+          "tenants": 1,
+          "threads": 8,
+          "catalog_per_tenant": 100,
+          "operations": 100,
+          "batch_size": 20,
+          "journal_events": 10,
+          "calls": 100,
+          "seconds": 0.097,
+          "ops_sec": 1028.97,
+          "p50_ms": 80.95,
+          "p95_ms": 95.76,
+          "p99_ms": 95.76
+        }
+      }
+    },
+    {
+      "condition": 2,
+      "repetition": 3,
+      "order": [
+        20,
+        1
+      ],
+      "results": {
+        "20": {
+          "tenants": 4,
+          "threads": 8,
+          "catalog_per_tenant": 100,
+          "operations": 400,
+          "batch_size": 20,
+          "journal_events": 40,
+          "calls": 400,
+          "seconds": 0.231,
+          "ops_sec": 1728.25,
+          "p50_ms": 78.56,
+          "p95_ms": 97.52,
+          "p99_ms": 97.86
+        },
+        "1": {
+          "tenants": 4,
+          "threads": 8,
+          "catalog_per_tenant": 100,
+          "operations": 400,
+          "batch_size": 1,
+          "journal_events": 800,
+          "calls": 400,
+          "seconds": 2.957,
+          "ops_sec": 135.28,
+          "p50_ms": 57.95,
+          "p95_ms": 75.78,
+          "p99_ms": 79.15
+        }
+      }
+    },
+    {
+      "condition": 3,
+      "repetition": 3,
+      "order": [
+        1,
+        20
+      ],
+      "results": {
+        "1": {
+          "tenants": 1,
+          "threads": 8,
+          "catalog_per_tenant": 1000,
+          "operations": 100,
+          "batch_size": 1,
+          "journal_events": 200,
+          "calls": 100,
+          "seconds": 3.3,
+          "ops_sec": 30.3,
+          "p50_ms": 259.77,
+          "p95_ms": 299.02,
+          "p99_ms": 309.86
+        },
+        "20": {
+          "tenants": 1,
+          "threads": 8,
+          "catalog_per_tenant": 1000,
+          "operations": 100,
+          "batch_size": 20,
+          "journal_events": 10,
+          "calls": 100,
+          "seconds": 0.17,
+          "ops_sec": 588.71,
+          "p50_ms": 134.54,
+          "p95_ms": 167.19,
+          "p99_ms": 167.19
+        }
+      }
+    },
+    {
+      "condition": 0,
+      "repetition": 4,
+      "order": [
+        1,
+        20
+      ],
+      "results": {
+        "1": {
+          "tenants": 1,
+          "threads": 1,
+          "catalog_per_tenant": 100,
+          "operations": 100,
+          "batch_size": 1,
+          "journal_events": 200,
+          "calls": 100,
+          "seconds": 1.961,
+          "ops_sec": 50.98,
+          "p50_ms": 18.57,
+          "p95_ms": 27.7,
+          "p99_ms": 30.72
+        },
+        "20": {
+          "tenants": 1,
+          "threads": 1,
+          "catalog_per_tenant": 100,
+          "operations": 100,
+          "batch_size": 20,
+          "journal_events": 10,
+          "calls": 100,
+          "seconds": 0.099,
+          "ops_sec": 1013.58,
+          "p50_ms": 19.16,
+          "p95_ms": 23.99,
+          "p99_ms": 23.99
+        }
+      }
+    },
+    {
+      "condition": 1,
+      "repetition": 4,
+      "order": [
+        20,
+        1
+      ],
+      "results": {
+        "20": {
+          "tenants": 1,
+          "threads": 8,
+          "catalog_per_tenant": 100,
+          "operations": 100,
+          "batch_size": 20,
+          "journal_events": 10,
+          "calls": 100,
+          "seconds": 0.088,
+          "ops_sec": 1135.76,
+          "p50_ms": 72.29,
+          "p95_ms": 85.44,
+          "p99_ms": 85.44
+        },
+        "1": {
+          "tenants": 1,
+          "threads": 8,
+          "catalog_per_tenant": 100,
+          "operations": 100,
+          "batch_size": 1,
+          "journal_events": 200,
+          "calls": 100,
+          "seconds": 1.261,
+          "ops_sec": 79.32,
+          "p50_ms": 106.23,
+          "p95_ms": 132.08,
+          "p99_ms": 136.11
+        }
+      }
+    },
+    {
+      "condition": 2,
+      "repetition": 4,
+      "order": [
+        1,
+        20
+      ],
+      "results": {
+        "1": {
+          "tenants": 4,
+          "threads": 8,
+          "catalog_per_tenant": 100,
+          "operations": 400,
+          "batch_size": 1,
+          "journal_events": 800,
+          "calls": 400,
+          "seconds": 2.978,
+          "ops_sec": 134.31,
+          "p50_ms": 60.56,
+          "p95_ms": 78.68,
+          "p99_ms": 83.81
+        },
+        "20": {
+          "tenants": 4,
+          "threads": 8,
+          "catalog_per_tenant": 100,
+          "operations": 400,
+          "batch_size": 20,
+          "journal_events": 40,
+          "calls": 400,
+          "seconds": 0.231,
+          "ops_sec": 1729.33,
+          "p50_ms": 78.28,
+          "p95_ms": 91.53,
+          "p99_ms": 95.17
+        }
+      }
+    },
+    {
+      "condition": 3,
+      "repetition": 4,
+      "order": [
+        20,
+        1
+      ],
+      "results": {
+        "20": {
+          "tenants": 1,
+          "threads": 8,
+          "catalog_per_tenant": 1000,
+          "operations": 100,
+          "batch_size": 20,
+          "journal_events": 10,
+          "calls": 100,
+          "seconds": 0.155,
+          "ops_sec": 644.54,
+          "p50_ms": 125.67,
+          "p95_ms": 152.35,
+          "p99_ms": 152.35
+        },
+        "1": {
+          "tenants": 1,
+          "threads": 8,
+          "catalog_per_tenant": 1000,
+          "operations": 100,
+          "batch_size": 1,
+          "journal_events": 200,
+          "calls": 100,
+          "seconds": 3.451,
+          "ops_sec": 28.98,
+          "p50_ms": 272.76,
+          "p95_ms": 309.09,
+          "p99_ms": 309.64
+        }
+      }
+    }
+  ]
+}

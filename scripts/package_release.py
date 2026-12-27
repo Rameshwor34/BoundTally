@@ -47,6 +47,8 @@ def bundle():
                 "external.json",
                 "demand.json",
                 "banking.json",
+                "batch.json",
+                "distributions.json",
                 "qwen2.5-7b.json",
             }:
                 raise ValueError(f"unexpected results file {path}")
@@ -70,6 +72,14 @@ def bundle():
             "research/banking-inputs.json",
             "results/banking.json",
             "docs/BANKING.md",
+            "docs/MEASUREMENTS.md",
+            "docs/BATCH.md",
+            "research/distributions.json",
+            "results/batch.json",
+            "results/distributions.json",
+            "scripts/distribution_study.py",
+            "scripts/batch_bench.py",
+            "src/boundtally/evidence.py",
             "docs/INTEGRATIONS.md",
             "docs/PILOT.md",
             "site/product.js",

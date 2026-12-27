@@ -63,6 +63,10 @@ def _read(path: Path):
         raise ValueError("expected policy file")
     with path.open("rb") as stream:
         raw = stream.read(1_048_577)
+    return _parse(raw, path)
+
+
+def _parse(raw, path):
     if len(raw) > 1_048_576:
         raise ValueError("policy too large")
     data = tomllib.loads(raw.decode("utf8"))
@@ -113,11 +117,22 @@ def _changes(old, new, counts):
 
 
 def inspect_policy(path: Path, baseline: Path | None = None):
-    data = _read(path)
+    return _grade(_read(path), _read(baseline) if baseline is not None else None)
+
+
+def inspect_text(text: str, baseline: str | None = None):
+    """Same review as the CLI, with in-memory inputs for the offline lab."""
+    def parse(value):
+        return _parse(value.encode("utf8"), Path("policy.toml"))
+
+    return _grade(parse(text), parse(baseline) if baseline is not None else None)
+
+
+def _grade(data, baseline):
     ledger = data.get("ledger", {})
     counts = Counter()
     if baseline is not None:
-        _changes(_read(baseline), data, counts)
+        _changes(baseline, data, counts)
     if ledger.get("open_pct", 100) == 100:
         counts["BT003"] += 1
     if "window_hours" not in ledger:

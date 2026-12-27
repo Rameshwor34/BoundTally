@@ -140,7 +140,7 @@ function overview(){
 }
 function ops(rows){
   return table(["Operation","Status","Gateway","Charge ceiling","Lane","Time"],rows.map(o=>[
-    box("details","",el("summary",o.id),el("p",o.ref+" · "+o.group+" · policy v"+o.revision+" · evidence "+o.version)),
+    box("details","",el("summary",o.id),el("p",o.ref+" · "+o.group+" · policy v"+o.revision+" · evidence "+o.version+(o.batch?" · batch "+o.batch.slice(0,12):""))),
     badge(o.status,o.status==="confirmed"?"green":o.status==="unknown"?"amber":""),o.actor,
     amount(o.nominal+o.extra,o.dim)+(o.dim==="records"?" rows":""),o.backed?"Backed":"Open",date(o.at)]));
 }
@@ -162,7 +162,8 @@ function reviews(){
   show(el("p","Preview the effect on existing charges. Answer using independent evidence, then resubmit the pending operation separately."));
   if(!state.questions.length)show(panel("Review queue",el("p","No pending questions.")));
   for(const q of state.questions){
-    show(panel(q.group+" · "+q.operation,
+    show(panel(q.group+" · "+q.operation+(q.batch?" · batch item "+q.position+" of "+q.size:""),
+      ...(q.batch?[el("p","This batch is on hold. No items were charged. Review the group, then resubmit the full proposal.")]:[]),
       el("p","Projected group deviation "+amount(q.projected,q.dim)+" · "+unit(q.dim)+" · "+date(q.at)),
       table(["Window","If cleared","If wrong","Limit"],q.preview.clear.map((r,i)=>[lane[r.ledger],amount(r.exposure,q.dim),amount(q.preview.wrong[i].exposure,q.dim),amount(r.budget,q.dim)])),
       decision("reviewer","Mark wrong","Clear group",(wrong,basis)=>mutate("review",{key:q.key,seq:state.seq,wrong,basis,checkpoint:q.checkpoint},(wrong?"Mark wrong":"Clear")+" for "+q.group+"?"))));

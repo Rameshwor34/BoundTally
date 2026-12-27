@@ -166,3 +166,51 @@ def test_differential_tool_contracts():
     assert set(counts) == {"BT016", "BT017", "BT018", "BT021", "BT022", "BT023", "BT024", "BT025", "BT026", "BT027"}
     assert set(counts) <= set(RULES)
     assert counts["BT021"] == 2
+
+
+@pytest.mark.parametrize("kind", ["audit", "report"])
+def test_detached_attestation_requires_valid_evidence_and_expected_context(tmp_path, kind, example):
+    pytest.importorskip("cryptography")
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    signer = Ed25519PrivateKey.generate()
+    private = tmp_path / "operator.pem"
+    public = tmp_path / "reviewer.pem"
+    private.write_bytes(signer.private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
+    ))
+    private.chmod(0o600)
+    public.write_bytes(signer.public_key().public_bytes(
+        serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+    ))
+    output = tmp_path / "receipt.json"
+    data = tmp_path / "evidence.json"
+    if kind == "report":
+        assert run("report", "--policy", example, "--out", data).returncode == 0
+        head = json.loads(data.read_text())["head"]
+    else:
+        log = AuditLog(data)
+        head = log.append({"tool": "private-tool", "verdict": "deny"})
+    common = [data, "--kind", kind, "--signature", output]
+    sign = ["attest", *common, "--private-key", private, "--context", "review-01", "--head"]
+    check = ["check-attestation", *common, "--public-key", public, "--context"]
+    assert run(*sign, "0" * 64).returncode != 0 and not output.exists()
+    assert run(*sign, head).returncode == 0
+    saved = output.read_bytes()
+    assert b"private-tool" not in saved and b"review-01" not in saved
+    assert run(*sign, head).returncode != 0 and output.read_bytes() == saved
+    assert run(*check, "review-01").returncode == 0
+    assert run(*check, "review-02").returncode != 0
+    data.write_text("{}")
+    assert run(*check, "review-01").returncode != 0
+
+
+def test_audit_verify_refuses_empty_and_ambiguous_json(tmp_path):
+    journal = tmp_path / "journal.jsonl"
+    journal.write_text("")
+    assert run("audit-verify", journal).returncode != 0
+    AuditLog(journal).append({"verdict": "deny"})
+    saved = journal.read_text()
+    journal.write_text(saved.replace('"verdict":', '"verdict": "allow", "verdict":'))
+    assert run("audit-verify", journal).returncode != 0

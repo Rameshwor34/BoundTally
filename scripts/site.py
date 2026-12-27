@@ -29,6 +29,8 @@ with ZipFile(out / "engine.zip", "w") as z:
             "ledger",
             "provenance",
             "reports",
+            "policy",
+            "inspection",
             "rpc",
         ),
         "dealroom": ("__init__",),
@@ -38,7 +40,18 @@ with ZipFile(out / "engine.zip", "w") as z:
         for name in names:
             relative = f"{package}/{name}.py"
             z.writestr(ZipInfo(relative), Path("src", relative).read_text(encoding="utf8").encode())
-studies = ("bench", "pilot", "reviews", "adaptive", "validation", "external", "demand", "banking")
+studies = (
+    "bench",
+    "pilot",
+    "reviews",
+    "adaptive",
+    "validation",
+    "external",
+    "demand",
+    "banking",
+    "batch",
+    "distributions",
+)
 for name in studies:
     shutil.copy(f"results/{name}.json", out)
 documents = (
@@ -53,6 +66,7 @@ documents = (
     "EXTERNAL",
     "DEMAND",
     "BANKING",
+    "MEASUREMENTS",
 )
 for name in documents:
     body = Path(f"docs/{name}.md").read_text(encoding="utf8").replace("](../results/", "](")

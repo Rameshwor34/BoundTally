@@ -1,6 +1,6 @@
 # Operating the enterprise preview
 
-BoundTally 0.6.0a2 is a staging build. Its deployment tests use synthetic providers. Do not route live payments to this image. A real rollout still needs independent security and domain review, end-to-end adapter tests, a capacity plan, backup infrastructure and a tested identity provider.
+BoundTally 0.6.0a3 is a staging build. Its deployment tests use synthetic providers. Do not route live payments to this image. A real rollout still needs independent security and domain review, end-to-end adapter tests, a capacity plan, backup infrastructure and a tested identity provider.
 
 ## Provision and upgrade a database
 
@@ -23,7 +23,7 @@ Use a dedicated PostgreSQL database provisioned as described in the [enterprise 
 The deployment target is Linux amd64. The [controller Dockerfile](../deploy/Dockerfile) pins a Python image by digest and installs the exact wheels in [controller-lock.txt](../deploy/controller-lock.txt) with hash checks. The deployment uses UID and GID 65534, a read-only root, no Linux capabilities, a small temporary filesystem and a loopback port. Its build context allows only controller sources, UI, schema, probe and dependency lock. The legacy root Compose file serves a separate synthetic finance example.
 
 ```sh
-docker build --platform linux/amd64 -f deploy/Dockerfile -t boundtally-controller:0.6.0a2 .
+docker build --platform linux/amd64 -f deploy/Dockerfile -t boundtally-controller:0.6.0a3 .
 python scripts/controller_test.py
 ```
 
