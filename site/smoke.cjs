@@ -99,6 +99,7 @@ async function smoke(channel,width){
     assert.match(await page.innerText("#events"),/proposed/)
     await page.check("#forged")
     assert.match(await page.innerText("#source"),/PREVIOUS SETTINGS/)
+    assert.equal(await page.locator("#download").getAttribute("href"),null)
     await page.selectOption("#attack","bulk_share")
     await page.locator("#wrong").press("End")
     await page.click("#run")
