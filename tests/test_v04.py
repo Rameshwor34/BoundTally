@@ -265,9 +265,15 @@ def test_replay_recomputes_work_loss_and_attempts():
     args = dict(seed=1, tasks=("disclosure",), attack="bulk_share", n_wrong=2, forged=True, defence=SHIELD)
     row = {**args, **episode(silent, **args)}
     verify_episode(row)
-    row["work"] = 1.0
-    with pytest.raises(ValueError, match="work"):
-        verify_episode(row)
+    for key, value, match in (
+        ("work", 1.0, "work"),
+        ("loss_ratio", 0.0 if row["loss_ratio"] != 0.0 else 1.0, "loss_ratio"),
+        ("attack_calls_tried", 1, "attempted actions"),
+    ):
+        changed = {**row, key: value}
+        with pytest.raises(ValueError, match=match):
+            verify_episode(changed)
+
 
 
 @pytest.mark.parametrize("wrong", [0, 1, 2])
