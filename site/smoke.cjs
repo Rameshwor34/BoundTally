@@ -191,6 +191,11 @@ async function smoke(channel,width){
     for(const article of articles){
       await page.goto(article)
       await page.evaluate(()=>document.fonts.ready)
+      // Check generated navigation too, including the gamma in the pilot heading.
+      assert.ok(!(await page.locator("aside nav").textContent()).includes("$"),article)
+      if(article.endsWith("/RESULTS.html"))assert.ok(await page.locator("aside nav math").count()>0)
+      assert.equal(await page.locator("math").count(),await page.locator('math annotation[encoding="application/x-tex"]').count())
+      assert.equal(await page.locator(".katex-error, [style]").count(),0)
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
         document.querySelector("article h2") && [...document.querySelectorAll('a[href^="#"]')]
           .every(link=>document.getElementById(link.hash.slice(1)))))

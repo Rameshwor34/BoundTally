@@ -113,7 +113,12 @@ function render(name) {
     const example = theory && heading === "Worked example"
     if (token.tag === "h2" || example) {
       const text = sectionLabel(heading)
-      toc.push('<a href="#' + id + '">' + esc(text) + '</a>')
+      // Reuse the article's inline math rules for section titles. Strip
+      // link wrappers so a linked heading cannot nest anchors in the menu.
+      const parts = md.parseInline(text, env)[0].children
+        .filter(part => part.type !== "link_open" && part.type !== "link_close")
+      const label = md.renderer.renderInline(parts, md.options, env)
+      toc.push('<a href="#' + id + '">' + label + '</a>')
     }
   }
   let body = md.renderer.render(tokens, md.options, env)
