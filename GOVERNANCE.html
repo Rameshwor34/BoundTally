@@ -1,0 +1,110 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><title>Who can change a loss limit? | BoundTally</title>
+<link rel="icon" href="mark.svg">
+
+<link rel="stylesheet" href="reader.css"><script defer src="reader.js"></script></head>
+<body id="top"><a class="skip" href="#article">Skip to article</a>
+<header><div class="wrap"><a class="brand" href="./#overview"><img src="mark.svg" width="34" height="34" alt="">BoundTally</a>
+<a href="./#results">← Research</a><a class="sim" href="./#lab">Run simulator ↗</a></div></header>
+<main><div class="banner"><div class="wrap"><div><div class="eyebrow">Research library</div>
+<h1>Who can change a loss limit?</h1><div class="meta">5 min read</div></div></div></div>
+<div class="wrap layout"><aside><div class="eyebrow">On this page</div><nav aria-label="Article sections"><a href="#start-with-a-safe-rehearsal">Start with a safe rehearsal</a><a href="#changes-while-someone-reviews">Changes while someone reviews</a><a href="#integrate-an-administrative-client">Integrate an administrative client</a><a href="#configure-and-operate-the-boundary">Configure and operate the boundary</a></nav>
+<div class="utilities"><button type="button" id="print" hidden>Print / Save PDF</button>
+<a href="https://github.com/Rameshwor34/BoundTally/blob/main/docs/GOVERNANCE.md">Source on GitHub ↗</a></div></aside>
+<article id="article"><p><strong>One administrator can stop new admissions. A second administrator must agree before a live controller can resume or apply different rules.</strong> This separation covers policy publication. It does not require two new sign-offs for each request that already fits the approved policy.</p>
+<p><a href="https://rameshwor34.github.io/BoundTally/#pilot">Try the synthetic walkthrough</a> · <a href="THREAT_MODEL.html">Review deployment assumptions</a></p>
+<h2 id="start-with-a-safe-rehearsal">Start with a safe rehearsal</h2>
+<p>Use a fresh <a href="https://github.com/Rameshwor34/BoundTally/blob/main/docs/ENTERPRISE.md">synthetic console</a> with the private administrator accounts for the same organization. Use separate sessions. Keep credentials out of this website, proposals and screenshots. Existing synthetic demos retain their original settings. Never reuse a demo token in a deployment.</p>
+<ol>
+<li>Sign in with the first administrator account and open <strong>Policy</strong>. Edit the daily payment limit in minor units and select <strong>Preview impact</strong>.</li>
+<li>Check the affected catalog entries, six projected balances and pending reviews that will reset. Select <strong>Submit for approval</strong>. The active revision stays unchanged.</li>
+<li>Sign out. Sign in as a different administrator for that organization. Compare the current and proposed values against the authorized change request. Expand modified entries to check recipients, evidence, offline permissions, amounts and actor lists.</li>
+<li>Select <strong>Approve and apply</strong> or <strong>Decline proposal</strong>. The controller serializes the decision with other changes for the same organization. Check the revision and journal afterward.</li>
+</ol>
+<p>A higher budget does not fix incorrect evidence. A lower limit can leave existing exposure above the new cap. A rule replacement removes clearance discounts and pending questions, retaining known pricing errors. Review these consequences even when the rule values look unchanged.</p>
+<h2 id="changes-while-someone-reviews">Changes while someone reviews</h2>
+<p>Each organization has one pending proposal. Its lifetime is 15 minutes by the controller database clock. Expiry prevents approval and leaves the active policy unchanged.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Required response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The proposing account tries to approve</td>
+<td>Use a distinct active administrator account. The proposer can withdraw.</td>
+</tr>
+<tr>
+<td>The journal advances after the reviewer opens the proposal</td>
+<td>Refresh and check the latest snapshot.</td>
+</tr>
+<tr>
+<td>A balance, finding or review question changes the original impact</td>
+<td>Withdraw or decline the proposal and submit a new preview.</td>
+</tr>
+<tr>
+<td>The proposer loses admin access</td>
+<td>Decline the old proposal and start again with active accounts.</td>
+</tr>
+<tr>
+<td>A proposal expires</td>
+<td>Review from scratch. An expired entry can be replaced.</td>
+</tr>
+<tr>
+<td>Two administrators submit a decision concurrently</td>
+<td>Only one decision can consume the proposal. Refresh to find the outcome.</td>
+</tr>
+<tr>
+<td>An emergency pause succeeds</td>
+<td>The pending proposal is canceled. New online work and offline allocations stop. Existing grants remain usable until their deadlines.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Approving rules while paused leaves the organization paused. Resume is a separate proposal. Unresolved operations and offline reservations continue to count against the applicable limits. Read the <a href="https://github.com/Rameshwor34/BoundTally/blob/main/docs/OPERATIONS.md">operating guide</a> before deciding whether a pause is sufficient.</p>
+<h2 id="integrate-an-administrative-client">Integrate an administrative client</h2>
+<p>Send authenticated JSON requests through the private controller. Match the organization, actor and role from the trusted access configuration. Never include credentials inside a JSON body.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Request</th>
+<th>What to send or retain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET <code>/api/state</code></td>
+<td>Read the current revision, rules and <code>dual_control</code>. Only admins receive proposed rules.</td>
+</tr>
+<tr>
+<td>POST <code>/api/policy/preview</code></td>
+<td>Send the current revision and complete proposed rules. For a resume send <code>suspended: false</code> alone with the revision. Review the returned effective rules, impact and checkpoint.</td>
+</tr>
+<tr>
+<td>POST <code>/api/policy/propose</code></td>
+<td>Send the same body and checkpoint. Save the proposal ID and expiry. A proposer may replace their own proposal using a fresh preview.</td>
+</tr>
+<tr>
+<td>GET <code>/api/state</code> as the second administrator</td>
+<td>Inspect <code>pending_policy</code>, including the proposer, expiry, exact rules, impact, approval eligibility and reviewer-specific checkpoint.</td>
+</tr>
+<tr>
+<td>POST <code>/api/policy/decision</code></td>
+<td>Send <code>proposal</code> set to that ID, the second administrator's <code>checkpoint</code> and a boolean <code>approve</code>. The server applies the stored rules. The request cannot supply replacement rules.</td>
+</tr>
+<tr>
+<td>POST <code>/api/policy</code></td>
+<td>For emergency pause send only the current revision and <code>suspended: true</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>After a conflict or timeout, read the latest state. Do not substitute a fresh checkpoint into an old approval. A denial can itself advance the journal. The server calculates the decision again while holding the organization lock. A checkpoint binds the current view to the administrator and is meaningful only inside the authenticated workflow.</p>
+<h2 id="configure-and-operate-the-boundary">Configure and operate the boundary</h2>
+<p>Non-synthetic configurations always use dual control. Supplying <code>dual_control: false</code> with external adapters is rejected. Configure two or more distinct active administrator actors for each organization that needs to publish or resume. Missing a second account leaves pause available but prevents proposing a change. Check existing actor names for case-only duplicates before upgrading. The configuration validator rejects those duplicates across all roles within an organization.</p>
+<p>Fresh synthetic demos set <code>dual_control: true</code> and supply an additional <code>admin-west</code> identity. An older simulation without that setting retains direct publication for compatibility. In the Python authority, direct activation defaults to emergency pause only. The explicit <code>single_admin=True</code> option is for isolated trusted simulations. Restrict database access, deployment settings and direct Python access to the trusted service.</p>
+<p>The control distinguishes administrator IDs. Independent people, secure enrollment, account recovery and absence of shared credentials remain operator responsibilities. Each request authenticates against one access-file snapshot. Changes during an in-flight request may take effect on the next request. Preserve the journal and protect backups, which can contain the full pending catalog. Never mix old and new controller writers. An older writer cannot enforce the new approval requirement.</p>
+<p>The design follows <a href="https://csrc.nist.gov/glossary/term/separation_of_duty">NIST guidance on separation of duty</a> and <a href="https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html">OWASP transaction authorization guidance</a>. Independent control assessment is still required.</p>
+<footer><a href="THEORY.html">Read the proofs →</a><a href="#top">Back to top ↑</a></footer></article></div></main></body></html>

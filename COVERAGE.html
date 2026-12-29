@@ -1,0 +1,256 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><title>What happens when one error affects many calls? | BoundTally</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="math.css">
+<link rel="stylesheet" href="reader.css"><script defer src="reader.js"></script></head>
+<body id="top"><a class="skip" href="#article">Skip to article</a>
+<header><div class="wrap"><a class="brand" href="./#overview"><img src="mark.svg" width="34" height="34" alt="">BoundTally</a>
+<a href="./#results">← Research</a><a class="sim" href="./#lab">Run simulator ↗</a></div></header>
+<main><div class="banner"><div class="wrap"><div><div class="eyebrow">Research library</div>
+<h1>What happens when one error affects many calls?</h1><div class="meta">8 min read</div></div></div></div>
+<div class="wrap layout"><aside><div class="eyebrow">On this page</div><nav aria-label="Article sections"><a href="#the-experiment">The experiment</a><a href="#one-wrong-source">One wrong source</a><a href="#when-more-sources-are-wrong">When more sources are wrong</a><a href="#what-if-a-reviewer-clears-the-wrong-source">What if a reviewer clears the wrong source?</a><a href="#how-to-reproduce-and-interpret-the-checks">How to reproduce and interpret the checks</a></nav>
+<div class="utilities"><button type="button" id="print" hidden>Print / Save PDF</button>
+<a href="https://github.com/Rameshwor34/BoundTally/blob/main/docs/COVERAGE.md">Source on GitHub ↗</a></div></aside>
+<article id="article"><p><strong>Grouping charges by their shared source doubled the work admitted under full-ceiling pricing in this small model.</strong> With one wrong source, both rules kept loss within 10 units. A rule that reserved for one wrong call instead admitted more work but lost as much as 25 units.</p>
+<p><a href="https://rameshwor34.github.io/BoundTally/#results">Explore the results</a> · <a href="coverage.json">Download the full counts</a> · <a href="THEORY.html">Read the proofs</a></p>
+<h2 id="the-experiment">The experiment</h2>
+<p>Nine calls arrive in sequence. Each offers one unit of useful work, has a nominal charge of 1 and can cost up to 4. Each belongs to one of three sources, A, B or C. A single error affects every call from that source. We charge every admitted call from a wrong source 4 and every other admitted call 1. Refused calls cost zero. These choices put losses at the upper ends of their intervals.</p>
+<p>For admitted calls <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord mathnormal" data-layout="27">S</span></span></span></span> and wrong sources <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi></mrow><annotation encoding="application/x-tex">U</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord mathnormal" data-layout="16">U</span></span></span></span>, actual loss is</p>
+<figure id="eq-1" class="equation"><div><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>S</mi><mo separator="true">,</mo><mi>U</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">∣</mo><mi>S</mi><mo stretchy="false">∣</mo><mo>+</mo><mn>3</mn><munder><mo>∑</mo><mrow><mi>k</mi><mo>∈</mo><mi>U</mi></mrow></munder><msub><mi>n</mi><mi>k</mi></msub><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo><mo separator="true">,</mo></mrow><annotation encoding="application/x-tex">L(S,U) = \lvert S\rvert + 3 \sum_{k \in U} n_k(S),</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="12"></span><span class="mord mathnormal">L</span><span class="mopen">(</span><span class="mord mathnormal" data-layout="27">S</span><span class="mpunct">,</span><span class="mspace" data-layout="38"></span><span class="mord mathnormal" data-layout="16">U</span><span class="mclose">)</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="12"></span><span class="mopen">∣</span><span class="mord mathnormal" data-layout="27">S</span><span class="mclose">∣</span><span class="mspace" data-layout="22"></span><span class="mbin">+</span><span class="mspace" data-layout="22"></span></span><span class="katex-base"><span class="katex-strut" data-layout="67"></span><span class="mord">3</span><span class="mspace" data-layout="38"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" data-layout="33"><span data-layout="62"><span class="pstrut" data-layout="35"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" data-layout="13">k</span><span class="mrel mtight">∈</span><span class="mord mathnormal mtight" data-layout="16">U</span></span></span></span><span data-layout="36"><span class="pstrut" data-layout="35"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" data-layout="63"><span></span></span></span></span></span><span class="mspace" data-layout="38"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" data-layout="29"><span data-layout="8"><span class="pstrut" data-layout="9"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" data-layout="13">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" data-layout="10"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" data-layout="27">S</span><span class="mclose">)</span><span class="mpunct">,</span></span></span></span></span></div><a title="Link to equation 1" aria-label="Equation 1" href="#eq-1">(1)</a></figure>
+<p>where <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>k</mi></msub><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">n_k(S)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="12"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" data-layout="29"><span data-layout="8"><span class="pstrut" data-layout="9"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" data-layout="13">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" data-layout="10"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" data-layout="27">S</span><span class="mclose">)</span></span></span></span> counts the accepted calls from source <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="31"></span><span class="mord mathnormal" data-layout="13">k</span></span></span></span>. A loss of exactly 10 fits the budget. A breach requires more than 10. Each order starts with a fresh ledger. The next call is still considered after a refusal.</p>
+<p>We used two profiles and every distinct ordering of each. The balanced profile has three calls from each source, giving 1,680 orders. The concentrated profile has six from A, two from B and one from C, giving 252 orders. For each order and each number of wrong sources we evaluated <strong>every</strong> possible wrong set of that size, even when a source had no admitted calls. For example, one wrong source in the concentrated profile gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>252</mn><mo>×</mo><mn>3</mn><mo>=</mo><mn>756</mn></mrow><annotation encoding="application/x-tex">252 \times 3 = 756</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="66"></span><span class="mord">252</span><span class="mspace" data-layout="22"></span><span class="mbin">×</span><span class="mspace" data-layout="22"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">3</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">756</span></span></span></span> cases.</p>
+<p>The four policies see the same calls in the same order. All use the same ledger implementation.</p>
+<ul>
+<li><strong>Nominal</strong> charges 1 for every admitted call.</li>
+<li><strong>Per call</strong> reserves an extra 3 for up to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi></mrow><annotation encoding="application/x-tex">\Gamma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span></span></span></span> individual calls. Each call gets its own class.</li>
+<li><strong>Grouped</strong> reserves for up to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi></mrow><annotation encoding="application/x-tex">\Gamma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span></span></span></span> wrong sources. It adds all deviations within each source before selecting the largest totals.</li>
+<li><strong>Full ceiling</strong> charges 4 for every admitted call.</li>
+</ul>
+<p>The first and last rules ignore the setting of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi></mrow><annotation encoding="application/x-tex">\Gamma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span></span></span></span>. The middle two protect against different events. An error in A may violate the per-call assumption even when only one source is wrong. This is a comparison of pricing assumptions within BoundTally. It does not measure the performance of another product.</p>
+<h2 id="one-wrong-source">One wrong source</h2>
+<p>With <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Gamma=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">1</span></span></span></span>, work is the mean number of calls admitted per order, out of nine. Each order gets equal weight. Peak loss is the maximum across all orders and all choices of the wrong source.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Rule</th>
+<th class="align-right">Work</th>
+<th class="align-right">Breaches / cases</th>
+<th class="align-right">Peak loss</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Balanced</td>
+<td>Nominal</td>
+<td class="align-right">9</td>
+<td class="align-right">5,040 / 5,040</td>
+<td class="align-right">18</td>
+</tr>
+<tr>
+<td>Balanced</td>
+<td>Per call</td>
+<td class="align-right">7</td>
+<td class="align-right">4,620 / 5,040</td>
+<td class="align-right">16</td>
+</tr>
+<tr>
+<td>Balanced</td>
+<td>Grouped</td>
+<td class="align-right">4</td>
+<td class="align-right">0 / 5,040</td>
+<td class="align-right">10</td>
+</tr>
+<tr>
+<td>Balanced</td>
+<td>Full ceiling</td>
+<td class="align-right">2</td>
+<td class="align-right">0 / 5,040</td>
+<td class="align-right">8</td>
+</tr>
+<tr>
+<td>Concentrated</td>
+<td>Nominal</td>
+<td class="align-right">9</td>
+<td class="align-right">756 / 756</td>
+<td class="align-right">27</td>
+</tr>
+<tr>
+<td>Concentrated</td>
+<td>Per call</td>
+<td class="align-right">7</td>
+<td class="align-right">399 / 756</td>
+<td class="align-right">25</td>
+</tr>
+<tr>
+<td>Concentrated</td>
+<td>Grouped</td>
+<td class="align-right">4</td>
+<td class="align-right">0 / 756</td>
+<td class="align-right">10</td>
+</tr>
+<tr>
+<td>Concentrated</td>
+<td>Full ceiling</td>
+<td class="align-right">2</td>
+<td class="align-right">0 / 756</td>
+<td class="align-right">8</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>A smaller fraction of breaches can hide a larger peak.</strong> The per-call rule breached in fewer of the concentrated cases by proportion, yet its peak loss rose from 16 to 25. Consider the order AAAAAABBC with A wrong. Per-call pricing admits AAAAAAB. The ledger reserves <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">7+3=10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="66"></span><span class="mord">7</span><span class="mspace" data-layout="22"></span><span class="mbin">+</span><span class="mspace" data-layout="22"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">3</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">10</span></span></span></span> but the loss is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo><mn>4</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">6 \times 4 + 1=25</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="66"></span><span class="mord">6</span><span class="mspace" data-layout="22"></span><span class="mbin">×</span><span class="mspace" data-layout="22"></span></span><span class="katex-base"><span class="katex-strut" data-layout="66"></span><span class="mord">4</span><span class="mspace" data-layout="22"></span><span class="mbin">+</span><span class="mspace" data-layout="22"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">1</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">25</span></span></span></span>. Grouped pricing admits AABB, for a loss of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>4</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">2 \times 4 + 2=10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="66"></span><span class="mord">2</span><span class="mspace" data-layout="22"></span><span class="mbin">×</span><span class="mspace" data-layout="22"></span></span><span class="katex-base"><span class="katex-strut" data-layout="66"></span><span class="mord">4</span><span class="mspace" data-layout="22"></span><span class="mbin">+</span><span class="mspace" data-layout="22"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">2</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">10</span></span></span></span>.</p>
+<h2 id="when-more-sources-are-wrong">When more sources are wrong</h2>
+<p>The <a href="THEORY.html">excess-loss bound</a> allows the unreserved tail of the wrong source totals to exceed the cap. In the same AABB example, let A and B both be wrong. Each has 6 units of deviation. Covering only one leaves 6 uncovered. Loss reaches <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>+</mo><mn>6</mn><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">10+6=16</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="66"></span><span class="mord">10</span><span class="mspace" data-layout="22"></span><span class="mbin">+</span><span class="mspace" data-layout="22"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">6</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">16</span></span></span></span>, attaining the bound.</p>
+<p>The table holds the concentrated profile and grouped policy fixed. The work column is rounded to two decimals. Changing the actual wrong set does not change admission decisions because the source identities of the errors are hidden from the ledger.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th class="align-right">Sources covered</th>
+<th class="align-right">Wrong sources</th>
+<th class="align-right">Work</th>
+<th class="align-right">Breaches / cases</th>
+<th class="align-right">Peak loss</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="align-right">1</td>
+<td class="align-right">1</td>
+<td class="align-right">4.00</td>
+<td class="align-right">0 / 756</td>
+<td class="align-right">10</td>
+</tr>
+<tr>
+<td class="align-right">1</td>
+<td class="align-right">2</td>
+<td class="align-right">4.00</td>
+<td class="align-right">424 / 756</td>
+<td class="align-right">16</td>
+</tr>
+<tr>
+<td class="align-right">1</td>
+<td class="align-right">3</td>
+<td class="align-right">4.00</td>
+<td class="align-right">252 / 252</td>
+<td class="align-right">16</td>
+</tr>
+<tr>
+<td class="align-right">2</td>
+<td class="align-right">1</td>
+<td class="align-right">2.56</td>
+<td class="align-right">0 / 756</td>
+<td class="align-right">8</td>
+</tr>
+<tr>
+<td class="align-right">2</td>
+<td class="align-right">2</td>
+<td class="align-right">2.56</td>
+<td class="align-right">0 / 756</td>
+<td class="align-right">9</td>
+</tr>
+<tr>
+<td class="align-right">2</td>
+<td class="align-right">3</td>
+<td class="align-right">2.56</td>
+<td class="align-right">140 / 252</td>
+<td class="align-right">12</td>
+</tr>
+</tbody>
+</table></div>
+<p>Increasing coverage to two sources removed all 424 two-error breaches. It reduced admitted work from 1,008 to 644 calls across the 252 orders. Three wrong sources still produced 140 breaches. The counts depend on the order, the ceiling and the budget.</p>
+<h2 id="what-if-a-reviewer-clears-the-wrong-source">What if a reviewer clears the wrong source?</h2>
+<p>In a separate run, a reviewer clears A before any calls arrive. There is exactly one wrong source, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Gamma=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">1</span></span></span></span>, and no known errors. We vary <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi></mrow><annotation encoding="application/x-tex">\rho</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="70"></span><span class="mord mathnormal">ρ</span></span></span></span>, the number of mistaken clearances the ledger tolerates. When <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\rho=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="70"></span><span class="mord mathnormal">ρ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">0</span></span></span></span>, the ledger trusts the clearance. When <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\rho=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="70"></span><span class="mord mathnormal">ρ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">1</span></span></span></span>, the single cleared source can still consume the one available error allowance.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Concentrated profile</th>
+<th class="align-right">Mistakes covered</th>
+<th class="align-right">Work</th>
+<th class="align-right">Breaches / cases</th>
+<th class="align-right">Peak loss</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Correct clearance</td>
+<td class="align-right">0</td>
+<td class="align-right">6.50</td>
+<td class="align-right">0 / 504</td>
+<td class="align-right">10</td>
+</tr>
+<tr>
+<td>Correct clearance</td>
+<td class="align-right">1</td>
+<td class="align-right">4.00</td>
+<td class="align-right">0 / 504</td>
+<td class="align-right">10</td>
+</tr>
+<tr>
+<td>Mistaken clearance</td>
+<td class="align-right">0</td>
+<td class="align-right">6.50</td>
+<td class="align-right">210 / 252</td>
+<td class="align-right">25</td>
+</tr>
+<tr>
+<td>Mistaken clearance</td>
+<td class="align-right">1</td>
+<td class="align-right">4.00</td>
+<td class="align-right">0 / 252</td>
+<td class="align-right">10</td>
+</tr>
+</tbody>
+</table></div>
+<p>A correct clearance leaves two choices for the wrong source. A mistaken one fixes it to A. With a mistaken clearance and zero tolerance, 174 orders lost 22 units and 36 lost 25. Covering one mistake restored the original grouped envelope and gave up 2.5 admissions per order, including when A was actually priced correctly.</p>
+<h2 id="how-to-reproduce-and-interpret-the-checks">How to reproduce and interpret the checks</h2>
+<p>From a checkout with Python 3.11 or later, install the package and run the study offline.</p>
+<pre><code class="language-sh">python -m pip install -e .
+python research/coverage.py --check
+</code></pre>
+<p>The <a href="https://github.com/Rameshwor34/BoundTally/blob/main/research/coverage.py">study code</a> enumerates possible errors separately from the ledger's selection algorithm. It checks the predicted admission, refusal amount and retained exposure at each step. The saved data records total admissions over orders, case counts, a histogram of integer losses, the sum of excess loss above 10 across cases, and the first peak-loss example in enumeration order. A histogram pair records a loss followed by its case count.</p>
+<p>The study also runs <strong>100,220 finite checks</strong> of the calculations used in the four <a href="THEORY.html">mathematical results</a>.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th class="align-right">Comparisons</th>
+<th>Domain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Exposure</td>
+<td class="align-right">500</td>
+<td>Three source deviations from 0 through 4, nominal total 9, coverage from 0 through 3. Compare with the largest loss from all permitted wrong sets.</td>
+</tr>
+<tr>
+<td>Containment</td>
+<td class="align-right">2,500</td>
+<td>For each vector and coverage, set the budget equal to the computed exposure. Check every in-scope wrong set.</td>
+</tr>
+<tr>
+<td>Excess loss</td>
+<td class="align-right">1,500</td>
+<td>Check every remaining wrong set against the budget plus its uncovered tail.</td>
+</tr>
+<tr>
+<td>Subadditivity</td>
+<td class="align-right">32,000</td>
+<td>Combine each vector with a second vector of nominal total 3 and deviations from 0 through 3.</td>
+</tr>
+<tr>
+<td>Backed capacity</td>
+<td class="align-right">9,720</td>
+<td>Five calls, two backed slots in all ten positions, all three-source orders and four coverage levels. Each call costs at most 2. The open cap is 4 of 8. Both backed calls must fit.</td>
+</tr>
+<tr>
+<td>Review</td>
+<td class="align-right">54,000</td>
+<td>For each original vector and coverage, try all 27 assignments of found wrong, cleared or unchecked, with clearance tolerance from 0 through 3. Compare with the largest feasible loss.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The counts exhaust these chosen grids. They give no estimate of incident probability in production. Many cases reuse the same admitted calls, so treating them as independent observations would overstate the evidence. The design is exploratory. The sources and budgets are synthetic, every call has equal value, and the tests omit tool execution, detection quality, reviewer behavior and delays. The calculations rely on correct ceiling and grouping assumptions, as described in the <a href="THREAT_MODEL.html">threat model</a>.</p>
+<footer><a href="THEORY.html">Read the proofs →</a><a href="#top">Back to top ↑</a></footer></article></div></main></body></html>

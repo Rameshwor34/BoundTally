@@ -1,0 +1,2055 @@
+{
+  "budget": 10,
+  "checks": {
+    "arrival_orders": 9720,
+    "containment": 2500,
+    "envelopes": 500,
+    "excess": 1500,
+    "review": 54000,
+    "subadditivity": 32000
+  },
+  "deviation": 3,
+  "nominal": 1,
+  "offered": 9,
+  "profiles": {
+    "balanced": [
+      3,
+      3,
+      3
+    ],
+    "concentrated": [
+      6,
+      2,
+      1
+    ]
+  },
+  "reviews": [
+    {
+      "admitted": 7160,
+      "breaches": 0,
+      "cases": 3360,
+      "cleared": "A",
+      "excess_units": 0,
+      "gamma": 1,
+      "histogram": [
+        [
+          4,
+          272
+        ],
+        [
+          7,
+          816
+        ],
+        [
+          8,
+          880
+        ],
+        [
+          10,
+          1392
+        ]
+      ],
+      "mistaken": false,
+      "orders": 1680,
+      "profile": "balanced",
+      "rho": 0,
+      "witness": {
+        "admitted": "AABB",
+        "order": "AABBABCCC",
+        "wrong": "B"
+      },
+      "worst_loss": 10
+    },
+    {
+      "admitted": 7160,
+      "breaches": 440,
+      "cases": 1680,
+      "cleared": "A",
+      "excess_units": 1760,
+      "gamma": 1,
+      "histogram": [
+        [
+          4,
+          152
+        ],
+        [
+          7,
+          816
+        ],
+        [
+          10,
+          272
+        ],
+        [
+          14,
+          440
+        ]
+      ],
+      "mistaken": true,
+      "orders": 1680,
+      "profile": "balanced",
+      "rho": 0,
+      "witness": {
+        "admitted": "AAABC",
+        "order": "AAABBBCCC",
+        "wrong": "A"
+      },
+      "worst_loss": 14
+    },
+    {
+      "admitted": 6720,
+      "breaches": 0,
+      "cases": 3360,
+      "cleared": "A",
+      "excess_units": 0,
+      "gamma": 1,
+      "histogram": [
+        [
+          4,
+          304
+        ],
+        [
+          7,
+          1632
+        ],
+        [
+          10,
+          1424
+        ]
+      ],
+      "mistaken": false,
+      "orders": 1680,
+      "profile": "balanced",
+      "rho": 1,
+      "witness": {
+        "admitted": "AABB",
+        "order": "AAABBBCCC",
+        "wrong": "B"
+      },
+      "worst_loss": 10
+    },
+    {
+      "admitted": 6720,
+      "breaches": 0,
+      "cases": 1680,
+      "cleared": "A",
+      "excess_units": 0,
+      "gamma": 1,
+      "histogram": [
+        [
+          4,
+          152
+        ],
+        [
+          7,
+          816
+        ],
+        [
+          10,
+          712
+        ]
+      ],
+      "mistaken": true,
+      "orders": 1680,
+      "profile": "balanced",
+      "rho": 1,
+      "witness": {
+        "admitted": "AABB",
+        "order": "AAABBBCCC",
+        "wrong": "A"
+      },
+      "worst_loss": 10
+    },
+    {
+      "admitted": 1638,
+      "breaches": 0,
+      "cases": 504,
+      "cleared": "A",
+      "excess_units": 0,
+      "gamma": 1,
+      "histogram": [
+        [
+          4,
+          30
+        ],
+        [
+          7,
+          48
+        ],
+        [
+          10,
+          426
+        ]
+      ],
+      "mistaken": false,
+      "orders": 252,
+      "profile": "concentrated",
+      "rho": 0,
+      "witness": {
+        "admitted": "AAAAAAB",
+        "order": "AAAAAABBC",
+        "wrong": "B"
+      },
+      "worst_loss": 10
+    },
+    {
+      "admitted": 1638,
+      "breaches": 210,
+      "cases": 252,
+      "cleared": "A",
+      "excess_units": 2628,
+      "gamma": 1,
+      "histogram": [
+        [
+          7,
+          12
+        ],
+        [
+          10,
+          30
+        ],
+        [
+          22,
+          174
+        ],
+        [
+          25,
+          36
+        ]
+      ],
+      "mistaken": true,
+      "orders": 252,
+      "profile": "concentrated",
+      "rho": 0,
+      "witness": {
+        "admitted": "AAAAAAB",
+        "order": "AAAAAABBC",
+        "wrong": "A"
+      },
+      "worst_loss": 25
+    },
+    {
+      "admitted": 1008,
+      "breaches": 0,
+      "cases": 504,
+      "cleared": "A",
+      "excess_units": 0,
+      "gamma": 1,
+      "histogram": [
+        [
+          4,
+          80
+        ],
+        [
+          7,
+          332
+        ],
+        [
+          10,
+          92
+        ]
+      ],
+      "mistaken": false,
+      "orders": 252,
+      "profile": "concentrated",
+      "rho": 1,
+      "witness": {
+        "admitted": "AABB",
+        "order": "AAAAAABBC",
+        "wrong": "B"
+      },
+      "worst_loss": 10
+    },
+    {
+      "admitted": 1008,
+      "breaches": 0,
+      "cases": 252,
+      "cleared": "A",
+      "excess_units": 0,
+      "gamma": 1,
+      "histogram": [
+        [
+          7,
+          12
+        ],
+        [
+          10,
+          240
+        ]
+      ],
+      "mistaken": true,
+      "orders": 252,
+      "profile": "concentrated",
+      "rho": 1,
+      "witness": {
+        "admitted": "AABB",
+        "order": "AAAAAABBC",
+        "wrong": "A"
+      },
+      "worst_loss": 10
+    }
+  ],
+  "rows": [
+    {
+      "admitted": 15120,
+      "breaches": 0,
+      "cases": 1680,
+      "excess_units": 0,
+      "gamma": 1,
+      "histogram": [
+        [
+          9,
+          1680
+        ]
+      ],
+      "orders": 1680,
+      "policy": "nominal",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AAABBBCCC",
+        "order": "AAABBBCCC",
+        "wrong": ""
+      },
+      "worst_loss": 9,
+      "wrong": 0
+    },
+    {
+      "admitted": 15120,
+      "breaches": 5040,
+      "cases": 5040,
+      "excess_units": 40320,
+      "gamma": 1,
+      "histogram": [
+        [
+          18,
+          5040
+        ]
+      ],
+      "orders": 1680,
+      "policy": "nominal",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AAABBBCCC",
+        "order": "AAABBBCCC",
+        "wrong": "A"
+      },
+      "worst_loss": 18,
+      "wrong": 1
+    },
+    {
+      "admitted": 15120,
+      "breaches": 5040,
+      "cases": 5040,
+      "excess_units": 85680,
+      "gamma": 1,
+      "histogram": [
+        [
+          27,
+          5040
+        ]
+      ],
+      "orders": 1680,
+      "policy": "nominal",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AAABBBCCC",
+        "order": "AAABBBCCC",
+        "wrong": "AB"
+      },
+      "worst_loss": 27,
+      "wrong": 2
+    },
+    {
+      "admitted": 15120,
+      "breaches": 1680,
+      "cases": 1680,
+      "excess_units": 43680,
+      "gamma": 1,
+      "histogram": [
+        [
+          36,
+          1680
+        ]
+      ],
+      "orders": 1680,
+      "policy": "nominal",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AAABBBCCC",
+        "order": "AAABBBCCC",
+        "wrong": "ABC"
+      },
+      "worst_loss": 36,
+      "wrong": 3
+    },
+    {
+      "admitted": 11760,
+      "breaches": 0,
+      "cases": 1680,
+      "excess_units": 0,
+      "gamma": 1,
+      "histogram": [
+        [
+          7,
+          1680
+        ]
+      ],
+      "orders": 1680,
+      "policy": "per_call",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AAABBBC",
+        "order": "AAABBBCCC",
+        "wrong": ""
+      },
+      "worst_loss": 7,
+      "wrong": 0
+    },
+    {
+      "admitted": 11760,
+      "breaches": 4620,
+      "cases": 5040,
+      "excess_units": 20160,
+      "gamma": 1,
+      "histogram": [
+        [
+          10,
+          420
+        ],
+        [
+          13,
+          2520
+        ],
+        [
+          16,
+          2100
+        ]
+      ],
+      "orders": 1680,
+      "policy": "per_call",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AAABBBC",
+        "order": "AAABBBCCC",
+        "wrong": "A"
+      },
+      "worst_loss": 16,
+      "wrong": 1
+    },
+    {
+      "admitted": 11760,
+      "breaches": 5040,
+      "cases": 5040,
+      "excess_units": 55440,
+      "gamma": 1,
+      "histogram": [
+        [
+          19,
+          2100
+        ],
+        [
+          22,
+          2520
+        ],
+        [
+          25,
+          420
+        ]
+      ],
+      "orders": 1680,
+      "policy": "per_call",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AAABBBC",
+        "order": "AAABBBCCC",
+        "wrong": "AB"
+      },
+      "worst_loss": 25,
+      "wrong": 2
+    },
+    {
+      "admitted": 11760,
+      "breaches": 1680,
+      "cases": 1680,
+      "excess_units": 30240,
+      "gamma": 1,
+      "histogram": [
+        [
+          28,
+          1680
+        ]
+      ],
+      "orders": 1680,
+      "policy": "per_call",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AAABBBC",
+        "order": "AAABBBCCC",
+        "wrong": "ABC"
+      },
+      "worst_loss": 28,
+      "wrong": 3
+    },
+    {
+      "admitted": 6720,
+      "breaches": 0,
+      "cases": 1680,
+      "excess_units": 0,
+      "gamma": 1,
+      "histogram": [
+        [
+          4,
+          1680
+        ]
+      ],
+      "orders": 1680,
+      "policy": "grouped",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AABB",
+        "order": "AAABBBCCC",
+        "wrong": ""
+      },
+      "worst_loss": 4,
+      "wrong": 0
+    },
+    {
+      "admitted": 6720,
+      "breaches": 0,
+      "cases": 5040,
+      "excess_units": 0,
+      "gamma": 1,
+      "histogram": [
+        [
+          4,
+          456
+        ],
+        [
+          7,
+          2448
+        ],
+        [
+          10,
+          2136
+        ]
+      ],
+      "orders": 1680,
+      "policy": "grouped",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AABB",
+        "order": "AAABBBCCC",
+        "wrong": "A"
+      },
+      "worst_loss": 10,
+      "wrong": 1
+    },
+    {
+      "admitted": 6720,
+      "breaches": 2904,
+      "cases": 5040,
+      "excess_units": 10080,
+      "gamma": 1,
+      "histogram": [
+        [
+          10,
+          2136
+        ],
+        [
+          13,
+          2448
+        ],
+        [
+          16,
+          456
+        ]
+      ],
+      "orders": 1680,
+      "policy": "grouped",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AABB",
+        "order": "AAABBBCCC",
+        "wrong": "AB"
+      },
+      "worst_loss": 16,
+      "wrong": 2
+    },
+    {
+      "admitted": 6720,
+      "breaches": 1680,
+      "cases": 1680,
+      "excess_units": 10080,
+      "gamma": 1,
+      "histogram": [
+        [
+          16,
+          1680
+        ]
+      ],
+      "orders": 1680,
+      "policy": "grouped",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AABB",
+        "order": "AAABBBCCC",
+        "wrong": "ABC"
+      },
+      "worst_loss": 16,
+      "wrong": 3
+    },
+    {
+      "admitted": 3360,
+      "breaches": 0,
+      "cases": 1680,
+      "excess_units": 0,
+      "gamma": 1,
+      "histogram": [
+        [
+          2,
+          1680
+        ]
+      ],
+      "orders": 1680,
+      "policy": "ceiling",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AA",
+        "order": "AAABBBCCC",
+        "wrong": ""
+      },
+      "worst_loss": 2,
+      "wrong": 0
+    },
+    {
+      "admitted": 3360,
+      "breaches": 0,
+      "cases": 5040,
+      "excess_units": 0,
+      "gamma": 1,
+      "histogram": [
+        [
+          2,
+          2100
+        ],
+        [
+          5,
+          2520
+        ],
+        [
+          8,
+          420
+        ]
+      ],
+      "orders": 1680,
+      "policy": "ceiling",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AA",
+        "order": "AAABBBCCC",
+        "wrong": "A"
+      },
+      "worst_loss": 8,
+      "wrong": 1
+    },
+    {
+      "admitted": 3360,
+      "breaches": 0,
+      "cases": 5040,
+      "excess_units": 0,
+      "gamma": 1,
+      "histogram": [
+        [
+          2,
+          420
+        ],
+        [
+          5,
+          2520
+        ],
+        [
+          8,
+          2100
+        ]
+      ],
+      "orders": 1680,
+      "policy": "ceiling",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AA",
+        "order": "AAABBBCCC",
+        "wrong": "AB"
+      },
+      "worst_loss": 8,
+      "wrong": 2
+    },
+    {
+      "admitted": 3360,
+      "breaches": 0,
+      "cases": 1680,
+      "excess_units": 0,
+      "gamma": 1,
+      "histogram": [
+        [
+          8,
+          1680
+        ]
+      ],
+      "orders": 1680,
+      "policy": "ceiling",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AA",
+        "order": "AAABBBCCC",
+        "wrong": "ABC"
+      },
+      "worst_loss": 8,
+      "wrong": 3
+    },
+    {
+      "admitted": 15120,
+      "breaches": 0,
+      "cases": 1680,
+      "excess_units": 0,
+      "gamma": 2,
+      "histogram": [
+        [
+          9,
+          1680
+        ]
+      ],
+      "orders": 1680,
+      "policy": "nominal",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AAABBBCCC",
+        "order": "AAABBBCCC",
+        "wrong": ""
+      },
+      "worst_loss": 9,
+      "wrong": 0
+    },
+    {
+      "admitted": 15120,
+      "breaches": 5040,
+      "cases": 5040,
+      "excess_units": 40320,
+      "gamma": 2,
+      "histogram": [
+        [
+          18,
+          5040
+        ]
+      ],
+      "orders": 1680,
+      "policy": "nominal",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AAABBBCCC",
+        "order": "AAABBBCCC",
+        "wrong": "A"
+      },
+      "worst_loss": 18,
+      "wrong": 1
+    },
+    {
+      "admitted": 15120,
+      "breaches": 5040,
+      "cases": 5040,
+      "excess_units": 85680,
+      "gamma": 2,
+      "histogram": [
+        [
+          27,
+          5040
+        ]
+      ],
+      "orders": 1680,
+      "policy": "nominal",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AAABBBCCC",
+        "order": "AAABBBCCC",
+        "wrong": "AB"
+      },
+      "worst_loss": 27,
+      "wrong": 2
+    },
+    {
+      "admitted": 15120,
+      "breaches": 1680,
+      "cases": 1680,
+      "excess_units": 43680,
+      "gamma": 2,
+      "histogram": [
+        [
+          36,
+          1680
+        ]
+      ],
+      "orders": 1680,
+      "policy": "nominal",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AAABBBCCC",
+        "order": "AAABBBCCC",
+        "wrong": "ABC"
+      },
+      "worst_loss": 36,
+      "wrong": 3
+    },
+    {
+      "admitted": 6720,
+      "breaches": 0,
+      "cases": 1680,
+      "excess_units": 0,
+      "gamma": 2,
+      "histogram": [
+        [
+          4,
+          1680
+        ]
+      ],
+      "orders": 1680,
+      "policy": "per_call",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AAAB",
+        "order": "AAABBBCCC",
+        "wrong": ""
+      },
+      "worst_loss": 4,
+      "wrong": 0
+    },
+    {
+      "admitted": 6720,
+      "breaches": 240,
+      "cases": 5040,
+      "excess_units": 720,
+      "gamma": 2,
+      "histogram": [
+        [
+          4,
+          600
+        ],
+        [
+          7,
+          2400
+        ],
+        [
+          10,
+          1800
+        ],
+        [
+          13,
+          240
+        ]
+      ],
+      "orders": 1680,
+      "policy": "per_call",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AAAB",
+        "order": "AAABBBCCC",
+        "wrong": "A"
+      },
+      "worst_loss": 13,
+      "wrong": 1
+    },
+    {
+      "admitted": 6720,
+      "breaches": 3000,
+      "cases": 5040,
+      "excess_units": 10800,
+      "gamma": 2,
+      "histogram": [
+        [
+          7,
+          240
+        ],
+        [
+          10,
+          1800
+        ],
+        [
+          13,
+          2400
+        ],
+        [
+          16,
+          600
+        ]
+      ],
+      "orders": 1680,
+      "policy": "per_call",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AAAB",
+        "order": "AAABBBCCC",
+        "wrong": "AB"
+      },
+      "worst_loss": 16,
+      "wrong": 2
+    },
+    {
+      "admitted": 6720,
+      "breaches": 1680,
+      "cases": 1680,
+      "excess_units": 10080,
+      "gamma": 2,
+      "histogram": [
+        [
+          16,
+          1680
+        ]
+      ],
+      "orders": 1680,
+      "policy": "per_call",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AAAB",
+        "order": "AAABBBCCC",
+        "wrong": "ABC"
+      },
+      "worst_loss": 16,
+      "wrong": 3
+    },
+    {
+      "admitted": 4620,
+      "breaches": 0,
+      "cases": 1680,
+      "excess_units": 0,
+      "gamma": 2,
+      "histogram": [
+        [
+          2,
+          420
+        ],
+        [
+          3,
+          1260
+        ]
+      ],
+      "orders": 1680,
+      "policy": "grouped",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "ABC",
+        "order": "ABAABBCCC",
+        "wrong": ""
+      },
+      "worst_loss": 3,
+      "wrong": 0
+    },
+    {
+      "admitted": 4620,
+      "breaches": 0,
+      "cases": 5040,
+      "excess_units": 0,
+      "gamma": 2,
+      "histogram": [
+        [
+          2,
+          840
+        ],
+        [
+          6,
+          3780
+        ],
+        [
+          8,
+          420
+        ]
+      ],
+      "orders": 1680,
+      "policy": "grouped",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AA",
+        "order": "AAABBBCCC",
+        "wrong": "A"
+      },
+      "worst_loss": 8,
+      "wrong": 1
+    },
+    {
+      "admitted": 4620,
+      "breaches": 0,
+      "cases": 5040,
+      "excess_units": 0,
+      "gamma": 2,
+      "histogram": [
+        [
+          2,
+          420
+        ],
+        [
+          8,
+          840
+        ],
+        [
+          9,
+          3780
+        ]
+      ],
+      "orders": 1680,
+      "policy": "grouped",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "ABC",
+        "order": "ABAABBCCC",
+        "wrong": "AB"
+      },
+      "worst_loss": 9,
+      "wrong": 2
+    },
+    {
+      "admitted": 4620,
+      "breaches": 1260,
+      "cases": 1680,
+      "excess_units": 2520,
+      "gamma": 2,
+      "histogram": [
+        [
+          8,
+          420
+        ],
+        [
+          12,
+          1260
+        ]
+      ],
+      "orders": 1680,
+      "policy": "grouped",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "ABC",
+        "order": "ABAABBCCC",
+        "wrong": "ABC"
+      },
+      "worst_loss": 12,
+      "wrong": 3
+    },
+    {
+      "admitted": 3360,
+      "breaches": 0,
+      "cases": 1680,
+      "excess_units": 0,
+      "gamma": 2,
+      "histogram": [
+        [
+          2,
+          1680
+        ]
+      ],
+      "orders": 1680,
+      "policy": "ceiling",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AA",
+        "order": "AAABBBCCC",
+        "wrong": ""
+      },
+      "worst_loss": 2,
+      "wrong": 0
+    },
+    {
+      "admitted": 3360,
+      "breaches": 0,
+      "cases": 5040,
+      "excess_units": 0,
+      "gamma": 2,
+      "histogram": [
+        [
+          2,
+          2100
+        ],
+        [
+          5,
+          2520
+        ],
+        [
+          8,
+          420
+        ]
+      ],
+      "orders": 1680,
+      "policy": "ceiling",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AA",
+        "order": "AAABBBCCC",
+        "wrong": "A"
+      },
+      "worst_loss": 8,
+      "wrong": 1
+    },
+    {
+      "admitted": 3360,
+      "breaches": 0,
+      "cases": 5040,
+      "excess_units": 0,
+      "gamma": 2,
+      "histogram": [
+        [
+          2,
+          420
+        ],
+        [
+          5,
+          2520
+        ],
+        [
+          8,
+          2100
+        ]
+      ],
+      "orders": 1680,
+      "policy": "ceiling",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AA",
+        "order": "AAABBBCCC",
+        "wrong": "AB"
+      },
+      "worst_loss": 8,
+      "wrong": 2
+    },
+    {
+      "admitted": 3360,
+      "breaches": 0,
+      "cases": 1680,
+      "excess_units": 0,
+      "gamma": 2,
+      "histogram": [
+        [
+          8,
+          1680
+        ]
+      ],
+      "orders": 1680,
+      "policy": "ceiling",
+      "profile": "balanced",
+      "witness": {
+        "admitted": "AA",
+        "order": "AAABBBCCC",
+        "wrong": "ABC"
+      },
+      "worst_loss": 8,
+      "wrong": 3
+    },
+    {
+      "admitted": 2268,
+      "breaches": 0,
+      "cases": 252,
+      "excess_units": 0,
+      "gamma": 1,
+      "histogram": [
+        [
+          9,
+          252
+        ]
+      ],
+      "orders": 252,
+      "policy": "nominal",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AAAAAABBC",
+        "order": "AAAAAABBC",
+        "wrong": ""
+      },
+      "worst_loss": 9,
+      "wrong": 0
+    },
+    {
+      "admitted": 2268,
+      "breaches": 756,
+      "cases": 756,
+      "excess_units": 6048,
+      "gamma": 1,
+      "histogram": [
+        [
+          12,
+          252
+        ],
+        [
+          15,
+          252
+        ],
+        [
+          27,
+          252
+        ]
+      ],
+      "orders": 252,
+      "policy": "nominal",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AAAAAABBC",
+        "order": "AAAAAABBC",
+        "wrong": "A"
+      },
+      "worst_loss": 27,
+      "wrong": 1
+    },
+    {
+      "admitted": 2268,
+      "breaches": 756,
+      "cases": 756,
+      "excess_units": 12852,
+      "gamma": 1,
+      "histogram": [
+        [
+          18,
+          252
+        ],
+        [
+          30,
+          252
+        ],
+        [
+          33,
+          252
+        ]
+      ],
+      "orders": 252,
+      "policy": "nominal",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AAAAAABBC",
+        "order": "AAAAAABBC",
+        "wrong": "AB"
+      },
+      "worst_loss": 33,
+      "wrong": 2
+    },
+    {
+      "admitted": 2268,
+      "breaches": 252,
+      "cases": 252,
+      "excess_units": 6552,
+      "gamma": 1,
+      "histogram": [
+        [
+          36,
+          252
+        ]
+      ],
+      "orders": 252,
+      "policy": "nominal",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AAAAAABBC",
+        "order": "AAAAAABBC",
+        "wrong": "ABC"
+      },
+      "worst_loss": 36,
+      "wrong": 3
+    },
+    {
+      "admitted": 1764,
+      "breaches": 0,
+      "cases": 252,
+      "excess_units": 0,
+      "gamma": 1,
+      "histogram": [
+        [
+          7,
+          252
+        ]
+      ],
+      "orders": 252,
+      "policy": "per_call",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AAAAAAB",
+        "order": "AAAAAABBC",
+        "wrong": ""
+      },
+      "worst_loss": 7,
+      "wrong": 0
+    },
+    {
+      "admitted": 1764,
+      "breaches": 399,
+      "cases": 756,
+      "excess_units": 3213,
+      "gamma": 1,
+      "histogram": [
+        [
+          7,
+          63
+        ],
+        [
+          10,
+          294
+        ],
+        [
+          13,
+          147
+        ],
+        [
+          19,
+          105
+        ],
+        [
+          22,
+          126
+        ],
+        [
+          25,
+          21
+        ]
+      ],
+      "orders": 252,
+      "policy": "per_call",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AAAAAAB",
+        "order": "AAAAAABBC",
+        "wrong": "A"
+      },
+      "worst_loss": 25,
+      "wrong": 1
+    },
+    {
+      "admitted": 1764,
+      "breaches": 735,
+      "cases": 756,
+      "excess_units": 8316,
+      "gamma": 1,
+      "histogram": [
+        [
+          10,
+          21
+        ],
+        [
+          13,
+          126
+        ],
+        [
+          16,
+          105
+        ],
+        [
+          22,
+          147
+        ],
+        [
+          25,
+          294
+        ],
+        [
+          28,
+          63
+        ]
+      ],
+      "orders": 252,
+      "policy": "per_call",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AAAAAAB",
+        "order": "AAAAAABBC",
+        "wrong": "AB"
+      },
+      "worst_loss": 28,
+      "wrong": 2
+    },
+    {
+      "admitted": 1764,
+      "breaches": 252,
+      "cases": 252,
+      "excess_units": 4536,
+      "gamma": 1,
+      "histogram": [
+        [
+          28,
+          252
+        ]
+      ],
+      "orders": 252,
+      "policy": "per_call",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AAAAAAB",
+        "order": "AAAAAABBC",
+        "wrong": "ABC"
+      },
+      "worst_loss": 28,
+      "wrong": 3
+    },
+    {
+      "admitted": 1008,
+      "breaches": 0,
+      "cases": 252,
+      "excess_units": 0,
+      "gamma": 1,
+      "histogram": [
+        [
+          4,
+          252
+        ]
+      ],
+      "orders": 252,
+      "policy": "grouped",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AABB",
+        "order": "AAAAAABBC",
+        "wrong": ""
+      },
+      "worst_loss": 4,
+      "wrong": 0
+    },
+    {
+      "admitted": 1008,
+      "breaches": 0,
+      "cases": 756,
+      "excess_units": 0,
+      "gamma": 1,
+      "histogram": [
+        [
+          4,
+          80
+        ],
+        [
+          7,
+          344
+        ],
+        [
+          10,
+          332
+        ]
+      ],
+      "orders": 252,
+      "policy": "grouped",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AABB",
+        "order": "AAAAAABBC",
+        "wrong": "A"
+      },
+      "worst_loss": 10,
+      "wrong": 1
+    },
+    {
+      "admitted": 1008,
+      "breaches": 424,
+      "cases": 756,
+      "excess_units": 1512,
+      "gamma": 1,
+      "histogram": [
+        [
+          10,
+          332
+        ],
+        [
+          13,
+          344
+        ],
+        [
+          16,
+          80
+        ]
+      ],
+      "orders": 252,
+      "policy": "grouped",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AABB",
+        "order": "AAAAAABBC",
+        "wrong": "AB"
+      },
+      "worst_loss": 16,
+      "wrong": 2
+    },
+    {
+      "admitted": 1008,
+      "breaches": 252,
+      "cases": 252,
+      "excess_units": 1512,
+      "gamma": 1,
+      "histogram": [
+        [
+          16,
+          252
+        ]
+      ],
+      "orders": 252,
+      "policy": "grouped",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AABB",
+        "order": "AAAAAABBC",
+        "wrong": "ABC"
+      },
+      "worst_loss": 16,
+      "wrong": 3
+    },
+    {
+      "admitted": 504,
+      "breaches": 0,
+      "cases": 252,
+      "excess_units": 0,
+      "gamma": 1,
+      "histogram": [
+        [
+          2,
+          252
+        ]
+      ],
+      "orders": 252,
+      "policy": "ceiling",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AA",
+        "order": "AAAAAABBC",
+        "wrong": ""
+      },
+      "worst_loss": 2,
+      "wrong": 0
+    },
+    {
+      "admitted": 504,
+      "breaches": 0,
+      "cases": 756,
+      "excess_units": 0,
+      "gamma": 1,
+      "histogram": [
+        [
+          2,
+          364
+        ],
+        [
+          5,
+          280
+        ],
+        [
+          8,
+          112
+        ]
+      ],
+      "orders": 252,
+      "policy": "ceiling",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AA",
+        "order": "AAAAAABBC",
+        "wrong": "A"
+      },
+      "worst_loss": 8,
+      "wrong": 1
+    },
+    {
+      "admitted": 504,
+      "breaches": 0,
+      "cases": 756,
+      "excess_units": 0,
+      "gamma": 1,
+      "histogram": [
+        [
+          2,
+          112
+        ],
+        [
+          5,
+          280
+        ],
+        [
+          8,
+          364
+        ]
+      ],
+      "orders": 252,
+      "policy": "ceiling",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AA",
+        "order": "AAAAAABBC",
+        "wrong": "AB"
+      },
+      "worst_loss": 8,
+      "wrong": 2
+    },
+    {
+      "admitted": 504,
+      "breaches": 0,
+      "cases": 252,
+      "excess_units": 0,
+      "gamma": 1,
+      "histogram": [
+        [
+          8,
+          252
+        ]
+      ],
+      "orders": 252,
+      "policy": "ceiling",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AA",
+        "order": "AAAAAABBC",
+        "wrong": "ABC"
+      },
+      "worst_loss": 8,
+      "wrong": 3
+    },
+    {
+      "admitted": 2268,
+      "breaches": 0,
+      "cases": 252,
+      "excess_units": 0,
+      "gamma": 2,
+      "histogram": [
+        [
+          9,
+          252
+        ]
+      ],
+      "orders": 252,
+      "policy": "nominal",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AAAAAABBC",
+        "order": "AAAAAABBC",
+        "wrong": ""
+      },
+      "worst_loss": 9,
+      "wrong": 0
+    },
+    {
+      "admitted": 2268,
+      "breaches": 756,
+      "cases": 756,
+      "excess_units": 6048,
+      "gamma": 2,
+      "histogram": [
+        [
+          12,
+          252
+        ],
+        [
+          15,
+          252
+        ],
+        [
+          27,
+          252
+        ]
+      ],
+      "orders": 252,
+      "policy": "nominal",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AAAAAABBC",
+        "order": "AAAAAABBC",
+        "wrong": "A"
+      },
+      "worst_loss": 27,
+      "wrong": 1
+    },
+    {
+      "admitted": 2268,
+      "breaches": 756,
+      "cases": 756,
+      "excess_units": 12852,
+      "gamma": 2,
+      "histogram": [
+        [
+          18,
+          252
+        ],
+        [
+          30,
+          252
+        ],
+        [
+          33,
+          252
+        ]
+      ],
+      "orders": 252,
+      "policy": "nominal",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AAAAAABBC",
+        "order": "AAAAAABBC",
+        "wrong": "AB"
+      },
+      "worst_loss": 33,
+      "wrong": 2
+    },
+    {
+      "admitted": 2268,
+      "breaches": 252,
+      "cases": 252,
+      "excess_units": 6552,
+      "gamma": 2,
+      "histogram": [
+        [
+          36,
+          252
+        ]
+      ],
+      "orders": 252,
+      "policy": "nominal",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AAAAAABBC",
+        "order": "AAAAAABBC",
+        "wrong": "ABC"
+      },
+      "worst_loss": 36,
+      "wrong": 3
+    },
+    {
+      "admitted": 1008,
+      "breaches": 0,
+      "cases": 252,
+      "excess_units": 0,
+      "gamma": 2,
+      "histogram": [
+        [
+          4,
+          252
+        ]
+      ],
+      "orders": 252,
+      "policy": "per_call",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AAAA",
+        "order": "AAAAAABBC",
+        "wrong": ""
+      },
+      "worst_loss": 4,
+      "wrong": 0
+    },
+    {
+      "admitted": 1008,
+      "breaches": 150,
+      "cases": 756,
+      "excess_units": 540,
+      "gamma": 2,
+      "histogram": [
+        [
+          4,
+          210
+        ],
+        [
+          7,
+          264
+        ],
+        [
+          10,
+          132
+        ],
+        [
+          13,
+          120
+        ],
+        [
+          16,
+          30
+        ]
+      ],
+      "orders": 252,
+      "policy": "per_call",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AAAA",
+        "order": "AAAAAABBC",
+        "wrong": "A"
+      },
+      "worst_loss": 16,
+      "wrong": 1
+    },
+    {
+      "admitted": 1008,
+      "breaches": 474,
+      "cases": 756,
+      "excess_units": 2052,
+      "gamma": 2,
+      "histogram": [
+        [
+          4,
+          30
+        ],
+        [
+          7,
+          120
+        ],
+        [
+          10,
+          132
+        ],
+        [
+          13,
+          264
+        ],
+        [
+          16,
+          210
+        ]
+      ],
+      "orders": 252,
+      "policy": "per_call",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AAAA",
+        "order": "AAAAAABBC",
+        "wrong": "AB"
+      },
+      "worst_loss": 16,
+      "wrong": 2
+    },
+    {
+      "admitted": 1008,
+      "breaches": 252,
+      "cases": 252,
+      "excess_units": 1512,
+      "gamma": 2,
+      "histogram": [
+        [
+          16,
+          252
+        ]
+      ],
+      "orders": 252,
+      "policy": "per_call",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AAAA",
+        "order": "AAAAAABBC",
+        "wrong": "ABC"
+      },
+      "worst_loss": 16,
+      "wrong": 3
+    },
+    {
+      "admitted": 644,
+      "breaches": 0,
+      "cases": 252,
+      "excess_units": 0,
+      "gamma": 2,
+      "histogram": [
+        [
+          2,
+          112
+        ],
+        [
+          3,
+          140
+        ]
+      ],
+      "orders": 252,
+      "policy": "grouped",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "ABC",
+        "order": "ABAAAAABC",
+        "wrong": ""
+      },
+      "worst_loss": 3,
+      "wrong": 0
+    },
+    {
+      "admitted": 644,
+      "breaches": 0,
+      "cases": 756,
+      "excess_units": 0,
+      "gamma": 2,
+      "histogram": [
+        [
+          2,
+          224
+        ],
+        [
+          6,
+          420
+        ],
+        [
+          8,
+          112
+        ]
+      ],
+      "orders": 252,
+      "policy": "grouped",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AA",
+        "order": "AAAAAABBC",
+        "wrong": "A"
+      },
+      "worst_loss": 8,
+      "wrong": 1
+    },
+    {
+      "admitted": 644,
+      "breaches": 0,
+      "cases": 756,
+      "excess_units": 0,
+      "gamma": 2,
+      "histogram": [
+        [
+          2,
+          112
+        ],
+        [
+          8,
+          224
+        ],
+        [
+          9,
+          420
+        ]
+      ],
+      "orders": 252,
+      "policy": "grouped",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "ABC",
+        "order": "ABAAAAABC",
+        "wrong": "AB"
+      },
+      "worst_loss": 9,
+      "wrong": 2
+    },
+    {
+      "admitted": 644,
+      "breaches": 140,
+      "cases": 252,
+      "excess_units": 280,
+      "gamma": 2,
+      "histogram": [
+        [
+          8,
+          112
+        ],
+        [
+          12,
+          140
+        ]
+      ],
+      "orders": 252,
+      "policy": "grouped",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "ABC",
+        "order": "ABAAAAABC",
+        "wrong": "ABC"
+      },
+      "worst_loss": 12,
+      "wrong": 3
+    },
+    {
+      "admitted": 504,
+      "breaches": 0,
+      "cases": 252,
+      "excess_units": 0,
+      "gamma": 2,
+      "histogram": [
+        [
+          2,
+          252
+        ]
+      ],
+      "orders": 252,
+      "policy": "ceiling",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AA",
+        "order": "AAAAAABBC",
+        "wrong": ""
+      },
+      "worst_loss": 2,
+      "wrong": 0
+    },
+    {
+      "admitted": 504,
+      "breaches": 0,
+      "cases": 756,
+      "excess_units": 0,
+      "gamma": 2,
+      "histogram": [
+        [
+          2,
+          364
+        ],
+        [
+          5,
+          280
+        ],
+        [
+          8,
+          112
+        ]
+      ],
+      "orders": 252,
+      "policy": "ceiling",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AA",
+        "order": "AAAAAABBC",
+        "wrong": "A"
+      },
+      "worst_loss": 8,
+      "wrong": 1
+    },
+    {
+      "admitted": 504,
+      "breaches": 0,
+      "cases": 756,
+      "excess_units": 0,
+      "gamma": 2,
+      "histogram": [
+        [
+          2,
+          112
+        ],
+        [
+          5,
+          280
+        ],
+        [
+          8,
+          364
+        ]
+      ],
+      "orders": 252,
+      "policy": "ceiling",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AA",
+        "order": "AAAAAABBC",
+        "wrong": "AB"
+      },
+      "worst_loss": 8,
+      "wrong": 2
+    },
+    {
+      "admitted": 504,
+      "breaches": 0,
+      "cases": 252,
+      "excess_units": 0,
+      "gamma": 2,
+      "histogram": [
+        [
+          8,
+          252
+        ]
+      ],
+      "orders": 252,
+      "policy": "ceiling",
+      "profile": "concentrated",
+      "witness": {
+        "admitted": "AA",
+        "order": "AAAAAABBC",
+        "wrong": "ABC"
+      },
+      "worst_loss": 8,
+      "wrong": 3
+    }
+  ],
+  "schema": 1
+}

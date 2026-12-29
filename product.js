@@ -105,3 +105,101 @@
     }
   }
 })()
+
+// A guided example only. Each transition represents an explicit visitor action.
+;(()=>{
+  const byId=id=>document.getElementById(id)
+  const panel=byId("policyDemo")
+  const steps=panel.querySelectorAll(".changeSteps li")
+  const choices=panel.querySelectorAll("#changeActions button")
+  const money=n=>"$"+n.toLocaleString("en-US")
+  const initialHeading=byId("changeHeading").textContent
+  const initialMessage=byId("changeMessage").textContent
+  let posted=false
+  const scenes={
+    preview:["Preview",initialHeading,initialMessage],
+    pending:["Pending","A second admin must review",
+      "Mia submitted the only pending proposal. The $10,000 limit still applies. Try approving as Mia or switch to Arun for an independent review."],
+    self:["Blocked","Mia cannot approve her own change",
+      "Her proposal is still pending. Arun must check the projected exposure before the 15-minute window closes."],
+    review:["In review","Check the latest figures",
+      "Arun sees $6,200 in exposure. The proposed limit would leave $8,800 available. Approve now or see what happens if another charge arrives first."],
+    changed:["New activity","The projection changed",
+      "A $700 charge brought exposure to $6,900. Arun's preview still assumes $6,200. Try confirming with that older snapshot."],
+    stale:["Blocked","The previous review no longer applies",
+      "The journal changed and the proposal's figures are stale. Mia must preview and replace the proposal. Arun must then review the new figures."],
+    expired:["Expired","The approval window closed",
+      "Fifteen simulated minutes passed without approval. The original limit remains in effect. A new proposal is required."],
+    withdrawn:["Withdrawn","Mia withdrew the proposal",
+      "The request is closed. The original limit stays in effect and there is nothing left for Arun to approve."],
+    approved:["Approved","The new limit is active",""]
+  }
+  function show(stage){
+    if(stage==="preview")posted=false
+    if(stage==="changed")posted=true
+    const approved=stage==="approved"
+    const closed=approved||stage==="withdrawn"||stage==="expired"
+    const reviewer=["review","changed","stale","approved"].includes(stage)
+    const exposure=posted?6900:6200
+    const limit=approved?15000:10000
+    const [label,title,message]=scenes[stage]
+    const pending=stage==="pending"||stage==="self"
+    const available=money(limit-exposure)
+    panel.dataset.stage=stage
+    panel.classList.toggle("chargePosted",posted)
+    byId("changeBadge").textContent=label
+    byId("activeLimit").textContent=money(limit)
+    byId("proposedLabel").textContent=approved?"Previous":closed?"Requested":"Proposed"
+    byId("demoTarget").textContent=approved?"$10,000":"$15,000"
+    byId("demoExposure").textContent=money(exposure)
+    byId("demoAvailable").textContent=available
+    byId("actorMark").textContent=reviewer?"A":"M"
+    byId("actorName").textContent=reviewer?"Arun · Second admin":"Mia · Proposer"
+    byId("demoTime").textContent=stage==="expired"?"Time elapsed":closed?"Closed":"15 min window"
+    byId("previewNote").textContent=stage==="preview"?"Mia checks the change.":
+      posted&&["review","approved"].includes(stage)?"Mia replaced the proposal.":"Mia proposed a $5,000 increase."
+    byId("reviewNote").textContent=approved?"Arun approved a fresh preview.":
+      closed?"Review closed without approval.":stage==="changed"||stage==="stale"?"The preview is out of date.":
+      stage==="review"?"Arun reviewed "+money(exposure)+" of exposure.":"A different administrator must confirm."
+    byId("publishNote").textContent=approved?"The daily limit is now $15,000.":"The $10,000 limit still applies."
+    steps.forEach((step,i)=>{
+      const current=stage==="preview"?0:approved?2:1
+      step.classList.toggle("complete",i<current||approved)
+      if(!closed&&i===current)step.setAttribute("aria-current","step")
+      else step.removeAttribute("aria-current")
+    })
+    byId("changeHeading").textContent=title
+    byId("changeMessage").textContent=approved
+      ?"Arun confirmed the change. Exposure stays at "+money(exposure)+", leaving "+available+" under the new $15,000 limit."
+      :stage==="review"&&posted
+        ?"Mia replaced the proposal. Arun reviewed $6,900 of exposure in the new snapshot. The increase would leave $8,100 available."
+        :message
+    byId("approveLimit").textContent=stage==="changed"?"Try the previous approval":"Approve increase"
+    const actions={
+      proposeLimit:stage==="preview",reviewLimit:pending,trySelf:stage==="pending",
+      withdrawLimit:pending,approveLimit:stage==="review"||stage==="changed",
+      postCharge:stage==="review"&&!posted,refreshLimit:stage==="stale",
+      expireLimit:stage!=="preview"&&!closed,repeatLimit:closed
+    }
+    for(const button of choices)button.hidden=!actions[button.id]
+    panel.querySelector("#changeActions button:not([hidden])").focus({preventScroll:true})
+    panel.querySelector(".changeDesk").scrollIntoView({block:"nearest"})
+  }
+  const next={
+    proposeLimit:"pending",reviewLimit:"review",trySelf:"self",withdrawLimit:"withdrawn",
+    postCharge:"changed",refreshLimit:"review",expireLimit:"expired",resetLimit:"preview",repeatLimit:"preview"
+  }
+  for(const [id,stage] of Object.entries(next))byId(id).onclick=()=>show(stage)
+  byId("approveLimit").onclick=()=>show(panel.dataset.stage==="changed"?"stale":"approved")
+  function openDemo(){
+    byId("changeTitle").focus({preventScroll:true})
+    panel.scrollIntoView({block:"start"})
+  }
+  byId("pilotDemoLink").onclick=openDemo
+  byId("openChangeDemo").addEventListener("click",event=>{
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.defaultPrevented)return
+    window.addEventListener("hashchange",()=>requestAnimationFrame(()=>{
+      if(location.hash==="#pilot")openDemo()
+    }),{once:true})
+  })
+})()
