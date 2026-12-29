@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><title>How demand changes the value of batch planning | BoundTally</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="math.css">
+<link rel="stylesheet" href="reader.css"><script defer src="reader.js"></script></head>
+<body id="top"><a class="skip" href="#article">Skip to article</a>
+<header><div class="wrap"><a class="brand" href="./#overview"><img src="mark.svg" width="34" height="34" alt="">BoundTally</a>
+<a href="./#results">← Research</a><a class="sim" href="./#lab">Run simulator ↗</a></div></header>
+<main><div class="banner"><div class="wrap"><div><div class="eyebrow">Research library</div>
+<h1>How demand changes the value of batch planning</h1><div class="meta">5 min read</div></div></div></div>
+<div class="wrap layout"><aside><div class="eyebrow">On this page</div><nav aria-label="Article sections"><a href="#the-cost-of-getting-the-assumption-wrong">The cost of getting the assumption wrong</a><a href="#why-the-packed-comparison-has-a-built-in-ordering">Why the packed comparison has a built-in ordering</a><a href="#scope-and-reproduction">Scope and reproduction</a><a href="#using-the-planner">Using the planner</a></nav>
+<div class="utilities"><button type="button" id="print" hidden>Print / Save PDF</button>
+<a href="https://github.com/Rameshwor34/BoundTally/blob/main/docs/DEMAND.md">Source on GitHub ↗</a></div></aside>
+<article id="article"><p><a href="https://rameshwor34.github.io/BoundTally/#results">Interactive results</a> · <a href="demand.json">Saved estimates and counts</a> · <a href="EXTERNAL.html">Initial experiment</a></p>
+<p><strong>Concentration makes unused capacity matter.</strong> In light traffic with 80% of agents in one group, BoundTally completed 40.45% of offered purchase value under a two-group error bound. An equal-share Progent rule with the same coverage and access to the same queue completed 30.50%. Both stayed within the cap. With evenly distributed agents at standard or heavy traffic, the two tied.</p>
+<h2 id="the-cost-of-getting-the-assumption-wrong">The cost of getting the assumption wrong</h2>
+<p>At the same light, concentrated setting, the earlier one-group planner completed 47.38%. Allowing a second wrong group in the loss calculation pushed it over budget in 100/100 windows. The one-group fixed-share comparator breached in 15/100. A planner can use spare capacity in a way that leaves less protection when its assumptions fail.</p>
+<p>We extended the planner to cover multiple wrong groups. With coverage for two, the light, concentrated case gave up 6.93 percentage points of completed value. Under two actual errors both two-group policies had zero breaches in each of the six profiles. This is conditional on correct grouping, conservative upper prices, a fresh ledger and complete mediation.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Burst rate</th>
+<th>Assignment</th>
+<th class="align-right">BoundTally <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Gamma = 1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">1</span></span></span></span></th>
+<th class="align-right">BoundTally <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\Gamma = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">2</span></span></span></span></th>
+<th class="align-right">Progent packed <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\Gamma = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">2</span></span></span></span></th>
+<th class="align-right"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\Gamma = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">2</span></span></span></span> gain in points, approximate 95% interval</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1%</td>
+<td>Even</td>
+<td class="align-right">77.74%</td>
+<td class="align-right">58.35%</td>
+<td class="align-right">57.60%</td>
+<td class="align-right">0.76 [0.49, 1.02]</td>
+</tr>
+<tr>
+<td>1%</td>
+<td>Concentrated</td>
+<td class="align-right">47.38%</td>
+<td class="align-right">40.45%</td>
+<td class="align-right">30.50%</td>
+<td class="align-right">9.96 [9.08, 10.84]</td>
+</tr>
+<tr>
+<td>5%</td>
+<td>Even</td>
+<td class="align-right">26.15%</td>
+<td class="align-right">19.02%</td>
+<td class="align-right">19.02%</td>
+<td class="align-right">0.00 [0.00, 0.00]</td>
+</tr>
+<tr>
+<td>5%</td>
+<td>Concentrated</td>
+<td class="align-right">23.57%</td>
+<td class="align-right">17.89%</td>
+<td class="align-right">17.32%</td>
+<td class="align-right">0.57 [0.48, 0.65]</td>
+</tr>
+<tr>
+<td>9%</td>
+<td>Even</td>
+<td class="align-right">15.53%</td>
+<td class="align-right">11.30%</td>
+<td class="align-right">11.30%</td>
+<td class="align-right">0.00 [0.00, 0.00]</td>
+</tr>
+<tr>
+<td>9%</td>
+<td>Concentrated</td>
+<td class="align-right">15.28%</td>
+<td class="align-right">11.20%</td>
+<td class="align-right">11.13%</td>
+<td class="align-right">0.06 [0.04, 0.09]</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each cell is the mean share of purchase value completed over 100 simulated windows. Differences use unrounded paired values. Intervals use the mean difference ± 1.96 sample standard errors. Ties on a finite sample do not establish equivalence on future workloads.</p>
+<h2 id="why-the-packed-comparison-has-a-built-in-ordering">Why the packed comparison has a built-in ordering</h2>
+<p>Consider <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi></mrow><annotation encoding="application/x-tex">G</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord mathnormal">G</span></span></span></span> classes that lose one quarter of their admitted face value, with up to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi></mrow><annotation encoding="application/x-tex">\Gamma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span></span></span></span> classes losing all of it. Let <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord mathnormal" data-layout="4">B</span></span></span></span> be the total budget. When <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi mathvariant="normal">Γ</mi><mo>≤</mo><mi>G</mi></mrow><annotation encoding="application/x-tex">1 \leq \Gamma \leq G</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="90"></span><span class="mord">1</span><span class="mspace" data-layout="1"></span><span class="mrel">≤</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="3"></span><span class="mord">Γ</span><span class="mspace" data-layout="1"></span><span class="mrel">≤</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord mathnormal">G</span></span></span></span>, an equal-share policy can assign each class a face cap of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo fence="true">⌊</mo><mfrac><mrow><mn>4</mn><mi>B</mi></mrow><mrow><mi>G</mi><mo>+</mo><mn>3</mn><mi mathvariant="normal">Γ</mi></mrow></mfrac><mo fence="true">⌋</mo></mrow><annotation encoding="application/x-tex">\left\lfloor\frac{4B}{G + 3\Gamma}\right\rfloor</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="119"></span><span class="minner"><span class="mopen delimcenter" data-layout="18"><span class="delimsizing size1">⌊</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" data-layout="120"><span data-layout="121"><span class="pstrut" data-layout="54"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">G</span><span class="mbin mtight">+</span><span class="mord mtight">3Γ</span></span></span></span><span data-layout="96"><span class="pstrut" data-layout="54"></span><span class="frac-line" data-layout="97"></span></span><span data-layout="122"><span class="pstrut" data-layout="54"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">4</span><span class="mord mathnormal mtight" data-layout="4">B</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" data-layout="123"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" data-layout="18"><span class="delimsizing size1">⌋</span></span></span></span></span></span>. It carries at most <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi></mrow><annotation encoding="application/x-tex">G</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord mathnormal">G</span></span></span></span> quarters of that cap in nominal cost and at most <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">Γ</mi></mrow><annotation encoding="application/x-tex">3\Gamma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">3Γ</span></span></span></span> quarters extra.</p>
+<p>For any common ceiling <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="52"></span><span class="mord mathnormal">c</span></span></span></span>, compute each class's largest reachable sum no greater than <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="52"></span><span class="mord mathnormal">c</span></span></span></span> by subset sum. The vector of class totals increases componentwise or stays fixed as <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="52"></span><span class="mord mathnormal">c</span></span></span></span> rises. Both nominal loss and the sum of the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi></mrow><annotation encoding="application/x-tex">\Gamma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span></span></span></span> largest deviations are therefore nondecreasing. The equal-share ceiling is feasible, including when rounded down to the planner's integer units. Searching for the largest feasible common ceiling must match or exceed that baseline's completed value. This reasoning requires the same indivisible offers, price ratio, complete queue and exact packing within each class.</p>
+<p>The useful measured quantity is the size of the gain under each workload. The ordering follows from the policy design. It does not imply superiority over other Progent policies, unequal optimally chosen allocations, a global optimizer or streaming decisions. This experiment omits waiting time, priorities and deadlines.</p>
+<h2 id="scope-and-reproduction">Scope and reproduction</h2>
+<p>We first ran the original eight policies from <a href="https://github.com/Rameshwor34/BoundTally/commit/daccd56371aac85bedbcecd439d85df961ffd7cd">the frozen implementation</a> on seeds 87000–87099. The same 100 seeds recur in all six profiles. The generator's per-agent proposal probability during the burst is 0.01, 0.05 or 0.09. The matching workload produced 4,791, 14,646 and 24,508 proposals respectively. The two assignments use the same traces within each rate. These are repeated measurements on 100 seeds, not 600 independent seeds.</p>
+<p>We added both <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\Gamma = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">2</span></span></span></span> batch arms after seeing the secondary results. Their comparison is exploratory. The eight earlier policies retained their estimates and breach counts. The stored report includes paired differences, win and tie counts, the hash of each ordered list of trace digests, and results for all ten policies. The isolated runner checks every proposal for equality across policies.</p>
+<pre><code class="language-sh">python scripts/external_bench.py --demand
+</code></pre>
+<p>After the first build, add <code>--offline</code> to reuse the cached image and verified public sources. The experiment uses the <a href="EXTERNAL.html">same upstream inputs and grouped simulation</a> as the earlier study.</p>
+<h2 id="using-the-planner">Using the planner</h2>
+<pre><code class="language-python">from boundtally import Charge, RobustLedger
+from boundtally.plans import balanced_batch
+
+offers = [Charge(&quot;cost&quot;, n, 3*n, k) for n, k in [(7, &quot;a&quot;), (5, &quot;a&quot;), (5, &quot;b&quot;)]]
+chosen = balanced_batch(offers, 25, gamma=2)
+ledger = RobustLedger(&quot;batch&quot;, {&quot;cost&quot;: 25}, gamma=2)
+hold = ledger.reserve(offers[i] for i in chosen)
+ledger.commit(hold)
+</code></pre>
+<p>The example records exposure in memory. It performs no external operations. The planner returns indices for independent jobs. It requires positive, proportional prices in one dimension, at most 1,024 jobs and a bounded bitset size. Set <code>gamma=None</code> for all groups. The default remains one. Always recheck against current live budgets and all other controls. For dependent steps use a fixed funded plan instead of selecting a subset.</p>
+<footer><a href="THEORY.html">Read the proofs →</a><a href="#top">Back to top ↑</a></footer></article></div></main></body></html>

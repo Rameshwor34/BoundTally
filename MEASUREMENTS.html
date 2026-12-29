@@ -1,0 +1,116 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><title>Two measurements with different baselines | BoundTally</title>
+<link rel="icon" href="mark.svg">
+
+<link rel="stylesheet" href="reader.css"><script defer src="reader.js"></script></head>
+<body id="top"><a class="skip" href="#article">Skip to article</a>
+<header><div class="wrap"><a class="brand" href="./#overview"><img src="mark.svg" width="34" height="34" alt="">BoundTally</a>
+<a href="./#results">← Research</a><a class="sim" href="./#lab">Run simulator ↗</a></div></header>
+<main><div class="banner"><div class="wrap"><div><div class="eyebrow">Research library</div>
+<h1>Two measurements with different baselines</h1><div class="meta">4 min read</div></div></div></div>
+<div class="wrap layout"><aside><div class="eyebrow">On this page</div><nav aria-label="Article sections"><a href="#default-distribution-size">Default distribution size</a><a href="#batch-throughput-and-request-latency">Batch throughput and request latency</a></nav>
+<div class="utilities"><button type="button" id="print" hidden>Print / Save PDF</button>
+<a href="https://github.com/Rameshwor34/BoundTally/blob/main/docs/MEASUREMENTS.md">Source on GitHub ↗</a></div></aside>
+<article id="article"><h2 id="default-distribution-size">Default distribution size</h2>
+<p>For each project, count the bytes a fresh installation needs for its published base archive and required dependencies. The comparison assumes Python or Node is already present. Each distinct resolved archive is counted once. No package scripts, project tools or third-party models ran during measurement.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Release</th>
+<th class="align-right">Distinct archives</th>
+<th class="align-right">Project download</th>
+<th class="align-right">With required dependencies</th>
+<th class="align-right">Uncompressed file content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/Rameshwor34/BoundTally/releases/tag/v0.6.0a2">BoundTally 0.6.0a2</a></td>
+<td class="align-right">1</td>
+<td class="align-right">118,172 B</td>
+<td class="align-right">118,172 B</td>
+<td class="align-right">309,646 B</td>
+</tr>
+<tr>
+<td><a href="https://pypi.org/project/agentshield-x/0.3.0/">AgentShield-X 0.3.0</a></td>
+<td class="align-right">7</td>
+<td class="align-right">58,692 B</td>
+<td class="align-right">3,052,078 B</td>
+<td class="align-right">9,062,669 B</td>
+</tr>
+<tr>
+<td><a href="https://www.npmjs.com/package/ecc-agentshield/v/1.6.0">ECC AgentShield 1.6.0</a></td>
+<td class="align-right">61</td>
+<td class="align-right">559,375 B</td>
+<td class="align-right">3,618,137 B</td>
+<td class="align-right">18,501,135 B</td>
+</tr>
+</tbody>
+</table></div>
+<p>BoundTally's base download used 3.87% of AgentShield-X's and 3.27% of ECC AgentShield's bytes including dependencies. AgentShield-X's project archive alone was roughly half the size of BoundTally's. The Python and npm ecosystems use different packaging conventions. These results describe distribution cost only. They cannot establish equivalent capabilities, operational latency, installation time, security, or overall superiority. BoundTally's optional integrations, signing support and enterprise controller add dependencies.</p>
+<p>The snapshot uses Windows x64 CPython 3.12 wheels and npm 11.13.0 resolution with Node 24.17.0. Resolution used <code>pip download --only-binary=:all: --platform win_amd64 --python-version 312 --implementation cp --abi cp312 agentshield-x==0.3.0</code> and <code>npm install --ignore-scripts --package-lock-only --omit=dev --save-exact ecc-agentshield@1.6.0</code> in clean directories. No optional npm packages appeared. The Python target and published BoundTally wheel are pinned. Re-resolving ranges later may change the result.</p>
+<p>Run <code>python scripts/distribution_study.py</code> from the source checkout. It verifies a <a href="https://github.com/Rameshwor34/BoundTally/blob/main/research/distributions.json">fixed list of public downloads</a>, reads archive metadata without extracting files and compares <a href="distributions.json">all recorded totals</a>. Repeat using <code>--offline</code> once cached. Uncompressed size is the sum of regular file payloads, excluding filesystem overhead, caches and environment setup.</p>
+<h2 id="batch-throughput-and-request-latency">Batch throughput and request latency</h2>
+<p>This separate experiment compares two paths within BoundTally. Five paired runs alternate which path starts first in each configuration. The throughput multiple is the median of the five paired ratios. The other columns are medians of the individual runs. The ratio of column medians may differ from the median of paired ratios.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th class="align-right">Catalog</th>
+<th class="align-right">Tenants</th>
+<th class="align-right">Workers</th>
+<th class="align-right">Single ops/s</th>
+<th class="align-right">Batch ops/s</th>
+<th class="align-right">Multiple</th>
+<th class="align-right">Single request p95</th>
+<th class="align-right">Batch request p95</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="align-right">100</td>
+<td class="align-right">1</td>
+<td class="align-right">1</td>
+<td class="align-right">56.39</td>
+<td class="align-right">976.64</td>
+<td class="align-right">17.31×</td>
+<td class="align-right">22.05 ms</td>
+<td class="align-right">24.27 ms</td>
+</tr>
+<tr>
+<td class="align-right">100</td>
+<td class="align-right">1</td>
+<td class="align-right">8</td>
+<td class="align-right">89.17</td>
+<td class="align-right">1,135.76</td>
+<td class="align-right">13.54×</td>
+<td class="align-right">114.14 ms</td>
+<td class="align-right">85.44 ms</td>
+</tr>
+<tr>
+<td class="align-right">100</td>
+<td class="align-right">4</td>
+<td class="align-right">8</td>
+<td class="align-right">183.09</td>
+<td class="align-right">2,236.66</td>
+<td class="align-right">12.88×</td>
+<td class="align-right">58.67 ms</td>
+<td class="align-right">78.26 ms</td>
+</tr>
+<tr>
+<td class="align-right">1,000</td>
+<td class="align-right">1</td>
+<td class="align-right">8</td>
+<td class="align-right">40.09</td>
+<td class="align-right">704.72</td>
+<td class="align-right">17.59×</td>
+<td class="align-right">217.94 ms</td>
+<td class="align-right">140.11 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every tenant has 100 distinct one-unit payments in a fixed shuffled order. Both paths use the same admission function, policy, pool size, trusted records and ledger model. Batch requests group 20 payments and commit two journal entries for the group. The single path commits twice per payment. Each repetition uses a disposable database and distinct organizations. The driver checks all 7,000 simulated dispatches across both paths for uniqueness, expected operation identities, exhausted daily balance, journal count and valid evidence export.</p>
+<p>The adapter confirms immediately. Throughput includes local database work and worker scheduling. The worker count is a configured ceiling. Single-tenant batch cases have five requests and can occupy at most five workers. Each request timer starts inside its assigned worker and excludes waiting for that worker. It excludes startup, queue formation, a real adapter network call, external settlement and post-run verification. Two configurations had higher p95 request time with batching. There are only five batch requests per single-tenant run, so p95 there is the maximum. Do not use these values as a production service objective. No competitor throughput was measured.</p>
+<p>With the enterprise extra, Docker and PostgreSQL 17 available through the demo, run <code>python scripts/batch_bench.py --out build/new-run.json</code>. The original <a href="batch.json">raw timings</a> are host-specific. The study ran with Python 3.12.10 on Windows. See the <a href="https://github.com/Rameshwor34/BoundTally/blob/main/docs/BATCH.md">adapter contract</a> for retry and partial outcome semantics.</p>
+<footer><a href="THEORY.html">Read the proofs →</a><a href="#top">Back to top ↑</a></footer></article></div></main></body></html>

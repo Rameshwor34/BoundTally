@@ -1,0 +1,30 @@
+{
+  "lock_sha256": "6706816df1ece9d3dea95b6c388fd76dd0e4c77d5a20908a654f27916f4320ca",
+  "packages": {
+    "agentshield_x": {
+      "archives": 7,
+      "download": 3052078,
+      "own_download": 58692,
+      "own_unpacked": 163983,
+      "unpacked": 9062669,
+      "version": "0.3.0"
+    },
+    "boundtally": {
+      "archives": 1,
+      "download": 118172,
+      "own_download": 118172,
+      "own_unpacked": 309646,
+      "unpacked": 309646,
+      "version": "0.6.0a2"
+    },
+    "ecc-agentshield": {
+      "archives": 61,
+      "download": 3618137,
+      "own_download": 559375,
+      "own_unpacked": 2543162,
+      "unpacked": 18501135,
+      "version": "1.6.0"
+    }
+  },
+  "schema": 1
+}

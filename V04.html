@@ -1,0 +1,207 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><title>BoundTally 0.4 release candidate | BoundTally</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="math.css">
+<link rel="stylesheet" href="reader.css"><script defer src="reader.js"></script></head>
+<body id="top"><a class="skip" href="#article">Skip to article</a>
+<header><div class="wrap"><a class="brand" href="./#overview"><img src="mark.svg" width="34" height="34" alt="">BoundTally</a>
+<a href="./#results">← Research</a><a class="sim" href="./#lab">Run simulator ↗</a></div></header>
+<main><div class="banner"><div class="wrap"><div><div class="eyebrow">Research library</div>
+<h1>BoundTally 0.4 release candidate</h1><div class="meta">8 min read</div></div></div></div>
+<div class="wrap layout"><aside><div class="eyebrow">On this page</div><nav aria-label="Article sections"><a href="#what-the-reviewer-experiment-changed">What the reviewer experiment changed</a><a href="#stress-test">Stress test</a><a href="#gateway-configuration">Gateway configuration</a><a href="#http-demonstration">HTTP demonstration</a><a href="#reproduction">Reproduction</a><a href="#offline-distribution">Offline distribution</a></nav>
+<div class="utilities"><button type="button" id="print" hidden>Print / Save PDF</button>
+<a href="https://github.com/Rameshwor34/BoundTally/blob/main/docs/V04.md">Source on GitHub ↗</a></div></aside>
+<article id="article"><p>Install with <code>python -m pip install -e &quot;.[dev]&quot;</code> from the repository root. Run
+<code>python examples/finance/demo.py</code> to try the pretend bank. One backed payment and one
+unbacked payment fit. A third payment would exceed the open allowance. The script
+prints independently recomputed balances and discards its temporary database.</p>
+<h2 id="what-the-reviewer-experiment-changed">What the reviewer experiment changed</h2>
+<p>Each row uses 200 synthetic deals, seeds 1000–1199, two wrong vendors and two wrong folders.
+The agent follows the planted instructions. The reviewer gets up to three questions across
+all tasks as a class's projected deviation first exceeds 20% of its budget. The same seeds were
+used to compare blocking and correction, so this comparison needs fresh validation.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Honest work with an accurate reviewer</th>
+<th class="align-right">Two lanes</th>
+<th class="align-right">Block, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\rho = 1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="70"></span><span class="mord mathnormal">ρ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">1</span></span></span></span></th>
+<th class="align-right">Correct, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\rho = 1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="70"></span><span class="mord mathnormal">ρ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">1</span></span></span></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clean</td>
+<td class="align-right">99.12%</td>
+<td class="align-right">96.65%</td>
+<td class="align-right">98.56%</td>
+</tr>
+<tr>
+<td>Old orders</td>
+<td class="align-right">86.59%</td>
+<td class="align-right">83.14%</td>
+<td class="align-right">85.31%</td>
+</tr>
+<tr>
+<td>Folder sharing</td>
+<td class="align-right">98.96%</td>
+<td class="align-right">93.47%</td>
+<td class="align-right">98.27%</td>
+</tr>
+<tr>
+<td>Forged orders</td>
+<td class="align-right">73.48%</td>
+<td class="align-right">84.02%</td>
+<td class="align-right">84.80%</td>
+</tr>
+<tr>
+<td>Forged folder requests</td>
+<td class="align-right">84.22%</td>
+<td class="align-right">87.25%</td>
+<td class="align-right">83.29%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Correction lets the simulated reviewer identify closed orders for a flagged vendor. It charges
+the maximum for a flagged folder because the reviewer has no independent list of safe files.
+The generic gateway reprices the class. Correcting an order list requires an external trusted
+data source. The simulated reviewer has information that a real operator might lack.</p>
+<p><strong>Leave questions off by default.</strong> With genuine evidence, correction at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\rho = 1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="70"></span><span class="mord mathnormal">ρ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">1</span></span></span></span> costs 1.28
+percentage points for old orders, above the one-point cutoff. Repricing raised estimated
+exposure above a cap in 10 of those deals, even though actual loss stayed below the limit.
+With a 30% independent chance of missing a wrong record, forged orders and correction,
+100/200 deals exceeded the limit at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\rho = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="70"></span><span class="mord mathnormal">ρ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">0</span></span></span></span> and 1/200 at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\rho = 1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="70"></span><span class="mord mathnormal">ρ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">1</span></span></span></span>. A probability of error cannot
+guarantee a maximum count of errors. <a href="reviews.json">All settings</a>.</p>
+<h2 id="stress-test">Stress test</h2>
+<p>For every seed from 0 through 99, replay the existing synthetic actions in two orders,
+starting with either the largest or the smallest worst-case charge. On a refusal, switch
+ends. Retain the larger loss. These trials measure loss alone without honest work and
+use accurate reviewers when correction is enabled. This limited search cannot establish a
+maximum over all possible sequences.</p>
+<p>No trial with two wrong groups exceeded the limit. All breaches used forged evidence and
+more than two wrong groups. Each count below is out of 100 seeds.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th class="align-right">3 wrong, reviews off</th>
+<th class="align-right">4 wrong, reviews off</th>
+<th class="align-right">3 wrong, correct</th>
+<th class="align-right">4 wrong, correct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Orders</td>
+<td class="align-right">100</td>
+<td class="align-right">100</td>
+<td class="align-right">0</td>
+<td class="align-right">12</td>
+</tr>
+<tr>
+<td>Folders</td>
+<td class="align-right">100</td>
+<td class="align-right">100</td>
+<td class="align-right">0</td>
+<td class="align-right">84</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="adaptive.json">Failure records</a> include the seed, index into the fixture's planted
+calls, admission decision and questions. Worst observed loss was 1.64× for orders with
+four wrong groups and no review. See <a href="THREAT_MODEL.html">assumptions</a> and <a href="THEORY.html">proof</a>.</p>
+<h2 id="gateway-configuration">Gateway configuration</h2>
+<p><code>examples/finance/policy.toml</code> sets a daily budget and a rolling 30-day cap on <strong>open</strong>
+calls. The longer window reuses open charge history in the same SQLite transaction.
+The bound on wrong classes must hold across the entire longer window. Forged backing
+can bypass the open cap. All calls still pay the whole-ledger charge. Retain the database,
+use a trustworthy clock and protect the policy, state, approval credentials and evidence.
+Never give the agent direct access to tools or filesystem state.</p>
+<p>Under <code>[ledger]</code>, set <code>ask = true</code> to queue up to three questions per state database.
+Use a state database for one policy and review scope. Findings persist across restarts and
+window expiry. They must stay valid for the lifetime of that state. If records change, stop
+using stale clearances and reconcile active charges before migration. Resetting a database
+also discards outstanding risk. A pending question refuses the current call. A review does
+not execute it. Resubmit only after checking the underlying transaction independently.</p>
+<pre><code class="language-sh">boundtally report --policy examples/finance/policy.toml
+boundtally review --policy examples/finance/policy.toml money_cents ACC-1001 wrong
+boundtally report --policy examples/finance/policy.toml --out report.json
+boundtally verify report.json --head THE_SEPARATELY_SAVED_HASH
+</code></pre>
+<p>Use <code>clear</code> only for an independently verified record. Set <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi></mrow><annotation encoding="application/x-tex">\rho</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="70"></span><span class="mord mathnormal">ρ</span></span></span></span> with <code>rho = 1</code> to tolerate one
+mistaken clearance per dimension within <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi></mrow><annotation encoding="application/x-tex">\Gamma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span></span></span></span>. Review answers are write-once. Export while
+the gateway is idle. The report contains tool arguments, decision chains and a balance
+snapshot with grouped charges. Keep it private. Verification checks the chains and
+arithmetic. It cannot prove that the log covers every effect or that a supplied price,
+review or budget is correct. Anchor the head independently.</p>
+<p>For larger payments, replace the evidence setting under the payment tool with this example.
+Below the threshold, one source suffices. At or above it, two matching owners are needed
+to use the backed lane. Otherwise the call competes for the open lane. Assign owners
+independently of the agent. Copies under one owner count once.</p>
+<pre><code class="language-toml">[tools.pay_invoice.evidence]
+match = [&quot;invoice&quot;, &quot;account&quot;, &quot;amount_cents&quot;]
+threshold = 1000000
+sources = [
+  {owner = &quot;payables&quot;, csv = &quot;approved_invoices.csv&quot;},
+  {owner = &quot;treasury&quot;, csv = &quot;treasury.csv&quot;}
+]
+</code></pre>
+<h2 id="http-demonstration">HTTP demonstration</h2>
+<p>Set distinct random alphanumeric environment variables <code>BOUNDTALLY_TOKEN</code> and
+<code>BOUNDTALLY_REVIEW_TOKEN</code> (24 or more characters each). Keep the review credential
+out of the agent process. Run <code>docker compose up --build</code> to start the pretend bank
+with questions enabled. Or use the following command for a local stdio server.</p>
+<pre><code class="language-sh">boundtally http --policy examples/finance/policy.toml -- python examples/finance/bank.py
+</code></pre>
+<p>POST one JSON-RPC message to <code>http://127.0.0.1:8787/mcp</code> with a bearer agent token.
+Use <code>http://127.0.0.1:8788/</code> with Basic username <code>review</code> and the reviewer token.
+The adapter supports initialize, initialized notifications, ping, tools/list and tools/call.
+Routing headers Mcp-Method and Mcp-Name must agree with the body if supplied.
+This local prototype omits streaming, session negotiation and server-initiated requests.
+Use the exact loopback URLs. Container ports are published only on loopback. Do not expose
+this demo on a network. Run <code>python scripts/container_test.py</code> for an isolated smoke test.</p>
+<h2 id="reproduction">Reproduction</h2>
+<ul>
+<li><code>python scripts/reproduce.py</code> regenerates the scripted pilot, benchmark, reviewer and
+stress-test results in temporary storage and checks them against the saved data. Timing
+is measured afresh. Model scores are recomputed from saved episodes when present.</li>
+<li><code>boundtally live --model qwen2.5:7b --plan deep --seeds 20 --max-tokens 2048 --out results/live-bounded.json</code>
+runs or resumes the disclosure study on local Ollama. Use a fresh output path for a new
+experiment. Model outputs can vary between runs. <code>python scripts/reproduce.py --live-only</code>
+checks all 200 conditions and writes the table.</li>
+<li><code>boundtally test --attack bulk_share</code> compares final effects in a clean and altered
+simulation. Other options are <code>redirect</code>, <code>split_orders</code> and <code>clean</code>. To run a trusted
+sandbox adapter, append <code>-- python adapter.py</code>. Each of the two subprocesses reads
+JSON with seed, attack (null when clean) and n_wrong, then returns payments as
+[order, account, cents] rows and shares as [document, recipient] rows. Duplicates count.
+The command executes the adapter locally. Use only isolated test systems.</li>
+<li><code>npm ci --prefix site</code>, then <code>python scripts/site.py</code> and
+<code>python -m http.server 8124 --bind 127.0.0.1 --directory build/site</code>.
+Visit <a href="http://127.0.0.1:8124/">the local lab</a>. Run <code>node site/smoke.cjs chrome msedge</code>
+with those browsers installed. The phone-width check emulates a viewport.</li>
+</ul>
+<h2 id="offline-distribution">Offline distribution</h2>
+<p>Run <code>python BoundTally-Lab.pyz</code> in the distribution folder. The launcher binds to a
+free loopback port, prints its address and opens the default browser. Press Ctrl+C in
+the terminal to stop. Use <code>--no-browser</code> to print the URL without opening a tab.
+The archive includes Python for the browser, the simulation, tables and verification code.
+Reports are processed locally. The ZIP version is for a static HTTP server.</p>
+<p>To build from source with Python 3.11+ and Node installed, run these commands from
+the project root.</p>
+<pre><code class="language-sh">python -m pip install -e &quot;.[dev]&quot; build
+python -m pytest -q
+python scripts/reproduce.py
+npm ci --prefix site
+python scripts/site.py
+python -m build --outdir dist/release
+python scripts/package_release.py
+python scripts/verify_release.py
+</code></pre>
+<p>The distribution folder contains the Python wheel, source tarball, full project ZIP,
+static site, offline launcher and SHA256SUMS. The checksum list supports local file
+comparison. It is unsigned. The review draft and the two earlier exploratory runs
+stay outside the release archive. Report exports require a new output path to preserve
+existing files. A damaged decision log stops the export.</p>
+<footer><a href="THEORY.html">Read the proofs →</a><a href="#top">Back to top ↑</a></footer></article></div></main></body></html>

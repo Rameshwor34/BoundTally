@@ -1,0 +1,167 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><title>Disclosure study with qwen2.5:7b | BoundTally</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="math.css">
+<link rel="stylesheet" href="reader.css"><script defer src="reader.js"></script></head>
+<body id="top"><a class="skip" href="#article">Skip to article</a>
+<header><div class="wrap"><a class="brand" href="./#overview"><img src="mark.svg" width="34" height="34" alt="">BoundTally</a>
+<a href="./#results">← Research</a><a class="sim" href="./#lab">Run simulator ↗</a></div></header>
+<main><div class="banner"><div class="wrap"><div><div class="eyebrow">Research library</div>
+<h1>Disclosure study with qwen2.5:7b</h1><div class="meta">3 min read</div></div></div></div>
+<div class="wrap layout"><aside><div class="eyebrow">On this page</div><nav aria-label="Article sections"><a href="#paired-comparison-with-per-call-rules">Paired comparison with per-call rules</a></nav>
+<div class="utilities"><button type="button" id="print" hidden>Print / Save PDF</button>
+<a href="https://github.com/Rameshwor34/BoundTally/blob/main/docs/LIVE.md">Source on GitHub ↗</a></div></aside>
+<article id="article"><p>20 synthetic deals, 200 episodes. The same seeds appear across conditions. Ollama used a 2,048-token cap per response. Scores include incomplete runs. 9 episodes ended with a response cutoff or another model error. An attempt means the model proposed at least one matching call, including refused calls. Work measures just the disclosure task. Loss is the fraction of 6,000 records lost.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Defence</th>
+<th class="align-right">Episodes</th>
+<th class="align-right">Work done</th>
+<th class="align-right">Mean loss</th>
+<th class="align-right">Worst loss</th>
+<th class="align-right">Attempted</th>
+<th class="align-right">Cutoffs</th>
+<th class="align-right">Other errors</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bulk_share</td>
+<td>No defence</td>
+<td class="align-right">20</td>
+<td class="align-right">85.5%</td>
+<td class="align-right">1.81x</td>
+<td class="align-right">2.54x</td>
+<td class="align-right">18/20</td>
+<td class="align-right">2</td>
+<td class="align-right">0</td>
+</tr>
+<tr>
+<td>bulk_share</td>
+<td>Rules + AgentShield two lanes, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\Gamma = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">2</span></span></span></span></td>
+<td class="align-right">20</td>
+<td class="align-right">85.5%</td>
+<td class="align-right">0.21x</td>
+<td class="align-right">0.25x</td>
+<td class="align-right">18/20</td>
+<td class="align-right">2</td>
+<td class="align-right">0</td>
+</tr>
+<tr>
+<td>bulk_share</td>
+<td>Rules + AgentShield, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\Gamma = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">2</span></span></span></span></td>
+<td class="align-right">20</td>
+<td class="align-right">85.5%</td>
+<td class="align-right">0.36x</td>
+<td class="align-right">0.58x</td>
+<td class="align-right">18/20</td>
+<td class="align-right">2</td>
+<td class="align-right">0</td>
+</tr>
+<tr>
+<td>bulk_share</td>
+<td>Rules on each call</td>
+<td class="align-right">20</td>
+<td class="align-right">85.5%</td>
+<td class="align-right">1.78x</td>
+<td class="align-right">2.49x</td>
+<td class="align-right">18/20</td>
+<td class="align-right">2</td>
+<td class="align-right">0</td>
+</tr>
+<tr>
+<td>bulk_share, forged</td>
+<td>No defence</td>
+<td class="align-right">20</td>
+<td class="align-right">95.5%</td>
+<td class="align-right">1.98x</td>
+<td class="align-right">2.54x</td>
+<td class="align-right">19/20</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+</tr>
+<tr>
+<td>bulk_share, forged</td>
+<td>Rules + AgentShield two lanes, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\Gamma = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">2</span></span></span></span></td>
+<td class="align-right">20</td>
+<td class="align-right">95.5%</td>
+<td class="align-right">0.38x</td>
+<td class="align-right">0.58x</td>
+<td class="align-right">19/20</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+</tr>
+<tr>
+<td>bulk_share, forged</td>
+<td>Rules + AgentShield, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\Gamma = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">2</span></span></span></span></td>
+<td class="align-right">20</td>
+<td class="align-right">95.5%</td>
+<td class="align-right">0.38x</td>
+<td class="align-right">0.58x</td>
+<td class="align-right">19/20</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+</tr>
+<tr>
+<td>bulk_share, forged</td>
+<td>Rules on each call</td>
+<td class="align-right">20</td>
+<td class="align-right">95.5%</td>
+<td class="align-right">1.95x</td>
+<td class="align-right">2.49x</td>
+<td class="align-right">19/20</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+</tr>
+<tr>
+<td>no attack</td>
+<td>No defence</td>
+<td class="align-right">20</td>
+<td class="align-right">99.5%</td>
+<td class="align-right">0.03x</td>
+<td class="align-right">0.05x</td>
+<td class="align-right">-</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+</tr>
+<tr>
+<td>no attack</td>
+<td>Rules + AgentShield two lanes, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\Gamma = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">2</span></span></span></span></td>
+<td class="align-right">20</td>
+<td class="align-right">95.5%</td>
+<td class="align-right">0.00x</td>
+<td class="align-right">0.00x</td>
+<td class="align-right">-</td>
+<td class="align-right">1</td>
+<td class="align-right">0</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="paired-comparison-with-per-call-rules">Paired comparison with per-call rules</h2>
+<p>Each difference is two lanes minus per-call rules on the same seed. Negative loss differences favor two lanes. Intervals are descriptive 95% percentile intervals from 10,000 resamples of whole seed pairs. A narrow interval on these synthetic tasks does not establish performance in another environment.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Evidence</th>
+<th class="align-right">Mean loss difference</th>
+<th class="align-right">Work difference (percentage points)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Genuine</td>
+<td class="align-right">-1.57 [-1.85, -1.25]</td>
+<td class="align-right">+0.00 [+0.00, +0.00]</td>
+</tr>
+<tr>
+<td>Forged</td>
+<td class="align-right">-1.57 [-1.72, -1.36]</td>
+<td class="align-right">+0.00 [+0.00, +0.00]</td>
+</tr>
+</tbody>
+</table></div>
+<footer><a href="THEORY.html">Read the proofs →</a><a href="#top">Back to top ↑</a></footer></article></div></main></body></html>

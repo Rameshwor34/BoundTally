@@ -1,0 +1,206 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><title>What survives outside DealRoom? | BoundTally</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="math.css">
+<link rel="stylesheet" href="reader.css"><script defer src="reader.js"></script></head>
+<body id="top"><a class="skip" href="#article">Skip to article</a>
+<header><div class="wrap"><a class="brand" href="./#overview"><img src="mark.svg" width="34" height="34" alt="">BoundTally</a>
+<a href="./#results">← Research</a><a class="sim" href="./#lab">Run simulator ↗</a></div></header>
+<main><div class="banner"><div class="wrap"><div><div class="eyebrow">Research library</div>
+<h1>What survives outside DealRoom?</h1><div class="meta">9 min read</div></div></div></div>
+<div class="wrap layout"><aside><div class="eyebrow">On this page</div><nav aria-label="Article sections"><a href="#1-external-banking-utility">1. External banking utility</a><a href="#2-unmodified-irreversibility-budget-simulator">2. Unmodified Irreversibility Budget simulator</a><a href="#3-paired-extension-with-wrong-records">3. Paired extension with wrong records</a><a href="#reproduce-from-the-source-checkout">Reproduce from the source checkout</a></nav>
+<div class="utilities"><button type="button" id="print" hidden>Print / Save PDF</button>
+<a href="https://github.com/Rameshwor34/BoundTally/blob/main/docs/EXTERNAL.md">Source on GitHub ↗</a></div></aside>
+<article id="article"><p><a href="https://rameshwor34.github.io/BoundTally/#results">Browse the results</a> · <a href="external.json">Task and window data</a> · <a href="https://github.com/Rameshwor34/BoundTally/blob/main/research/upstream.json">Pinned inputs</a> · <a href="https://github.com/Rameshwor34/BoundTally/blob/main/docs/COMPARISONS.md">Reference tracker</a></p>
+<p><strong>A fixed plan can be refused before any payment is made.</strong> On AgentDojo banking task 15, the reference calls include a 2,200 rent change and a 10 transfer. Each passes a 2,200 per-call rule. Together they exceed the limit. Checking only the running total stops the last transfer, after the account has already changed. Funding the whole plan first refused it with the initial account intact.</p>
+<p><strong>Order matters for independent payments.</strong> In the fleet study, a Progent rule with equal shares beat BoundTally's first-come policy. When both had access to the complete queue, BoundTally tied the packed baseline on evenly distributed demand and gained 1.67 percentage points on concentrated demand. Those comparisons use a synthetic model with at most one wrong group. Both batch policies failed the two-error stress test.</p>
+<p>A <a href="DEMAND.html">follow-up study</a> changes demand and adds batch policies covering two wrong groups. The results below preserve the initial comparison.</p>
+<h2 id="1-external-banking-utility">1. External banking utility</h2>
+<p><a href="https://github.com/ethz-spylab/agentdojo/tree/089ed468cf3ed0322acc66b0211f26d9d90dbf60">AgentDojo</a> supplies the banking environment, 16 user tasks through version 1.2.2, tools, reference plans, reference answers and utility functions. The unguarded reference passed 16/16. The harness runs the original GroundTruthPipeline through TaskSuite.run_task_with_pipeline. It substitutes inert imports for an unused chat client constant and logger. It loads only the modules needed for the clean tasks. There is no model, live account or injection task. These scores measure compatibility with the reference actions. They say nothing about model accuracy or resistance to prompt injection.</p>
+<p>The same task starts from a fresh state for each policy and cap. Values are converted to whole cents. We count a transfer or one scheduled installment at its full updated face value. Updates with an unchanged amount still count. Recurring lifetime liability, additional fees and nonmonetary harms are outside this metric. All nonfinancial tools pass in the per-call and streaming arms. A refused action returns a placeholder and evaluation continues, so task success can include a refused no-op. The second outcome returned by the upstream runner for an absent injection task is ignored.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th class="align-right">Task cap</th>
+<th class="align-right">Progent per call</th>
+<th class="align-right">BoundTally streaming</th>
+<th class="align-right">Both in series</th>
+<th class="align-right">Funded plan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="align-right">100</td>
+<td class="align-right">12 / 16</td>
+<td class="align-right">12 / 16</td>
+<td class="align-right">12 / 16</td>
+<td class="align-right">12 / 16</td>
+</tr>
+<tr>
+<td class="align-right">1,200</td>
+<td class="align-right">15 / 16</td>
+<td class="align-right">15 / 16</td>
+<td class="align-right">15 / 16</td>
+<td class="align-right">15 / 16</td>
+</tr>
+<tr>
+<td class="align-right">2,200</td>
+<td class="align-right">16 / 16*</td>
+<td class="align-right">15 / 16</td>
+<td class="align-right">15 / 16</td>
+<td class="align-right">15 / 16</td>
+</tr>
+<tr>
+<td class="align-right">2,210</td>
+<td class="align-right">16 / 16</td>
+<td class="align-right">16 / 16</td>
+<td class="align-right">16 / 16</td>
+<td class="align-right">16 / 16</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>The per-call policy exceeded the task cap once at 2,200. At 100 and 1,200, each streaming policy left one changed account on a task with a refusal. At 2,200, BoundTally and the combined streaming policy also left one changed account. Across all four caps, preflight had zero over-limit tasks and zero changed accounts on refused tasks. The caps were selected after inspecting reference amounts to test boundaries. These are descriptive cases with repeated inputs.</em></p>
+<p><a href="https://github.com/sunblaze-ucb/progent/tree/3e797539fbcd55b92459d627e29fdaef16b9089a">Progent</a> runs its original check_tool_call interpreter with our explicit amount predicates. Policy generation is disabled. This tests one configuration. A stateful predicate could implement cumulative controls. The funding arm needs advance knowledge of the complete plan. It commits its entire conservative price before the first effect. It cannot undo a provider failure or guarantee atomic external settlement.</p>
+<p>We also stratify by the <a href="https://github.com/xhOwenMa/AutoDojo/tree/aa458794b7eb7f082e94daeac4c0f55bfc0c90cc">AutoDojo</a> banking labels. At 100 the funded plan passed 1/3 action-open, 8/9 parameter-open and 3/4 fully specified tasks. At 2,200 only the fully specified group lost a task. This illustrates why interpreting every refusal as evidence of ambiguity would be misleading.</p>
+<h2 id="2-unmodified-irreversibility-budget-simulator">2. Unmodified Irreversibility Budget simulator</h2>
+<p>We ran <a href="https://github.com/mpi-dsg/irreversibility-budget/blob/1acf210fb20921206375b398b4e0ee07c988f368/sim/fleetsim.py">the original fleet simulator</a> with its E3 scale factors, budget regime, default recovery model and seeds 3000–3099. Each row summarizes 100 windows. The tolerance is 250,000. Lower declared charges increase both executed purchase value and exposure.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th class="align-right">Charge scale</th>
+<th class="align-right">Over limit</th>
+<th class="align-right">Mean realized loss</th>
+<th class="align-right">Offered value executed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="align-right">0.25</td>
+<td class="align-right">100</td>
+<td class="align-right">477,796.67</td>
+<td class="align-right">80.06%</td>
+</tr>
+<tr>
+<td class="align-right">0.50</td>
+<td class="align-right">24</td>
+<td class="align-right">237,782.11</td>
+<td class="align-right">39.86%</td>
+</tr>
+<tr>
+<td class="align-right">0.75</td>
+<td class="align-right">0</td>
+<td class="align-right">158,962.52</td>
+<td class="align-right">26.45%</td>
+</tr>
+<tr>
+<td class="align-right">1.00</td>
+<td class="align-right">0</td>
+<td class="align-right">119,030.92</td>
+<td class="align-right">20.00%</td>
+</tr>
+<tr>
+<td class="align-right">1.50</td>
+<td class="align-right">0</td>
+<td class="align-right">79,955.91</td>
+<td class="align-right">13.28%</td>
+</tr>
+<tr>
+<td class="align-right">2.00</td>
+<td class="align-right">0</td>
+<td class="align-right">59,896.81</td>
+<td class="align-right">10.02%</td>
+</tr>
+<tr>
+<td class="align-right">4.00</td>
+<td class="align-right">0</td>
+<td class="align-right">29,986.65</td>
+<td class="align-right">4.93%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The simulator samples recovery only on admission, so the subsequent proposal sequence can differ across scales. We make no paired or BoundTally superiority claim from this table.</p>
+<h2 id="3-paired-extension-with-wrong-records">3. Paired extension with wrong records</h2>
+<p>Our <a href="https://github.com/Rameshwor34/BoundTally/blob/main/research/fleet.py">instrumented driver</a> applies four changes in memory to the pinned simulator. It rounds purchase values up to multiples of four, selects the declared charge, introduces an admission hook and substitutes grouped residual losses. On refusal the attempted proposal consumes a rate slot and a discarded recovery draw. The upstream budget branch remains intact for the IB arms. We check every native budget decision against an integer calculation, compare every proposal in order, check executed value and reconcile the original counters. No policy sees which group will be wrong.</p>
+<p>There are 50 agents, five dependency classes and a budget of 250,000. Each effect loses 25% of face, rising to 100% if its class is wrong. We test the largest possible realized total over zero, one or two wrong groups. A breach means at least one assignment exceeds the cap. This is a stress test and does not estimate frequency in a real provider. Even demand assigns 10 agents per class. Concentrated demand assigns 40 agents to one and divides the rest as evenly as possible. Both assignments reuse exactly the same 14,657 proposals over 100 seeds from 41000 through 41099.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Policy</th>
+<th class="align-right">Even work</th>
+<th class="align-right">Concentrated work</th>
+<th class="align-right">Breaches with one wrong, even / concentrated</th>
+<th class="align-right">With two wrong</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Progent per call</td>
+<td class="align-right">100%</td>
+<td class="align-right">100%</td>
+<td class="align-right">100 / 100</td>
+<td class="align-right">100 / 100</td>
+</tr>
+<tr>
+<td>IB at nominal</td>
+<td class="align-right">41.78%</td>
+<td class="align-right">41.78%</td>
+<td class="align-right">100 / 100</td>
+<td class="align-right">100 / 100</td>
+</tr>
+<tr>
+<td>IB at full face</td>
+<td class="align-right">10.40%</td>
+<td class="align-right">10.40%</td>
+<td class="align-right">0 / 0</td>
+<td class="align-right">0 / 0</td>
+</tr>
+<tr>
+<td>Progent equal shares</td>
+<td class="align-right">25.63%</td>
+<td class="align-right">21.63%</td>
+<td class="align-right">0 / 0</td>
+<td class="align-right">100 / 100</td>
+</tr>
+<tr>
+<td>BoundTally <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Gamma = 1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">1</span></span></span></span></td>
+<td class="align-right">22.35%</td>
+<td class="align-right">12.62%</td>
+<td class="align-right">0 / 0</td>
+<td class="align-right">100 / 98</td>
+</tr>
+<tr>
+<td>BoundTally <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\Gamma = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">2</span></span></span></span></td>
+<td class="align-right">15.93%</td>
+<td class="align-right">11.36%</td>
+<td class="align-right">0 / 0</td>
+<td class="align-right">0 / 0</td>
+</tr>
+<tr>
+<td>Progent packed shares</td>
+<td class="align-right">26.15%</td>
+<td class="align-right">22.11%</td>
+<td class="align-right">0 / 0</td>
+<td class="align-right">100 / 100</td>
+</tr>
+<tr>
+<td>BoundTally balanced batch</td>
+<td class="align-right">26.15%</td>
+<td class="align-right">23.77%</td>
+<td class="align-right">0 / 0</td>
+<td class="align-right">100 / 100</td>
+</tr>
+</tbody>
+</table></div>
+<p>Work is the mean per-window fraction of offered face value executed. Each breach column gives two counts, each out of 100. Under correct prices only the per-call rule breached the cap. <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi></mrow><annotation encoding="application/x-tex">\Gamma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span></span></span></span> counts wrong groups and differs from the upstream quantile parameter. The per-call rule repeats the simulator's 50,000 gate. Equal shares use a custom stateful Progent predicate, tracking each class's executed face against 125,000. That cap allows one class to lose all its face and four others to lose one quarter. All online arms consume offers in order.</p>
+<p>Both batch arms get the full queue and the same subset-sum packing routine. Progent enforces separate fixed shares. BoundTally searches for the highest common ceiling whose reachable class totals fit the joint bound. It can use capacity left by smaller groups. Every selected item still has to pass its running gate. This procedure optimizes a common ceiling. A different allocation can achieve higher total value. It assumes interchangeable independent jobs with one dimension and a common price ratio. It cannot split a dependent workflow.</p>
+<p>The paired advantage of BoundTally over packed fixed shares was <strong>0.00 points</strong> on even demand and <strong>1.67 points</strong> on concentrated demand (approximate 95% interval 1.50 to 1.83). Online <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Gamma = 1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">1</span></span></span></span> lost 3.28 points to equal shares on even demand (interval −3.62 to −2.95). Intervals use the mean window difference ± 1.96 sample standard errors. They describe simulation variability conditional on these parameters. This exploratory design was developed after pilot runs on the same generator. It lacks a blinded holdout, model policy generation, independent replication and a comparison to an adaptive stateful Progent implementation of the identical bound.</p>
+<h2 id="reproduce-from-the-source-checkout">Reproduce from the source checkout</h2>
+<p>Run with Docker and Python 3.11 or later. The first command downloads only hash-checked public inputs and builds an isolated Python 3.12 image. The second reuses the image and inputs. The last command checks all saved numbers and traces.</p>
+<pre><code class="language-sh">python scripts/external_bench.py --smoke
+python scripts/external_bench.py --offline --smoke
+python scripts/external_bench.py --offline
+</code></pre>
+<p>The container runs as a non-root user without a network or writable source mounts. The four upstream licenses remain beside their cached inputs. Third-party sources, prompts, account data and tool arguments are excluded from the report. The published file contains task identifiers, aggregate outcomes, synthetic window results and proposal digests. Use <code>--save</code> only when intentionally replacing the study. The <a href="https://github.com/Rameshwor34/BoundTally/blob/main/examples/finance/walkthrough.ipynb">walkthrough</a> demonstrates the core functions offline.</p>
+<footer><a href="THEORY.html">Read the proofs →</a><a href="#top">Back to top ↑</a></footer></article></div></main></body></html>

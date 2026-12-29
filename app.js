@@ -7,14 +7,14 @@ function add(parent,tag,text,cls=""){
   return el
 }
 function route(){
-  const hash=["#overview","#pilot","#lab","#check","#results","#install"].includes(location.hash)?location.hash:"#overview"
+  const hash=["#overview","#pilot","#lab","#inspect","#check","#results","#install"].includes(location.hash)?location.hash:"#overview"
   $("menu").setAttribute("aria-expanded","false")
   document.querySelector("nav").classList.remove("open")
-  $("engine").hidden=!["#check","#lab","#results"].includes(hash)
-  document.title=({overview:"Loss limits for AI agents",pilot:"Pilot planner",lab:"Simulator",results:"Research",install:"Install",check:"Verify report"})[hash.slice(1)]+" | BoundTally"
+  $("engine").hidden=!["#check","#lab","#inspect","#results"].includes(hash)
+  document.title=({overview:"Loss limits for AI agents",pilot:"Pilot planner",lab:"Simulator",inspect:"Policy review",results:"Research",install:"Install",check:"Verify report"})[hash.slice(1)]+" | BoundTally"
   document.querySelectorAll("section").forEach(s=>s.hidden="#"+s.id!==hash)
   document.querySelectorAll("nav a").forEach(a=>{a.classList.toggle("active",a.hash===hash);if(a.hash===hash)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})
-  if(hash==="#lab"||hash==="#check")startLab()
+  if(hash==="#lab"||hash==="#inspect"||hash==="#check")startLab()
   if(hash==="#results")startStudies()
   scrollTo(0,0)
 }
@@ -111,15 +111,17 @@ function unavailable(){
 $("retry").onclick=()=>location.reload()
 
 function busy(b){
-  for(const id of ["attack","wrong","forged","defence","file","head"])$(id).disabled=b && Boolean(current)
-  $("verify").disabled=$("run").disabled=b
+  for(const id of ["attack","wrong","forged","defence","file","head","draftPolicy","oldPolicy","comparePolicy","samplePolicy"])$(id).disabled=b && Boolean(current)
+  $("gradePolicy").disabled=$("verify").disabled=$("run").disabled=b
   $("run").textContent=b?"Working…":"Run 100 deals →"
 }
 function receive({data}){
   clearTimeout(timer)
   if(data.fatal){unavailable();return}
   busy(false)
-  if(data.error){
+  if(data.inspection||data.invalid_policy||(data.error&&current==="policy")){
+    showReview(data.inspection)
+  }else if(data.error){
     $(current==="check"?"answer":"status").textContent="Unable to process input. "+data.error
   }else if(data.check){
     $("answer").textContent="Verified chains and balances\n"+data.check
@@ -159,6 +161,7 @@ function startLab(){
 function startStudies(){
   if(studiesStarted)return
   studiesStarted=true
+  loadMeasurements()
 fetchJSON("banking.json").then(data=>{
   const select=$("bankMode")
   function renderBanking(){
@@ -257,5 +260,121 @@ Promise.all([fetchJSON("external.json"),fetchJSON("demand.json")]).then(([report
   $("faults").addEventListener("change",renderFleet)
   renderFleet()
 }).catch(()=>{$("finding").textContent="Comparison unavailable. Open the study for the saved results."})
+}
+
+let reviewLink
+function clearReview(){
+  if(reviewLink)URL.revokeObjectURL(reviewLink)
+  reviewLink=null
+  $("saveReview").hidden=true
+  $("saveReview").removeAttribute("href")
+  $("policyResult").textContent="Run the review for these settings."
+  $("baselineBox").hidden=!$("comparePolicy").checked
+}
+function samplePolicy(){
+  const trusted=`[budgets]
+money_cents = 10000
+
+[ledger]
+gamma = 1
+open_pct = 20
+window_hours = 24
+
+[tools.pay]
+required = ["account", "amount"]
+critical = ["account"]
+known = { account = ["DEMO-1"] }
+types = { account = "string", amount = "integer" }
+price = { dimension = "money_cents", amount = "amount", class = "account" }
+max_uses = 1`
+  $("oldPolicy").value=trusted
+  $("draftPolicy").value=trusted.replace("10000","25000").replace('"DEMO-1"','"DEMO-1", "DEMO-2"').replace("max_uses = 1","max_uses = 3")
+  $("comparePolicy").checked=true
+  $("baselineBox").hidden=false
+}
+function showReview(result){
+  clearReview()
+  const container=$("policyResult")
+  container.replaceChildren()
+  if(!result){
+    add(container,"p","Unable to read the policy. Check TOML syntax, schema and the 1 MiB limit for each file.")
+    return
+  }
+  const high=result.findings.filter(f=>f.severity==="high").length
+  const head=add(container,"div","","reviewHead")
+  add(head,"strong",result.grade,"grade grade-"+result.grade)
+  add(head,"h2",result.findings.length+" findings · "+high+" high")
+  for(const row of result.findings){
+    const item=add(container,"div","","issue")
+    add(item,"small",row.id+" / "+row.severity.toUpperCase()+" × "+row.count)
+    add(item,"p",row.advice)
+  }
+  if(!result.findings.length)add(container,"p","No issues detected by these rules. Verify real costs and evidence before use.")
+  reviewLink=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:"application/json"}))
+  $("saveReview").href=reviewLink
+  $("saveReview").hidden=false
+}
+samplePolicy()
+$("samplePolicy").onclick=()=>{samplePolicy();clearReview()}
+$("policyForm").oninput=clearReview
+$("policyForm").onsubmit=e=>{
+  e.preventDefault()
+  if($("gradePolicy").disabled)return
+  clearReview()
+  const policy=$("draftPolicy").value
+  const baseline=$("comparePolicy").checked?$("oldPolicy").value:null
+  current="policy"
+  busy(true)
+  timeout()
+  $("policyResult").textContent="Checking locally…"
+  worker.postMessage({policy,baseline})
+}
+function median(numbers){
+  const ordered=[...numbers].sort((a,b)=>a-b)
+  return ordered[Math.floor(ordered.length/2)]
+}
+function measureBar(parent,label,value,max,caption){
+  const line=add(parent,"div","","row")
+  add(line,"span",label)
+  add(line,"strong",caption)
+  const bar=add(parent,"meter","")
+  bar.max=max
+  bar.value=value
+  bar.setAttribute("aria-label",label)
+}
+function loadMeasurements(){
+  fetchJSON("batch.json").then(({runs})=>{
+    const display=()=>{
+      const id=Number($("loadProfile").value)
+      const pairs=runs.filter(r=>r.condition===id).map(r=>r.results)
+      if(pairs.length!==5)throw Error("invalid sample count")
+      const target=$("throughput")
+      target.replaceChildren()
+      const ratio=median(pairs.map(row=>row["20"].ops_sec/row["1"].ops_sec))
+      add(target,"h3",ratio.toFixed(2)+"× throughput")
+      const rates=["1","20"].map(n=>median(pairs.map(row=>row[n].ops_sec)))
+      for(const [i,n] of ["1","20"].entries()){
+        const p95=median(pairs.map(row=>row[n].p95_ms))
+        measureBar(target,i===0?"Single requests":"Batches of 20",rates[i],Math.max(...rates),
+          rates[i].toFixed(2)+" ops/s · p95 "+p95.toFixed(2)+" ms")
+      }
+    }
+    $("loadProfile").onchange=display
+    display()
+  }).catch(()=>{$("throughput").textContent="Timings unavailable. See the raw data below."})
+  fetchJSON("distributions.json").then(({packages})=>{
+    const display=()=>{
+      const key=$("measure").value
+      const target=$("sizes")
+      target.replaceChildren()
+      const max=Math.max(...Object.values(packages).map(p=>p[key]))
+      for(const [id,name] of [["boundtally","BoundTally"],["agentshield_x","AgentShield-X"],["ecc-agentshield","ECC AgentShield"]]){
+        const p=packages[id]
+        measureBar(target,name+" "+p.version,p[key],max,p[key].toLocaleString("en-US")+" bytes")
+      }
+    }
+    $("measure").onchange=display
+    display()
+  }).catch(()=>{$("sizes").textContent="Archive sizes unavailable. See the raw data below."})
 }
 route()

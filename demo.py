@@ -81,6 +81,14 @@ def simulate(attack="split_orders", wrong=2, forged=False, defence="Two lanes", 
 
 def respond(payload):
     data = json.loads(payload)
+    if "policy" in data:
+        from boundtally.inspection import inspect_text
+
+        try:
+            result = inspect_text(data["policy"], data.get("baseline"))
+        except Exception:
+            return json.dumps({"invalid_policy": True})
+        return json.dumps({"inspection": result})
     if "file" in data:
         return json.dumps({"check": verify_report(decode(data["file"]), data.get("head") or None)})
     return json.dumps(simulate(**data))

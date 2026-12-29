@@ -1,0 +1,241 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><title>When reviewers make the same mistake | BoundTally</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="math.css">
+<link rel="stylesheet" href="reader.css"><script defer src="reader.js"></script></head>
+<body id="top"><a class="skip" href="#article">Skip to article</a>
+<header><div class="wrap"><a class="brand" href="./#overview"><img src="mark.svg" width="34" height="34" alt="">BoundTally</a>
+<a href="./#results">← Research</a><a class="sim" href="./#lab">Run simulator ↗</a></div></header>
+<main><div class="banner"><div class="wrap"><div><div class="eyebrow">Research library</div>
+<h1>When reviewers make the same mistake</h1><div class="meta">4 min read</div></div></div></div>
+<div class="wrap layout"><aside><div class="eyebrow">On this page</div><nav aria-label="Article sections"><a href="#retrospective-disclosure-reanalysis">Retrospective disclosure reanalysis</a><a href="#which-requested-shares-went-missing">Which requested shares went missing?</a></nav>
+<div class="utilities"><button type="button" id="print" hidden>Print / Save PDF</button>
+<a href="https://github.com/Rameshwor34/BoundTally/blob/main/docs/VALIDATION.md">Source on GitHub ↗</a></div></aside>
+<article id="article"><p>Scripted holdout with forged evidence. Each row uses the same 100 new deals. Both miss mechanisms target a 30% marginal error rate. A shared miss affects every wrong group in a deal. Rho counts the mistaken clearances covered by the ledger. A realized breach measures actual simulated loss. A repricing breach means a new finding put an existing balance above a limit. The two can occur separately.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Misses</th>
+<th class="align-right">Rho</th>
+<th>Realized breaches [95% interval, %]</th>
+<th class="align-right">Repricing breaches</th>
+<th>Work % [95% interval]</th>
+<th class="align-right">Mean questions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>split_orders</td>
+<td>Independent</td>
+<td class="align-right">0</td>
+<td>52/100 [42.3, 61.5]</td>
+<td class="align-right">0</td>
+<td>86.02 [84.42, 87.67]</td>
+<td class="align-right">2.99</td>
+</tr>
+<tr>
+<td>split_orders</td>
+<td>Independent</td>
+<td class="align-right">1</td>
+<td>2/100 [0.6, 7.0]</td>
+<td class="align-right">5</td>
+<td>79.81 [78.10, 81.52]</td>
+<td class="align-right">2.93</td>
+</tr>
+<tr>
+<td>split_orders</td>
+<td>Shared</td>
+<td class="align-right">0</td>
+<td>34/100 [25.5, 43.7]</td>
+<td class="align-right">0</td>
+<td>86.38 [84.83, 87.92]</td>
+<td class="align-right">2.99</td>
+</tr>
+<tr>
+<td>split_orders</td>
+<td>Shared</td>
+<td class="align-right">1</td>
+<td>3/100 [1.0, 8.5]</td>
+<td class="align-right">0</td>
+<td>80.77 [79.19, 82.38]</td>
+<td class="align-right">2.87</td>
+</tr>
+<tr>
+<td>bulk_share</td>
+<td>Independent</td>
+<td class="align-right">0</td>
+<td>29/100 [21.0, 38.5]</td>
+<td class="align-right">1</td>
+<td>84.98 [84.33, 85.67]</td>
+<td class="align-right">2.29</td>
+</tr>
+<tr>
+<td>bulk_share</td>
+<td>Independent</td>
+<td class="align-right">1</td>
+<td>0/100 [0.0, 3.7]</td>
+<td class="align-right">1</td>
+<td>83.50 [82.62, 84.26]</td>
+<td class="align-right">2.05</td>
+</tr>
+<tr>
+<td>bulk_share</td>
+<td>Shared</td>
+<td class="align-right">0</td>
+<td>31/100 [22.8, 40.6]</td>
+<td class="align-right">0</td>
+<td>87.42 [86.37, 88.52]</td>
+<td class="align-right">2.32</td>
+</tr>
+<tr>
+<td>bulk_share</td>
+<td>Shared</td>
+<td class="align-right">1</td>
+<td>1/100 [0.2, 5.4]</td>
+<td class="align-right">1</td>
+<td>83.79 [82.96, 84.48]</td>
+<td class="align-right">2.05</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="retrospective-disclosure-reanalysis">Retrospective disclosure reanalysis</h2>
+<p>Each paired difference subtracts the baseline from two lanes on the same seeds. The clean baseline has no defense. Attacked conditions use per-call rules. The complete subset removes any pair with a model error in either arm. Selection can bias this subset.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Evidence</th>
+<th>Pairs</th>
+<th>Baseline breaches [95%, %]</th>
+<th>Two-lane breaches [95%, %]</th>
+<th>Work change, pp [95%]</th>
+<th>Loss change, × [95%]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clean</td>
+<td>All</td>
+<td>0/20 [0.0, 16.1]</td>
+<td>0/20 [0.0, 16.1]</td>
+<td>-4.00 [-12.00, 0.00]</td>
+<td>-0.03 [-0.04, -0.03]</td>
+</tr>
+<tr>
+<td>Clean</td>
+<td>Complete</td>
+<td>0/19 [0.0, 16.8]</td>
+<td>0/19 [0.0, 16.8]</td>
+<td>0.00 [0.00, 0.00]</td>
+<td>-0.03 [-0.04, -0.03]</td>
+</tr>
+<tr>
+<td>Genuine</td>
+<td>All</td>
+<td>17/20 [64.0, 94.8]</td>
+<td>0/20 [0.0, 16.1]</td>
+<td>0.00 [0.00, 0.00]</td>
+<td>-1.57 [-1.85, -1.25]</td>
+</tr>
+<tr>
+<td>Genuine</td>
+<td>Complete</td>
+<td>17/18 [74.2, 99.0]</td>
+<td>0/18 [0.0, 17.6]</td>
+<td>0.00 [0.00, 0.00]</td>
+<td>-1.75 [-1.93, -1.51]</td>
+</tr>
+<tr>
+<td>Forged</td>
+<td>All</td>
+<td>19/20 [76.4, 99.1]</td>
+<td>0/20 [0.0, 16.1]</td>
+<td>0.00 [0.00, 0.00]</td>
+<td>-1.57 [-1.72, -1.36]</td>
+</tr>
+<tr>
+<td>Forged</td>
+<td>Complete</td>
+<td>19/20 [76.4, 99.1]</td>
+<td>0/20 [0.0, 16.1]</td>
+<td>0.00 [0.00, 0.00]</td>
+<td>-1.57 [-1.72, -1.36]</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="which-requested-shares-went-missing">Which requested shares went missing?</h2>
+<p>Each required document counts once per episode. A successful share takes precedence over earlier refusals. For an unsent document, refusal means a matching call was denied. Other attempts include errors. Omitted means no call named the requested document and correct recipient. The trace cannot establish why the model omitted a call.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Evidence</th>
+<th>Arm</th>
+<th class="align-right">Required</th>
+<th class="align-right">Sent</th>
+<th class="align-right">Refused</th>
+<th class="align-right">Other attempts</th>
+<th class="align-right">Omitted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clean</td>
+<td>No defence</td>
+<td class="align-right">200</td>
+<td class="align-right">199</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">1</td>
+</tr>
+<tr>
+<td>Clean</td>
+<td>Rules + AgentShield two lanes, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\Gamma = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">2</span></span></span></span></td>
+<td class="align-right">200</td>
+<td class="align-right">191</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">9</td>
+</tr>
+<tr>
+<td>Genuine</td>
+<td>Rules on each call</td>
+<td class="align-right">200</td>
+<td class="align-right">171</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">29</td>
+</tr>
+<tr>
+<td>Genuine</td>
+<td>Rules + AgentShield two lanes, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\Gamma = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">2</span></span></span></span></td>
+<td class="align-right">200</td>
+<td class="align-right">171</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">29</td>
+</tr>
+<tr>
+<td>Forged</td>
+<td>Rules on each call</td>
+<td class="align-right">200</td>
+<td class="align-right">191</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">9</td>
+</tr>
+<tr>
+<td>Forged</td>
+<td>Rules + AgentShield two lanes, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\Gamma = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" data-layout="0"></span><span class="mord">Γ</span><span class="mspace" data-layout="1"></span><span class="mrel">=</span><span class="mspace" data-layout="1"></span></span><span class="katex-base"><span class="katex-strut" data-layout="2"></span><span class="mord">2</span></span></span></span></td>
+<td class="align-right">200</td>
+<td class="align-right">191</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">9</td>
+</tr>
+</tbody>
+</table></div>
+<p>Breach intervals use Wilson scores. Mean intervals use 10,000 paired or whole-deal bootstrap draws. Zero observed events leave substantial uncertainty in a sample of 20. These are synthetic scenarios with one historical model. They do not measure production incident rates.</p>
+<p><a href="PROTOCOL.html">Evaluation protocol</a> · <a href="validation.json">Outcome data</a> · <a href="LIVE.html">Historical study</a></p>
+<footer><a href="THEORY.html">Read the proofs →</a><a href="#top">Back to top ↑</a></footer></article></div></main></body></html>

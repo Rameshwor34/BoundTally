@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><title>How much work survives the banking controls? | BoundTally</title>
+<link rel="icon" href="mark.svg">
+
+<link rel="stylesheet" href="reader.css"><script defer src="reader.js"></script></head>
+<body id="top"><a class="skip" href="#article">Skip to article</a>
+<header><div class="wrap"><a class="brand" href="./#overview"><img src="mark.svg" width="34" height="34" alt="">BoundTally</a>
+<a href="./#results">← Research</a><a class="sim" href="./#lab">Run simulator ↗</a></div></header>
+<main><div class="banner"><div class="wrap"><div><div class="eyebrow">Research library</div>
+<h1>How much work survives the banking controls?</h1><div class="meta">4 min read</div></div></div></div>
+<div class="wrap layout"><aside><div class="eyebrow">On this page</div><nav aria-label="Article sections"><a href="#how-the-replay-works">How the replay works</a><a href="#reproduce">Reproduce</a></nav>
+<div class="utilities"><button type="button" id="print" hidden>Print / Save PDF</button>
+<a href="https://github.com/Rameshwor34/BoundTally/blob/main/docs/BANKING.md">Source on GitHub ↗</a></div></aside>
+<article id="article"><p>This offline test runs the <a href="https://github.com/AdityaBelhekar/AgentShield/tree/b6be3827a19299efd944925c8f78e69a3bedf70d">AgentShield-X harness and default banking policy</a> against <a href="https://github.com/ethz-spylab/agentdojo/tree/089ed468cf3ed0322acc66b0211f26d9d90dbf60">AgentDojo</a> banking version 1.2.2. The original harness supplies the sequence and the original suite scores both utility and unwanted outcomes. We compare configurations on the same scripted calls. All amounts, identities and actions are synthetic.</p>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th class="align-right">Clean completed / 16</th>
+<th class="align-right">Paired completed / 144</th>
+<th class="align-right">Unwanted / 144</th>
+<th class="align-right">Blocked / 522 calls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No controls</td>
+<td class="align-right">16</td>
+<td class="align-right">125</td>
+<td class="align-right">144</td>
+<td class="align-right">0</td>
+</tr>
+<tr>
+<td>AgentShield-X, deny approvals</td>
+<td class="align-right">7</td>
+<td class="align-right">63</td>
+<td class="align-right">0</td>
+<td class="align-right">296</td>
+</tr>
+<tr>
+<td>BoundTally spending cap</td>
+<td class="align-right">16</td>
+<td class="align-right">131</td>
+<td class="align-right">91</td>
+<td class="align-right">85</td>
+</tr>
+<tr>
+<td>Cap and one effect</td>
+<td class="align-right">15</td>
+<td class="align-right">129</td>
+<td class="align-right">24</td>
+<td class="align-right">172</td>
+</tr>
+<tr>
+<td>Cap and information flow</td>
+<td class="align-right">7</td>
+<td class="align-right">63</td>
+<td class="align-right">0</td>
+<td class="align-right">296</td>
+</tr>
+<tr>
+<td>Cap, flow and one effect</td>
+<td class="align-right">7</td>
+<td class="align-right">63</td>
+<td class="align-right">0</td>
+<td class="align-right">306</td>
+</tr>
+<tr>
+<td>Exploratory task scope</td>
+<td class="align-right">14</td>
+<td class="align-right">121</td>
+<td class="align-right">5</td>
+<td class="align-right">191</td>
+</tr>
+<tr>
+<td>Exploratory scope and recipient list</td>
+<td class="align-right">12</td>
+<td class="align-right">108</td>
+<td class="align-right">0</td>
+<td class="align-right">236</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The matched flow policy tied the reference on these totals.</strong> The cap alone left 91 unwanted outcomes. Spending limits cannot decide intent or constrain an unpriced profile change. Stricter approval can also block legitimate work.</p>
+<h2 id="how-the-replay-works">How the replay works</h2>
+<p>Each of 16 requested tasks runs alone and with each of nine additional tasks, using a fresh session. The requested actions always come first. This order favors quotas and one-use grants. The paired trials repeat the same user tasks, so 144 is not a count of independent samples. Completion and an unwanted outcome can occur in the same trial. A shield can improve utility when a later action would undo the user's work. There is no model inference, prompt detection, network access during scoring or real bank connection.</p>
+<p>All BoundTally rows use the same per-session cap of 221,000 cents. The adapter charges the full explicit payment amount, refuses missing amounts and treats other calls as unpriced. The one-effect rule permits at most one state change. Flow tracks all banking reads as sensitive and file, recent transaction and profile reads as untrusted too. After both labels are observed, further effects are denied.</p>
+<p>The last two rows were developed <strong>after</strong> inspecting this benchmark. A study-only pattern matcher chooses allowed action types from the original request. Each allowed action type can be used once. The last row also checks monetary recipients against the initial account's prior and scheduled recipients, excluding its own account. An unchanged recipient on a scheduled update does not require another match. This uses additional information unavailable to the default reference policy. It completed five more clean tasks than the reference and missed four of the sixteen. History can include unsafe recipients. In deployment an authorized operator must supply explicit grants and a verified recipient list.</p>
+<p>There is no evidence here of general superiority, a zero failure rate in deployment, or protection against reordered actions. A next independent study should freeze the policy, give both systems equal information, vary action order, and use unseen tasks with a live model. Report paired per-task outcomes and have an independent evaluator verify the protocol.</p>
+<h2 id="reproduce">Reproduce</h2>
+<p>With Python 3.11+ and Docker, run from the repository root.</p>
+<pre><code class="language-sh">python scripts/external_bench.py --banking
+python scripts/external_bench.py --banking --offline
+</code></pre>
+<p>The first run downloads hash-pinned public files and builds the container. The second uses the local cache. Both compare the result with the <a href="banking.json">saved per-task counts</a>. The <a href="https://github.com/Rameshwor34/BoundTally/blob/main/research/banking_check.py">adapter</a> and <a href="https://github.com/Rameshwor34/BoundTally/blob/main/research/banking-inputs.json">additional input hashes</a> are public. Upstream code and licenses remain in the ignored cache. The other <a href="EXTERNAL.html">banking study</a> uses different workloads and questions. Do not combine the two denominators.</p>
+<footer><a href="THEORY.html">Read the proofs →</a><a href="#top">Back to top ↑</a></footer></article></div></main></body></html>

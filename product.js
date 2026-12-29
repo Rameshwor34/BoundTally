@@ -7,7 +7,12 @@
     nav.classList.remove("open")
     menu.setAttribute("aria-expanded","false")
   }
-  menu.onclick=()=>menu.setAttribute("aria-expanded",String(nav.classList.toggle("open")))
+  menu.onclick=()=>{
+    const open=nav.classList.toggle("open")
+    menu.setAttribute("aria-expanded",String(open))
+    if(open)nav.querySelector("a").focus()
+  }
+
   nav.onclick=closeMenu
   document.addEventListener("keydown",event=>{
     if(event.key==="Escape"&&nav.classList.contains("open")){closeMenu(); menu.focus()}
