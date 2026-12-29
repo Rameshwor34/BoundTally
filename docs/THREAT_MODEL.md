@@ -20,6 +20,8 @@ Use one SQLite file and consistent rules across local processes. Charges, eviden
 
 ### Enterprise controller
 
+[Policy approval](GOVERNANCE.md) separates proposing a change from approving it on the non-synthetic API. Two distinct accounts must be independently controlled. The controller cannot establish whether two people hold them. It trusts the host, database and membership configuration. An administrator can interrupt service with an emergency pause. A pause leaves previously issued offline grants valid until their deadlines.
+
 The [enterprise service](ENTERPRISE.md) maps credentials to an organization, actor and role. Restrict sensitive catalog records to explicit actors. PostgreSQL row locks serialize changes per organization across controller instances. Local gateway balances remain separate. Row-level security trusts the service to set the organization. Protect the runtime database login.
 
 [Batch admission](BATCH.md) is atomic, but individual outcomes can differ. Timeouts leave charges unresolved. Reserved, dispatching and unknown operations stay charged across windows. Confirmed charges age from recorded confirmation or settlement. Retrying an admitted single request with the same actor, key and intent returns its status. Adapters must independently deduplicate operations and business references. Release uncertain charges only with independent proof that execution never happened and cannot happen later.

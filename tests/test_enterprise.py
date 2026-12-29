@@ -218,7 +218,7 @@ def test_review_and_suspend(org):
     a, u = org
     rules = policy(questions=1, rho=0)
     rules.catalog[0] = rules.catalog[0].model_copy(update={"expected_pct": 0})
-    assert a.activate(u("admin"), 1, rules) == 2
+    assert a.activate(u("admin"), 1, rules, single_admin=True) == 2
     with pytest.raises(Fault):
         a.execute(u("gateway"), req(1, 45, 2), None)
     assert not a.snapshot(u("viewer"))["questions"]
@@ -231,7 +231,7 @@ def test_review_and_suspend(org):
         a.review(u("reviewer"), q["key"], s["seq"], True, "ticket02")
     a.execute(u("gateway"), req(rev=2), lambda _: True)
     assert a.snapshot(u("viewer"))["balances"][0]["exposure"] == 0
-    a.activate(u("admin"), 2, rules)
+    a.activate(u("admin"), 2, rules, single_admin=True)
     assert a.snapshot(u("viewer"))["balances"][0]["exposure"] == 50
     with pytest.raises(Fault, match="refresh"):
         a.execute(u("gateway"), req(2, rev=2), None)
@@ -374,7 +374,7 @@ def test_record_scope_is_enforced_before_review_or_offline_spend(org):
     rules = policy(questions=1)
     r = rules.catalog[0]
     rules.catalog[0] = r.model_copy(update=dict(actors=["east"], expected_pct=10))
-    a.activate(u("admin"), 1, rules)
+    a.activate(u("admin"), 1, rules, single_admin=True)
     with pytest.raises(Fault, match="scope"):
         a.execute(u("gateway"), req(rev=2), None)
     with pytest.raises(Fault, match="scope"):
@@ -403,7 +403,7 @@ def test_differential_ledger(org, tmp_path):
         Record(intent=req(i).intent, group="team" + str(i % 4), version="A", expected_pct=20 + i) for i in range(1, 18)
     ]
     rules = Rules(money_cents=lim, records=lim, catalog=catalog)
-    a.activate(u("admin"), 1, rules)
+    a.activate(u("admin"), 1, rules, single_admin=True)
     dim = "money_cents"
     mem = RobustLedger("day", {dim: 280}, 2)
     sql = SqliteLedger(tmp_path / "ledger.db", "day", {dim: 280}, 2)
@@ -455,7 +455,7 @@ def test_gateway_over_http_and_concurrent_review(org, tmp_path):
     a, u = org
     rules = policy(questions=1, rho=0)
     rules.catalog[2] = rules.catalog[2].model_copy(update={"expected_pct": 10})
-    a.activate(u("admin"), 1, rules)
+    a.activate(u("admin"), 1, rules, single_admin=True)
     tenant = u("admin").tenant
     members = [
         dict(tenant=tenant, actor=role, role=role, hashes=[hashlib.sha256(role.encode()).hexdigest()])
@@ -829,14 +829,14 @@ def test_read_only_change_preview_bound_to_the_reviewed_snapshot(org, tmp_path):
     assert "payee1" not in json.dumps(preview)
     assert a.snapshot(admin)["head"] == original["head"]
     with pytest.raises(Fault, match="preview changed"):
-        a.activate(admin, 1, policy(), checkpoint=preview["checkpoint"])
+        a.activate(admin, 1, policy(), checkpoint=preview["checkpoint"], single_admin=True)
     assert a.snapshot(admin)["revision"] == 1
     preview = a.preview_policy(admin, 1, rules)
     a.execute(u("submitter"), req(2), lambda _: True)
     with pytest.raises(Fault, match="preview changed"):
-        a.activate(admin, 1, rules, checkpoint=preview["checkpoint"])
+        a.activate(admin, 1, rules, checkpoint=preview["checkpoint"], single_admin=True)
     latest = a.preview_policy(admin, 1, rules)
-    assert a.activate(admin, 1, rules, checkpoint=latest["checkpoint"]) == 2
+    assert a.activate(admin, 1, rules, checkpoint=latest["checkpoint"], single_admin=True) == 2
     assert a.snapshot(admin)["balances"] == latest["after"]
 
 
@@ -848,11 +848,13 @@ def test_admin_preview_endpoint(org, tmp_path):
     cfg.write_text(json.dumps(dict(members=[member], adapters={tenant: dict(simulation=True)}, synthetic=True)))
     with running_app(a, cfg) as client:
         body = {"revision": 1, "rules": policy().model_dump()}
+        del body["rules"]["quota"]
         url = "/api/policy/preview"
         assert client.post(url, json=body).status_code == 401
         client.headers.update({"Authorization": "Bearer demo"})
         assert client.post(url, json={"revision": 1}).status_code == 422
         info = client.post(url, json=body).json()
+        assert info["effective_rules"]["quota"] == 1000
         assert len(info["after"]) == 6
         assert client.get("/api/state").json()["seq"] == 0
         assert client.post("/api/policy", json=body | {"checkpoint": info["checkpoint"]}).status_code == 200
@@ -942,12 +944,12 @@ def test_batch_mixed_outcomes_and_review(org):
     rules = policy(questions=2, review_pct=10)
     edited = rules.catalog[1].model_copy(update={"expected_pct": 20})
     rules.catalog[1] = edited
-    a.activate(u("admin"), 1, rules)
+    a.activate(u("admin"), 1, rules, single_admin=True)
     group = [req(rev=2), req(2, rev=2)]
     held = a.execute_batch(u("gateway"), group, lambda *_: pytest.fail("premature dispatch"))
     assert held["review_at"] == 2 and not held["statuses"]
     assert not a.snapshot(u("viewer"))["operations"]
-    a.activate(u("admin"), 2, policy())
+    a.activate(u("admin"), 2, policy(), single_admin=True)
     response = a.execute_batch(
         u("gateway"), [req(rev=3), req(2, rev=3)], lambda *_: {"op1": True, "op2": False}
     )
@@ -1007,7 +1009,7 @@ def test_batch_threshold_can_depend_on_earlier_proposals(org):
     rules = policy(questions=2, review_pct=30)
     for i in range(2):
         rules.catalog[i] = rules.catalog[i].model_copy(update={"group": "shared", "expected_pct": 60})
-    a.activate(u("admin"), 1, rules)
+    a.activate(u("admin"), 1, rules, single_admin=True)
     group = [req(rev=2), req(2, rev=2)]
     for request in group:
         state = initial(rules)
@@ -1027,3 +1029,186 @@ def test_batch_threshold_can_depend_on_earlier_proposals(org):
     a.review(u("reviewer"), q["key"], view["seq"], False, "checked", q["checkpoint"])
     result = a.execute_batch(u("gateway"), group, lambda _, rows: {r.operation: True for r in rows})
     assert result["statuses"] == {"op1": "confirmed", "op2": "confirmed"}
+
+
+def proposal(authority, who, admins, rules, revision=1, suspended=None):
+    preview = authority.preview_policy(who, revision, rules, suspended)
+    return authority.propose_policy(
+        who, admins, revision=revision, rules=rules, suspended=suspended, checkpoint=preview["checkpoint"]
+    )
+
+
+def decision(view, approve=True):
+    return dict(proposal=view["id"], checkpoint=view["checkpoint"], approve=approve)
+
+
+def test_dual_administration_persists_and_serializes_decisions(org):
+    a, u = org
+    first = u("admin")
+    second = Identity(first.tenant, "finance", "admin")
+    third = Identity(first.tenant, "risk", "admin")
+    admins = {p.actor: None for p in (first, second, third)}
+    rules = policy(gamma=3)
+    with pytest.raises(Fault, match="second administrator"):
+        a.activate(first, 1, rules)
+    token = proposal(a, first, admins, rules)
+    assert a.snapshot(u("viewer"))["pending_policy"] is None
+    view = a.snapshot(first, admins=admins)
+    assert view["revision"] == 1 and view["rules"]["gamma"] == 2
+    assert view["pending_policy"]["id"] == token["proposal"]
+    assert not view["pending_policy"]["can_approve"]
+    with pytest.raises(Fault, match="different administrator"):
+        a.decide_policy(first, admins, **decision(view["pending_policy"]))
+    other = Authority(a.dsn)
+    snapshots = [other.snapshot(p, admins=admins)["pending_policy"] for p in (second, third)]
+    assert all(v["can_approve"] for v in snapshots)
+    assert snapshots[0]["checkpoint"] != snapshots[1]["checkpoint"]
+
+    def approve(pair):
+        person, review = pair
+        try:
+            return other.decide_policy(person, admins, **decision(review))["revision"]
+        except Fault as err:
+            assert "no longer pending" in str(err)
+            return None
+
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(approve, zip([second, third], snapshots, strict=True)))
+    assert results.count(2) == results.count(None) == 1
+    data = a.snapshot(first, admins=admins)
+    assert data["revision"] == 2 and data["rules"] == rules.model_dump()
+    assert data["pending_policy"] is None
+    assert data["counts"]["policy_approve"] == 1
+    assert "payee1" not in json.dumps(data["events"])
+    assert data["events"][1]["detail"]["proposer"] == first.actor
+    verified, _ = a.verified_state(u("auditor"))
+    assert verified["revision"] == 2
+
+
+def test_dual_control_reservation_invalidates_projection_and_pause_cancels(org):
+    a, u = org
+    first = u("admin")
+    second = Identity(first.tenant, "checker", "admin")
+    admins = {"admin": None, "checker": None}
+
+    def review():
+        return a.snapshot(second, admins=admins)["pending_policy"]
+
+    first_id = proposal(a, first, admins, policy(gamma=3))["proposal"]
+    old = review()
+    assert old["can_approve"]
+    a.allocate(u("gateway"), [req()])
+    with pytest.raises(Fault, match="review changed"):
+        a.decide_policy(second, admins, **decision(old))
+    assert not review()["can_approve"]
+    with pytest.raises(Fault, match="impact changed"):
+        a.decide_policy(second, admins, **decision(review()))
+    replacement = proposal(a, first, admins, policy(gamma=3))
+    assert replacement["proposal"] != first_id
+    assert review()["can_approve"]
+    pending = review()
+    assert a.activate(second, 1, suspended=True) == 2
+    assert a.snapshot(first)["suspended"] and review() is None
+    with pytest.raises(Fault, match="no longer pending"):
+        a.decide_policy(second, admins, **decision(pending))
+    with pytest.raises(Fault, match="second administrator"):
+        a.activate(first, 2, suspended=False)
+    with pytest.raises(Fault, match="second administrator"):
+        a.activate(first, 2, policy(), suspended=True)
+    proposal(a, first, admins, None, 2, False)
+    a.decide_policy(second, admins, **decision(review()))
+    state = a.snapshot(first)
+    assert not state["suspended"] and state["revision"] == 3
+    assert state["balances"][0]["reserved"] == 50
+
+
+def test_policy_proposal_expiry_and_authorizations():
+    from boundtally.enterprise import governance as g
+
+    first = Identity("demo", "first", "admin")
+    second = Identity("demo", "second", "admin")
+    admins = {"first": None, "second": None}
+    s = initial(policy())
+    rules = policy(gamma=1)
+    _, preview = g.project(s, 50, 1, rules, None)
+    key = g.preview_key(first, s, preview, rules, None)
+    with pytest.raises(Fault, match="another active"):
+        g.propose(s, 50, first, {"first": None, "second": 50}, 1, rules, None, key)
+    with pytest.raises(Fault, match="preview changed"):
+        g.propose(s, 50, first, admins, 1, policy(), None, key)
+    with pytest.raises(Fault, match="preview changed"):
+        g.propose(s, 50, second, admins, 1, rules, None, key)
+    token, _ = g.propose(s, 50, first, admins, 1, rules, None, key)
+    assert token["expires"] == 950
+    assert g.view(s, 949, second, admins)["can_approve"]
+    expired = g.view(s, 950, second, admins)
+    assert not expired["can_approve"]
+    with pytest.raises(Fault, match="expired"):
+        g.decide(s, 950, second, admins, **decision(expired))
+    assert s["revision"] == 1 and s["rules"]["gamma"] == 2
+    g.decide(s, 950, second, admins, **decision(expired, False))
+    assert "pending_policy" not in s
+
+
+def test_http_policy_decision_requires_live_distinct_admins(org, tmp_path):
+    from boundtally.enterprise.config import read_config
+
+    a, u = org
+    tenant = u("admin").tenant
+    cfg = tmp_path / "policy-control.json"
+    members = [
+        dict(tenant=tenant, actor=actor, role=role, hashes=[hashlib.sha256(actor.encode()).hexdigest()])
+        for actor, role in [("alpha", "admin"), ("beta", "admin"), ("rho", "reviewer")]
+    ]
+
+    def save(**options):
+        cfg.write_text(json.dumps(dict(members=members, **options)), encoding="utf8")
+
+    save(dual_control=False)
+    with pytest.raises(ValueError, match="configuration"):
+        read_config(cfg)
+    save()
+
+    def auth(actor):
+        return {"Authorization": "Bearer " + actor}
+
+    with running_app(a, cfg) as client:
+        body = {"revision": 1, "rules": policy(gamma=4).model_dump()}
+        preview = client.post("/api/policy/preview", headers=auth("alpha"), json=body).json()
+        submit = body | {"checkpoint": preview["checkpoint"]}
+        assert client.post("/api/policy", json=submit, headers=auth("alpha")).status_code == 403
+        assert client.post("/api/policy/propose", json=body, headers=auth("alpha")).status_code == 422
+        assert client.post("/api/policy/propose", json=submit, headers=auth("rho")).status_code == 403
+        assert client.post("/api/policy/propose", json=submit, headers=auth("alpha")).status_code == 409
+        submit["checkpoint"] = client.post("/api/policy/preview", headers=auth("alpha"), json=body).json()["checkpoint"]
+        assert client.post("/api/policy/propose", json=submit, headers=auth("alpha")).status_code == 200
+
+        def read(actor):
+            view = client.get("/api/state", headers=auth(actor)).json()
+            assert view["dual_control"] is True
+            return view["pending_policy"]
+
+        def post(actor, payload):
+            return client.post("/api/policy/decision", headers=auth(actor), json=payload)
+
+        assert read("rho") is None
+        assert post("alpha", decision(read("alpha"))).status_code == 403
+        data = decision(read("beta"))
+        assert post("beta", data | {"approve": 1}).status_code == 422
+        assert post("beta", data | {"rules": {}}).status_code == 422
+        assert post("rho", data).status_code == 403
+        members[0]["disabled"] = True
+        save()
+        assert post("beta", data).status_code == 409
+        assert "no longer active" in read("beta")["reason"]
+        assert post("beta", decision(read("beta"))).status_code == 409
+        assert post("beta", decision(read("beta"), False)).status_code == 200
+        assert read("beta") is None and a.snapshot(u("admin"))["revision"] == 1
+        members[0]["disabled"] = False
+        save()
+        submit["checkpoint"] = client.post("/api/policy/preview", headers=auth("alpha"), json=body).json()["checkpoint"]
+        assert client.post("/api/policy/propose", json=submit, headers=auth("alpha")).status_code == 200
+        data = decision(read("beta"))
+        assert post("beta", data).json()["revision"] == 2
+        assert post("beta", data).status_code == 409
+        assert a.snapshot(u("admin"))["rules"]["gamma"] == 4

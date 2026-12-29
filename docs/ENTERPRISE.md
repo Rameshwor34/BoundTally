@@ -1,4 +1,4 @@
-# BoundTally enterprise preview 0.6.0a3
+# BoundTally enterprise preview 0.6.0a4
 
 The controller keeps one authoritative set of budgets per organization. Use the synthetic demo to inspect a policy, answer a review, investigate an uncertain outcome or verify a report. This is an engineering preview. Do not attach live payment credentials or confidential files.
 
@@ -21,10 +21,15 @@ The demonstration creates a named PostgreSQL 17 container bound to a random loop
 | reviewer | Compare clear and wrong projections for existing charges, enter a case reference and answer once. The pending operation must be submitted again. |
 | reconciler | Resolve the simulated unknown payment only after checking a final independent outcome. Releasing a charge requires proof that late execution is impossible. |
 | auditor | Download a pseudonymous report. Save its export head independently before sharing the file. |
-| admin | Pause or resume admissions. Edit the catalog or thresholds and publish a new revision. |
+| admin | Pause new admissions immediately. Preview a catalog change, new limit or resume request and submit it for approval. |
+| admin-west | On a fresh demo, inspect a separate administrator’s proposal and approve or decline it. Either administrator may propose. |
 | gateway or gateway-west | Machine credentials for trusted hosts. They may allocate, execute and settle. Never expose these to an agent. |
 
 The `submitter` machine role can request online execution with no power to allocate or settle. The console rejects machine credentials. Roles are separate. The demo bundles tokens on one trusted user's machine for convenience. Real operators should receive only their own credential.
+
+### Policy changes and upgrades
+
+[Two-administrator approval](GOVERNANCE.md) applies to all non-synthetic API configurations and fresh demos. Plan for two distinct active administrators in each organization. Verify the independence of the people receiving those accounts. A legacy synthetic access file without `dual_control` retains its prior workflow. To opt in, add a separate administrator membership with its own securely generated credential, set `dual_control` to true and reload through the normal protected configuration procedure. Keep existing tokens private. Duplicate actor names that differ only by letter case are rejected within an organization.
 
 ## Decision and accounting rules
 
@@ -78,7 +83,9 @@ def recover_and_settle(remote, path):
 | POST /api/review | Send question key, sequence, snapshot checkpoint, wrong boolean and evidence basis |
 | POST /api/reconcile | Send an operation ID, occurred boolean and external reference |
 | POST /api/policy/preview | Preview the impact on six balances without a write or dispatch |
-| POST /api/policy | Send current revision and updated rules or suspension flag, optionally binding the update to a [reviewed checkpoint](PILOT.md#reviewing-a-policy-change) |
+| POST /api/policy/propose | Submit the reviewed rules or a resume request with a matching preview checkpoint. Expires in 15 minutes. |
+| POST /api/policy/decision | Apply the stored proposal as a different administrator, decline it or withdraw it as proposer. |
+| POST /api/policy | Emergency pause with the current revision and suspended set to true. Only single-admin simulations retain direct updates. |
 | GET /api/export | Validate the journal and export a v2 charge snapshot |
 | POST /mcp | Restricted JSON-RPC profile with tools/list and tools/call for submit_effect |
 

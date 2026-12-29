@@ -18,12 +18,12 @@ Use the same synthetic workload first without effects, then against a disposable
 
 ## Reviewing a policy change
 
-1. Start the [isolated console](ENTERPRISE.md). Sign in with the synthetic administrator role. Open **Policy** and change one limit in the local editor.
-2. Select **Preview impact**. Review the six daily and monthly balances, catalog changes, pending review resets and any negative headroom. Previewing reads one database snapshot without calling a tool, modifying policy or appending a journal event.
-3. Edit the draft again and verify that the old preview disappears. With another operator, make an authorized test change and confirm a stale publish is refused. Refresh and preview again.
-4. Obtain internal approval before publishing. In a disposable exercise, check the committed balances against the preview. A reduced budget can leave existing obligations over the new cap. It cannot recall a previously issued offline grant.
+1. In a fresh [synthetic console](ENTERPRISE.md), sign in as the first administrator, edit one limit under **Policy** and select **Preview impact**. Check the effective values, all six projected balances, catalog changes and reviews that would reset.
+2. Submit the change. Confirm that the proposing account cannot approve it and that the active policy has not changed.
+3. Sign in separately as the other administrator. Compare the proposal with the approved change request. In the disposable environment, change exposure while the review is open and verify a stale approval is refused. Withdraw or decline and resubmit with the new impact.
+4. Approve the new proposal from the second account and verify the revision and journal. Pause admissions immediately, then ask a different administrator to approve resumption. Confirm that previously issued offline grants still count against the budget.
 
-For integrations, POST the same revision and proposed rules to `/api/policy/preview` with an administrator identity. Pass the returned `checkpoint` with the reviewed proposal to `/api/policy`. The controller recalculates under the tenant lock and rejects a mismatch. The checkpoint binds the reviewed balances, rule digest, journal state, tenant and actor. It provides freshness, not a second approval. The console uses it for rule publication. Direct administrator updates can still omit it for compatibility. Pause and resume are separate actions.
+The [policy approval guide](GOVERNANCE.md) describes the API, expiry and account requirements. Older single-administrator simulations retain their previous behavior until configured for dual control.
 
 ## Evidence package
 

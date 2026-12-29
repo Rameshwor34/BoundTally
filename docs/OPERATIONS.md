@@ -1,6 +1,12 @@
 # Operating the enterprise preview
 
-BoundTally 0.6.0a3 is a staging build. Its deployment tests use synthetic providers. Do not route live payments to this image. A real rollout still needs independent security and domain review, end-to-end adapter tests, a capacity plan, backup infrastructure and a tested identity provider.
+BoundTally 0.6.0a4 is a staging build. Its deployment tests use synthetic providers. Do not route live payments to this image. A real rollout still needs independent security and domain review, end-to-end adapter tests, a capacity plan, backup infrastructure and a tested identity provider.
+
+## Upgrade policy writers together
+
+Version 0.6.0a4 requires [a second administrator](GOVERNANCE.md) for rule publication and resuming admissions in non-synthetic deployments. Inventory every API client and controller replica. Confirm that administrator accounts are independently controlled and active. Check for case-only actor name collisions. Migrate policy clients to preview, propose and decide before allowing writes. A single administrator can still pause immediately.
+
+Drain old writers before switching over. Earlier builds lack this approval check. Pending proposals are stored in the existing organization state, including the proposed catalog. Restrict access to backups as carefully as to the database. Before restoring an older build, clear pending decisions under the current version and establish change controls outside that build.
 
 ## Provision and upgrade a database
 
@@ -23,7 +29,7 @@ Use a dedicated PostgreSQL database provisioned as described in the [enterprise 
 The deployment target is Linux amd64. The [controller Dockerfile](../deploy/Dockerfile) pins a Python image by digest and installs the exact wheels in [controller-lock.txt](../deploy/controller-lock.txt) with hash checks. The deployment uses UID and GID 65534, a read-only root, no Linux capabilities, a small temporary filesystem and a loopback port. Its build context allows only controller sources, UI, schema, probe and dependency lock. The legacy root Compose file serves a separate synthetic finance example.
 
 ```sh
-docker build --platform linux/amd64 -f deploy/Dockerfile -t boundtally-controller:0.6.0a3 .
+docker build --platform linux/amd64 -f deploy/Dockerfile -t boundtally-controller:0.6.0a4 .
 python scripts/controller_test.py
 ```
 

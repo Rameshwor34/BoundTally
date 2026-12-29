@@ -104,6 +104,7 @@ studies = (
     "banking",
     "batch",
     "distributions",
+    "coverage",
 )
 for name in studies:
     shutil.copy(f"results/{name}.json", out)
@@ -120,6 +121,8 @@ documents = (
     "DEMAND",
     "BANKING",
     "MEASUREMENTS",
+    "GOVERNANCE",
+    "COVERAGE",
 )
 subprocess.run(
     ["node", "site/render.cjs", str(out), *documents],

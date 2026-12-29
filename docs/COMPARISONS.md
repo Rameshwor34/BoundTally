@@ -23,6 +23,10 @@ Eight pinned repository roots contain MIT licenses and CaMeL contains Apache 2.0
 
 The [scripted banking study](BANKING.md) uses the original [AdityaBelhekar/AgentShield](https://github.com/AdityaBelhekar/AgentShield/tree/b6be3827a19299efd944925c8f78e69a3bedf70d) harness. The comparable information-flow configuration ties. The directory result uses extra information and needs independent replication. The [policy inspector](INTEGRATIONS.md#grade-policies-in-ci) checks ten conditions in a single BoundTally policy and seventeen more when given a baseline. The affaan-m scanner covers a wider range of environment and configuration issues, so the banking results cannot establish a scanner ranking.
 
+## What the shared pricing study measures
+
+The [0.6.0a4 study](COVERAGE.md) compares four charging rules in the same BoundTally ledger. For the concentrated workload with one wrong source and a reserve for one error, grouping by source kept loss within budget in all 756 cases. Grouping by individual call exceeded the budget in 399 cases and admitted three more calls per order on average. These counts describe a synthetic test of the pricing model. Neither AgentShield implementation was run in that study. The [approval workflow](GOVERNANCE.md) and [CI summaries](INTEGRATIONS.md) are evaluated separately from the loss model.
+
 ## Run the checks
 
 From the source root with Python 3.11 or newer, run `python -m pip install .` and then `boundtally conformance --json`. The command returns a count and per-check status. A missing, failed or errored suite gives a nonzero exit status. The [composite action](../action.yml) runs the same offline checks against the source revision that provides the action. It needs Python, no secrets and no package installation. In this repository, use these steps after checkout and Python setup.

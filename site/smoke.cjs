@@ -66,6 +66,23 @@ async function smoke(channel,width){
     const text=require("node:fs").readFileSync(await brief.path(),"utf8")
     assert.match(text,/File sharing/)
     assert.match(text,/7,501 records/)
+    await page.click("#pilotDemoLink")
+    for(const [id,stage] of [
+      ["proposeLimit","pending"],["trySelf","self"],["reviewLimit","review"],["postCharge","changed"],
+      ["approveLimit","stale"],["refreshLimit","review"],["approveLimit","approved"]
+    ]){
+      await page.click("#"+id)
+      assert.equal(await page.getAttribute("#policyDemo","data-stage"),stage)
+      assert.equal(await page.innerText("#activeLimit"),stage==="approved"?"$15,000":"$10,000")
+    }
+    assert.equal(await page.innerText("#demoAvailable"),"$8,100")
+    for(const [id,stage] of [["expireLimit","expired"],["withdrawLimit","withdrawn"]]){
+      await page.click("#resetLimit")
+      await page.click("#proposeLimit")
+      await page.click("#"+id)
+      assert.equal(await page.getAttribute("#policyDemo","data-stage"),stage)
+      assert.equal(await page.innerText("#activeLimit"),"$10,000")
+    }
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
     assert.ok(!paths.some(p=>["engine.zip","worker.js","external.json","banking.json"].includes(p)))
     await visit("inspect")
@@ -119,6 +136,22 @@ async function smoke(channel,width){
     await page.getByText(/invalid report envelope/).waitFor()
     await visit("results")
     await page.waitForSelector("#modeltable tr:nth-child(11)")
+    await page.waitForSelector("#caseTrace:visible")
+    assert.equal(await page.innerText("#lossBars .per_call .breachCases"),"399 / 756")
+    assert.equal(await page.innerText("#lossBars .grouped .breachCases"),"0 / 756")
+    assert.match(await page.innerText("#traceTotal"),/25 units lost/)
+    await page.selectOption("#tracePolicy","grouped")
+    assert.match(await page.innerText("#traceTotal"),/10 units lost/)
+    await page.selectOption("#errorCount","2")
+    assert.equal(await page.innerText("#lossBars .grouped .breachCases"),"424 / 756")
+    await page.selectOption("#coverCount","2")
+    assert.equal(await page.innerText("#lossBars .grouped .breachCases"),"0 / 756")
+    await page.click("#clearance summary")
+    assert.match(await page.innerText("#reviewFinding"),/210 \/ 252/)
+    await page.selectOption("#trustError","1")
+    assert.match(await page.innerText("#reviewFinding"),/0 \/ 252/)
+    await page.selectOption("#callMix","balanced")
+    assert.equal(await page.innerText("#lossBars .grouped .breachCases"),"0 / 5,040")
     await page.waitForSelector("#sizes meter")
     await page.waitForSelector("#throughput meter")
     assert.match(await page.innerText("#throughput"),/17.31×/)
@@ -156,7 +189,7 @@ async function smoke(channel,width){
     const links=await page.locator("#results a").evaluateAll(list=>list.map(a=>a.href))
     assert.ok(!links.some(link=>link.endsWith(".md")))
     const articles=[...new Set(links.filter(link=>link.endsWith(".html")))]
-    assert.equal(articles.length,12)
+    assert.equal(articles.length,14)
     for(const href of links){
       assert.equal(new URL(href).origin,new URL(url).origin)
       assert.equal((await page.request.get(href)).status(),200)

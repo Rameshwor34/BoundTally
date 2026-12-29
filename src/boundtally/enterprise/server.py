@@ -54,6 +54,30 @@ class PolicyUpdate(PolicyPreview):
     checkpoint: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
 
+class PolicyProposal(PolicyPreview):
+    checkpoint: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class PolicyDecision(Schema):
+    proposal: str = Field(pattern=r"^[0-9a-f]{32}$")
+    checkpoint: str = Field(pattern=r"^[0-9a-f]{64}$")
+    approve: bool
+
+
+def dual_control(cfg):
+    # Existing synthetic-only labs may retain their one-admin workflow.
+    return not cfg.get("synthetic", False) or cfg.get("dual_control") is True
+
+
+def administrators(request):
+    """The immutable access-file snapshot used to authenticate this request."""
+    return {
+        m["actor"]: m.get("expires")
+        for m in request.state.cfg["members"]
+        if m["tenant"] == request.state.who.tenant and m["role"] == "admin" and not m.get("disabled")
+    }
+
+
 class Entry(Schema):
     seq: Amount
     operation: Key
@@ -140,12 +164,14 @@ def connector(cfg, who, *, batch=False):
         return bool(result) and result.get("confirmed") is True and result.get("operation") == req.operation
 
     if batch:
+
         def group(batch_id, requests):
             data = dict(batch=batch_id, requests=[r.model_dump() for r in requests])
             result = post(batch_id, data)
             if not result or result.get("batch") != batch_id:
                 return None
             return result.get("confirmed")
+
         return group
 
     return call
@@ -266,7 +292,11 @@ def create_app(authority, config_path, origin):
     @app.get("/api/state")
     def state(request: WebRequest):
         who = request.state.who
-        result = authority.snapshot(who)
+        if who.role == "admin":
+            result = authority.snapshot(who, admins=administrators(request))
+        else:
+            result = authority.snapshot(who)
+        result["dual_control"] = dual_control(request.state.cfg)
         result["synthetic"] = request.state.cfg.get("synthetic", False)
         with lock:
             result["metrics"] = dict(stats.get(who.tenant, {}))
@@ -286,13 +316,44 @@ def create_app(authority, config_path, origin):
 
     @app.post("/api/policy/preview")
     def preview(request: WebRequest, body: PolicyPreview):
-        return authority.preview_policy(request.state.who, body.revision, body.rules, body.suspended)
+        preview = authority.preview_policy(request.state.who, body.revision, body.rules, body.suspended)
+        # Display exactly the defaults which would be committed. The journal
+        # and the internal preview remain free of raw catalog records.
+        if body.rules is not None:
+            preview["effective_rules"] = body.rules.model_dump()
+        return preview
 
     @app.post("/api/policy")
     def policy(request: WebRequest, body: PolicyUpdate):
         if body.rules is None and body.suspended is None:
             raise Fault("policy update is empty", 422)
-        return authority.activate(request.state.who, body.revision, body.rules, body.suspended, body.checkpoint)
+        return authority.activate(
+            request.state.who,
+            body.revision,
+            body.rules,
+            body.suspended,
+            body.checkpoint,
+            single_admin=not dual_control(request.state.cfg),
+        )
+
+    @app.post("/api/policy/propose")
+    def propose(request: WebRequest, body: PolicyProposal):
+        if not dual_control(request.state.cfg):
+            raise Fault("dual control is disabled for this simulation", 403)
+        return authority.propose_policy(
+            request.state.who,
+            administrators(request),
+            revision=body.revision,
+            rules=body.rules,
+            suspended=body.suspended,
+            checkpoint=body.checkpoint,
+        )
+
+    @app.post("/api/policy/decision")
+    def decide(request: WebRequest, body: PolicyDecision):
+        if not dual_control(request.state.cfg):
+            raise Fault("dual control is disabled for this simulation", 403)
+        return authority.decide_policy(request.state.who, administrators(request), **body.model_dump())
 
     @app.post("/api/allocate")
     def allocate(request: WebRequest, body: list[Request]):

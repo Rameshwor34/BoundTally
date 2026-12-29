@@ -61,13 +61,13 @@
 <div class="trio useful">
 <article><h3>Developers</h3><p>Run a sample policy, guard a Python function or connect a LangGraph tool node.</p><a href="#install">Install the SDK →</a></article>
 <article><h3>Security teams</h3><p>Compare a proposed policy with a trusted version. See new permissions and budget changes before deployment.</p><a href="#inspect">Review a policy →</a></article>
-<article><h3>Risk owners</h3><p>Pick an evaluation scenario, set your own thresholds and export a pilot plan for review.</p><a href="#pilot">Build a pilot plan →</a></article>
+<article><h3>Risk owners</h3><p>Test a higher spending limit. See why a second administrator must review it before it takes effect.</p><a href="#pilot" id="openChangeDemo">Try a policy change →</a></article>
 </div></div>
 </section>
 <section id="pilot" hidden>
 <small>ENTERPRISE PREVIEW / PILOT PLANNER</small>
 <h1>Design a controlled pilot.</h1>
-<p>Set limits for a synthetic evaluation. Download a review brief for engineering, security and risk owners. No account or customer data required.</p>
+<p>Set limits for a synthetic evaluation. Download a review brief for engineering, security and risk owners. No account or customer data required. <button type="button" id="pilotDemoLink" aria-controls="policyDemo">Try a policy change ↓</button></p>
 <div class="grid plan">
 <form id="planner">
 <label for="case">Workflow</label>
@@ -86,6 +86,45 @@
 <h3>Acceptance checks</h3><ol id="checks"></ol>
 <p>Use this plan for evaluation. Configure the actual policy with a trusted catalog, separate open limits and approvals. This preview has no independent audit or managed service agreement.</p>
 <a href="https://github.com/Rameshwor34/BoundTally/blob/main/docs/PILOT.md">Open the evaluation guide ↗</a></article></div>
+<article id="policyDemo" data-stage="preview" aria-labelledby="changeTitle">
+<div class="changeHeader"><div><small>POLICY REVIEW / SIMULATION</small>
+<h2 id="changeTitle" tabindex="-1">Who can raise the limit?</h2></div>
+<button id="resetLimit" type="button"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1.5 8"/></svg>Start over</button></div>
+<p>Try both administrator roles in this separate invoice example. All figures are synthetic. The walkthrough stays in your browser and never changes a real policy.</p>
+<div class="changeLayout">
+<div class="changeSheet">
+<div class="changeSummary">Daily loss limit <span id="changeBadge">Preview</span></div>
+<div class="limitPair"><div>Active<b id="activeLimit">$10,000</b></div>
+<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg>
+<div><span id="proposedLabel">Proposed</span><b id="demoTarget">$15,000</b></div></div>
+<div class="changeBar" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="changeKey"><span>Exposure <em id="demoExposure">$6,200</em></span><span>Available <em id="demoAvailable">$3,800</em></span><span>Increase <em>$5,000</em></span></div>
+<ol class="changeSteps" aria-label="Approval process">
+<li aria-current="step"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 20H5V3h10l4 4v3m-5-7v5h5M9 8h2m-2 4h2m-2 4h1"/><circle cx="16" cy="15" r="3.5"/><path d="m18.5 17.5 3.2 3.2"/></svg>
+<div>Preview the impact<span id="previewNote">Mia checks the change.</span></div></li>
+<li><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3.6"/><path d="M3 19v-1a6 6 0 0 1 10-4.5m1 1.5 5-5 2 2-5 5-3 1zM11 21h10"/></svg>
+<div>Get a second review<span id="reviewNote">Another admin checks the latest figures.</span></div></li>
+<li><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zM8 12l3 3 5-6"/></svg>
+<div>Apply the new limit<span id="publishNote">Only after independent approval.</span></div></li>
+</ol></div>
+<div class="changeDesk">
+<div class="changeIdentity"><span id="actorMark" aria-hidden="true">M</span><div id="actorName">Mia · Proposer</div>
+<span id="demoTime">15 min window</span></div>
+<div id="changeStatus" role="status" aria-atomic="true"><h3 id="changeHeading">Preview the increase</h3>
+<p id="changeMessage">The extra $5,000 would bring available room to $8,800. Mia can propose the change, but she cannot approve it herself.</p></div>
+<div id="changeActions">
+<button type="button" id="proposeLimit">Propose increase →</button>
+<button type="button" id="reviewLimit" hidden>Review as Arun →</button>
+<button type="button" id="approveLimit" hidden>Approve increase</button>
+<button type="button" id="refreshLimit" hidden>Replace proposal and review →</button>
+<button type="button" id="repeatLimit" hidden>Try another path →</button>
+<button type="button" id="trySelf" class="demoAlternate" hidden>Try self-approval</button>
+<button type="button" id="postCharge" class="demoAlternate" hidden>Post a $700 charge</button>
+<button type="button" id="withdrawLimit" class="demoSubtle" hidden>Withdraw as Mia</button>
+<button type="button" id="expireLimit" class="demoSubtle" hidden>Skip 15 minutes</button>
+</div></div></div>
+<div class="changeFoot"><span>One administrator can pause new admissions immediately. Resuming requires two.</span><a href="GOVERNANCE.html">Read the approval rules →</a></div>
+</article>
 <div class="block"><h2>Questions for procurement</h2>
 <details><summary>Where does data go?</summary><p>This site processes simulations and reports in the browser. The self-hosted controller stores operational data in PostgreSQL. Keep access tokens and source audit logs in your own protected environment.</p></details>
 <details><summary>What happens during an outage?</summary><p>A trusted gateway can use only unexpired grants already reserved by the controller. Without a matching grant it must refuse. Reconcile the ledger after reconnecting.</p></details>
@@ -121,6 +160,31 @@
 </section>
 <section id="results" hidden><small>RESEARCH / SCRIPTED AGENT</small><h1>Results & limits</h1>
 <a class="proofLink" href="THEORY.html"><span><small>MATHEMATICAL FOUNDATIONS</small><b>How does the loss limit work?</b>Follow the proof and try a new invoice against a fixed budget.</span><span>Read the proof →</span></a>
+<article id="coverageStudy" aria-labelledby="coverageTitle">
+<small>EXHAUSTIVE STUDY / 1,932 CALL ORDERS</small>
+<h2 id="coverageTitle">When one wrong price affects many calls</h2>
+<p>Nine calls share three price sources. Each call costs one unit, or four if its source is wrong. The budget is ten. Change the assumptions to see how much work fits and when the budget breaks.</p>
+<div class="coverageInputs">
+<label>Calls from A, B and C<select id="callMix"><option value="concentrated">6, 2, 1 · Concentrated</option><option value="balanced">3, 3, 3 · Balanced</option></select></label>
+<label>Errors covered<select id="coverCount"><option value="1">One</option><option value="2">Two</option></select></label>
+<label>Sources actually wrong<select id="errorCount"><option value="0">None</option><option value="1" selected>One</option><option value="2">Two</option><option value="3">All three</option></select></label>
+</div>
+<p id="coverageNote" role="status">Loading the saved study…</p>
+<div id="lossBars" aria-label="Peak loss and average work for each policy"></div>
+<div class="caseTrace" hidden id="caseTrace">
+<div><label for="tracePolicy">Inspect a peak-loss case</label><select id="tracePolicy">
+<option value="per_call">Per call</option><option value="grouped">Grouped</option><option value="ceiling">Full ceiling</option><option value="nominal">Nominal</option></select>
+<p id="traceText"></p></div>
+<div><small>ADMITTED CALLS IN ORDER</small><div id="admissions"></div><div id="traceTotal"></div></div>
+</div>
+<details id="clearance"><summary>What if a reviewer incorrectly clears source A?</summary>
+<p>In a separate run, only A is wrong. The ledger covers one wrong source. Choose how much to trust the clearance.</p>
+<label for="trustError">Clearance policy</label>
+<select id="trustError"><option value="0">Treat A as correct</option><option value="1">Allow one mistaken clearance</option></select>
+<p role="status" id="reviewFinding"></p></details>
+<p class="studyScope">Every order and wrong-source combination counts once. Breach counts describe these synthetic cases. They do not estimate real-world incident rates or compare competing products.</p>
+<a href="COVERAGE.html">Method and proof checks</a> · <a href="coverage.json" download>Download counts</a> · <a href="GOVERNANCE.html">Policy approval guide</a>
+</article>
 <article id="performance"><small>POSTGRESQL / PAIRED MEASUREMENTS</small>
 <h2>How much work can a batch handle?</h2>
 <p>Choose the catalog and workload. Each point compares the same number of synthetic operations in single requests and in groups of 20. The adapter confirms immediately.</p>
@@ -210,8 +274,8 @@ python -m dealroom.bench.reviews</pre></section>
 <article><label for="file">Report file</label><input type="file" id="file" accept=".json"><label for="head">Trusted head (optional)</label><input id="head" placeholder="64 hexadecimal characters"><button disabled id="verify">Check report</button><pre id="answer" role="status"></pre></article>
 <p>Keep the original head separately to detect replacement or truncation. A valid report cannot establish that every real effect was logged or correctly priced.</p></section>
 <section id="install" hidden><small>QUICK START</small><h1>Run a local deal</h1>
-<p>Install the <a href="https://github.com/Rameshwor34/BoundTally/releases/tag/v0.6.0a3">alpha release</a> with Python 3.11 or later. Try the policy review in an empty directory.</p>
-<pre>python -m pip install "https://github.com/Rameshwor34/BoundTally/releases/download/v0.6.0a3/boundtally-0.6.0a3-py3-none-any.whl"
+<p>Install the <a href="https://github.com/Rameshwor34/BoundTally/releases/tag/v0.6.0a4">alpha release</a> with Python 3.11 or later. Try the policy review in an empty directory.</p>
+<pre>python -m pip install "https://github.com/Rameshwor34/BoundTally/releases/download/v0.6.0a4/boundtally-0.6.0a4-py3-none-any.whl"
 boundtally init
 boundtally inspect policy.toml
 boundtally conformance</pre>

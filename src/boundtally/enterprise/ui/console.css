@@ -80,5 +80,30 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:20px}
 textarea,code{font:13px/1.6 Consolas,monospace}
 textarea{height:360px;display:block;resize:vertical}
 code{display:block;overflow-wrap:anywhere;background:#edf3f1;padding:12px;border-radius:10px}
+.approval-note,.risk{border-left:3px solid var(--green);padding:11px 15px;border-radius:0 8px 8px 0;background:#edf8f3;color:#105949;font-size:.94rem}
+.risk{background:#fff5e6;color:#7f401e;border-color:#c56b22}
+.proposal{border-color:#accfc4;box-shadow:inset 0 4px #12856b;padding-top:24px;overflow-wrap:anywhere}
+.proposal-meta{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.87rem;color:var(--muted)}
+.proposal-meta span:last-child{font-family:Consolas,monospace;min-width:0}
+.policy-response:not(:empty),.policy-impact,.rule-changes{display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+.policy-response button{justify-self:start}
+.policy-impact h3{margin:8px 0 0;padding-top:17px;border-top:1px solid var(--line);font-size:1.02rem}
+.rule-change{display:grid;grid-template-columns:2fr 1fr 1fr;align-items:center;gap:6px 18px;padding:11px 15px;background:#f3f7f6;border-radius:9px}
+.rule-change b{font-size:.94rem}
+.rule-change small{display:block}
+.rule-change strong{color:#09654e}
+.catalog-diff{border:1px solid var(--line);border-radius:10px;padding:12px 15px;min-width:0}
+.catalog-diff summary{overflow-wrap:anywhere}
+.catalog-record{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;font-size:.92rem}
+.record-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:13px}
+.record-pair pre{font:13px/1.55 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#f3f6f7;border-radius:8px;margin:5px 0 0}
+.record-pair>div:last-child pre{background:#eaf6ef}
+button:disabled{background:#e9eeec;color:#536c70;cursor:not-allowed}
+@media(max-width:720px){
+  .rule-change{grid-template-columns:repeat(2,minmax(0,1fr));overflow-wrap:anywhere}
+  .rule-change b{grid-column:1/-1}
+  .record-pair{grid-template-columns:minmax(0,1fr)}
+  .proposal .actions button{width:100%}
+}
 @media(max-width:1060px){#workspace{grid-template-columns:205px minmax(0,1fr)}.grid{grid-template-columns:minmax(0,1fr)}.card,.panel{padding:16px}.cards{gap:10px}}
 @media(max-width:800px){#workspace{display:block}aside{position:static;height:auto;padding:16px;display:grid;grid-template-columns:1fr auto;gap:16px}#account,.brand,aside .brand{padding:0}#identity,#organization{display:none}nav{grid-column:1/-1;grid-row:2;display:flex;overflow:auto;padding-bottom:5px}nav button{white-space:nowrap;gap:7px}main{padding:21px 16px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card:last-child{grid-column:1/-1}.card:last-child strong{display:inline-block;font-size:1.1rem;margin-inline:10px}.card:last-child small{display:inline-block}.card strong{font-size:clamp(1.25rem,4.8vw,1.8rem)}.card{padding:13px}.card span{font-size:.84rem}header{margin-bottom:18px}.line{font-size:.84rem}.balance small{font-size:.76rem}.actions{width:100%;justify-content:space-between}.alerts button{margin-left:0}#content{gap:14px}}

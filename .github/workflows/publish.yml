@@ -9,7 +9,7 @@ on:
 permissions: {}
 jobs:
   publish:
-    if: github.repository == 'Rameshwor34/BoundTally' && github.ref == 'refs/tags/v0.6.0a3'
+    if: github.repository == 'Rameshwor34/BoundTally' && github.ref == 'refs/tags/v0.6.0a4'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: pypi
@@ -23,8 +23,8 @@ jobs:
           MANIFEST_DIGEST: ${{ inputs.manifest_digest }}
         run: |
           set -euo pipefail
-          wheel=boundtally-0.6.0a3-py3-none-any.whl
-          source=boundtally-0.6.0a3.tar.gz
+          wheel=boundtally-0.6.0a4-py3-none-any.whl
+          source=boundtally-0.6.0a4.tar.gz
           [[ "$MANIFEST_DIGEST" =~ ^[a-f0-9]{64}$ ]]
           gh release download "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" \
             -p SHA256SUMS -p "$wheel" -p "$source"

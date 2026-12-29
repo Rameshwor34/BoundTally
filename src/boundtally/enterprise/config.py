@@ -87,17 +87,20 @@ class Adapter(Schema):
 
 class Access(Schema):
     synthetic: bool = False
+    dual_control: bool | None = None
     members: list[Member] = Field(min_length=1, max_length=10000)
     adapters: dict[Key, Simulation | Adapter] = Field(default_factory=dict)
     identity: Provider | None = None
 
     @model_validator(mode="after")
     def unambiguous(self):
+        if not self.synthetic and self.dual_control is False:
+            raise ValueError("dual policy control is required for external adapters")
         hashes = set()
         subjects = set()
         actors = set()
         for member in self.members:
-            actor = (member.tenant, member.actor)
+            actor = (member.tenant, member.actor.casefold())
             if actor in actors:
                 raise ValueError("duplicate actor")
             actors.add(actor)

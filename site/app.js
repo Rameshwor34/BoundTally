@@ -162,6 +162,7 @@ function startStudies(){
   if(studiesStarted)return
   studiesStarted=true
   loadMeasurements()
+  loadCoverage()
 fetchJSON("banking.json").then(data=>{
   const select=$("bankMode")
   function renderBanking(){
@@ -378,3 +379,70 @@ function loadMeasurements(){
   }).catch(()=>{$("sizes").textContent="Archive sizes unavailable. See the raw data below."})
 }
 route()
+
+
+// Match by profile and error coverage. Never pool comparisons with different denominators.
+async function loadCoverage(){
+  const fmt=n=>n.toLocaleString("en-US")
+  const work=row=>(row.admitted/row.orders).toFixed(2)
+  const count=row=>fmt(row.breaches)+" / "+fmt(row.cases)
+  try{
+    const data=await fetchJSON("coverage.json")
+    function display(){
+      const profile=$("callMix").value, gamma=Number($("coverCount").value), wrong=Number($("errorCount").value)
+      const rows=data.rows.filter(r=>r.profile===profile&&r.gamma===gamma&&r.wrong===wrong)
+      const grouped=rows.find(r=>r.policy==="grouped")
+      const call=rows.find(r=>r.policy==="per_call")
+      const chart=$("lossBars")
+      chart.replaceChildren()
+      const heading=add(chart,"div","","lossRow chartLabels")
+      for(const label of ["Rule","Peak loss · limit 10","Mean calls / 9","Breaches / cases"])add(heading,"span",label)
+      const labels={nominal:"Nominal",per_call:"Per call",grouped:"Grouped",ceiling:"Full ceiling"}
+      for(const r of rows){
+        const row=add(chart,"div","","lossRow "+r.policy)
+        add(row,"b",labels[r.policy])
+        const bar=add(row,"div","","lossMeasure")
+        const meter=add(bar,"meter","")
+        meter.min=0
+        meter.max=30
+        meter.value=r.worst_loss
+        meter.setAttribute("aria-label","Peak loss in units")
+        meter.setAttribute("aria-valuetext",r.worst_loss+" units, limit "+data.budget)
+        bar.dataset.over=String(r.worst_loss>data.budget)
+        add(bar,"b",r.worst_loss)
+        add(row,"div",work(r),"meanCalls")
+        add(row,"div",count(r),"breachCases"+(r.breaches?" exceeded":""))
+      }
+      $("coverageNote").textContent="Across "+fmt(grouped.orders)+" call orders, grouped pricing admitted "+
+        work(grouped)+" calls on average. It exceeded the limit in "+count(grouped)+
+        " cases. Per-call pricing exceeded it in "+count(call)+"."
+      const selected=rows.find(r=>r.policy===$("tracePolicy").value)
+      const example=selected.witness
+      $("traceText").textContent="Arrival order "+example.order+". "+
+        (example.wrong?"Wrong sources · "+[...example.wrong].join(", "):"All three sources are correct.")+
+        " Refused calls contribute zero."
+      $("admissions").replaceChildren()
+      let total=0
+      for(const source of example.admitted){
+        const high=example.wrong.includes(source), charge=data.nominal+(high?data.deviation:0)
+        const cell=add($("admissions"),"span",source,high?"expensive":"")
+        add(cell,"b",charge)
+        total+=charge
+      }
+      if(total!==selected.worst_loss)throw Error("case does not match peak")
+      $("traceTotal").textContent=total+" units lost · "+(total>data.budget?
+        (total-data.budget)+" over budget":(data.budget-total)+" remaining")
+      $("caseTrace").hidden=false
+      const rho=Number($("trustError").value)
+      const review=data.reviews.find(r=>r.profile===profile&&r.mistaken&&r.rho===rho)
+      $("reviewFinding").textContent="For this call mix, "+count(review)+" orders breached the budget. "+
+        "Peak loss was "+review.worst_loss+" and mean admissions were "+work(review)+" out of nine."
+    }
+    for(const id of ["callMix","coverCount","errorCount","tracePolicy","trustError"])$(id).onchange=display
+    display()
+  }catch{
+    $("coverageNote").textContent="Saved comparison unavailable. Open the method article for the full study."
+    $("caseTrace").hidden=true
+    $("lossBars").replaceChildren()
+  }
+}

@@ -3,7 +3,7 @@
 Use Python 3.11+ in a fresh virtual environment. The base wheel has no runtime dependencies. For LangChain, LangGraph and the OpenTelemetry API, install the extra from the tagged release.
 
 ```sh
-python -m pip install "boundtally[integrations] @ https://github.com/Rameshwor34/BoundTally/releases/download/v0.6.0a3/boundtally-0.6.0a3-py3-none-any.whl"
+python -m pip install "boundtally[integrations] @ https://github.com/Rameshwor34/BoundTally/releases/download/v0.6.0a4/boundtally-0.6.0a4-py3-none-any.whl"
 boundtally init
 boundtally inspect policy.toml
 boundtally check-policy policy.toml
@@ -56,13 +56,16 @@ For optional traces supply `tracer=trace.get_tracer("my-service")` from `opentel
 ## Grade policies in CI
 
 ```yaml
-- uses: Rameshwor34/BoundTally@v0.6.0a3
+- uses: Rameshwor34/BoundTally@v0.6.0a4
+  id: review
   with:
     policy: policy.toml
     fail-on: medium
 ```
 
 Run after checkout and Python setup. Pin the action to a reviewed commit in protected deployments. It runs the six synthetic conformance checks and optionally grades one workspace TOML file, capped at 1 MiB. The CLI equivalent is `boundtally inspect policy.toml --json --fail-on medium`. Grade A means no findings, B means informational findings, C means medium severity and D means high severity. A grade describes the ten single-policy checks and, when supplied, seventeen comparisons with the previous configuration. The default high threshold returns status 1 on D. Medium fails on C or D. Never reports without failing on findings. Invalid input returns 2 at every threshold. Inspection skips evidence access. Run `check-policy` separately in a trusted environment to check CSV headers.
+
+With a policy selected, the Action writes a job summary with fixed rule descriptions and counts. It exposes `grade`, `findings`, `high`, `medium`, `info`, `occurrences`, `baseline-used` and `sarif`. For example, use `steps.review.outputs.grade` in a later step. Findings count distinct flagged rules. Occurrences include repeated matches. A threshold failure preserves the outputs. Use a subsequent step with `if: always()` to read results and check for a missing output on invalid input. A passing step at threshold `never` can still have a D grade.
 
 ## Review a policy change
 

@@ -10,7 +10,9 @@ import psycopg
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
-from .model import Fault, admit, balances, digest, initial
+from . import governance
+from .governance import public_balances
+from .model import Fault, admit, digest, initial
 
 
 @dataclass(frozen=True)
@@ -47,14 +49,6 @@ def migrate(owner):
         db.execute(Path(__file__).with_name("schema.sql").read_text(encoding="utf8"))
 
 
-def public_balances(state, now):
-    return [
-        {k: v for k, v in r.items() if k != "inputs"}
-        | {"nominal": r["inputs"]["nominal"], "surcharge": r["exposure"] - r["inputs"]["nominal"]}
-        for r in balances(state, now)
-    ]
-
-
 def event_hash(previous, event):
     return digest([previous, event])
 
@@ -62,38 +56,6 @@ def event_hash(previous, event):
 def state_hash(state):
     # The event commits the resulting state. Exclude its own head to avoid a cycle.
     return digest({k: v for k, v in state.items() if k != "head"})
-
-
-def _policy_change(state, now, revision, rules, suspended):
-    """Calculate both review and commit with exactly the same policy transition."""
-    if type(revision) is not int or revision != state["revision"]:
-        raise Fault("policy revision conflict")
-    if rules is None and suspended is None:
-        raise Fault("policy update is empty", 422)
-    draft = dict(state, revision=revision + 1)
-    if rules is not None:
-        draft["rules"] = rules.model_dump()
-        draft["findings"] = {dim: {k: v for k, v in group.items() if v} for dim, group in state["findings"].items()}
-        draft["questions"] = {}
-    if suspended is not None:
-        draft["suspended"] = suspended
-    old = {(r["intent"]["kind"], r["intent"]["reference"]): r for r in state["rules"]["catalog"]}
-    new = {(r["intent"]["kind"], r["intent"]["reference"]): r for r in draft["rules"]["catalog"]}
-    preview = dict(
-        revision=revision,
-        sequence=state["seq"],
-        suspended=draft["suspended"],
-        policy=digest(draft["rules"]),
-        reviews_reset=sum(q["pending"] for q in state["questions"].values()) if rules is not None else 0,
-        catalog=dict(
-            added=len(new.keys() - old.keys()),
-            removed=len(old.keys() - new.keys()),
-            changed=sum(old[k] != new[k] for k in old.keys() & new.keys()),
-        ),
-        before=public_balances(state, now),
-        after=public_balances(draft, now),
-    )
-    return draft, preview
 
 
 class Authority:
@@ -223,22 +185,45 @@ class Authority:
         who.require("admin")
         with self.db(who, consistent=True) as db:
             state, now = self._read(db, who)
-        _, preview = _policy_change(state, now, revision, rules, suspended)
-        return dict(preview, checkpoint=digest([who.tenant, who.actor, state["head"], preview]))
+        _, preview = governance.project(state, now, revision, rules, suspended)
+        return dict(preview, checkpoint=governance.preview_key(who, state, preview, rules, suspended))
 
-    def activate(self, who, revision, rules=None, suspended=None, checkpoint=None):
+    def activate(self, who, revision, rules=None, suspended=None, checkpoint=None, *, single_admin=False):
+        """Immediate emergency pause. Only synthetic deployments may opt into direct updates."""
         who.require("admin")
 
         def update(s, now):
-            draft, preview = _policy_change(s, now, revision, rules, suspended)
-            if checkpoint is not None and checkpoint != digest([who.tenant, who.actor, s["head"], preview]):
+            if not single_admin and (rules is not None or suspended is not True):
+                raise Fault("a second administrator must approve this change", 403)
+            draft, preview = governance.project(s, now, revision, rules, suspended)
+            if checkpoint is not None and checkpoint != governance.preview_key(who, s, preview, rules, suspended):
                 raise Fault("policy preview changed, preview again")
             s.update(draft)
+            pending = s.pop("pending_policy", None)
             return s["revision"], dict(
-                suspended=s["suspended"], policy=preview["policy"], balances=preview["after"]
+                suspended=s["suspended"],
+                policy=preview["policy"],
+                balances=preview["after"],
+                cancelled=pending["id"] if pending else None,
             )
 
         return self.change(who, "policy", update)
+
+    def propose_policy(self, who, admins, *, revision, rules, suspended, checkpoint):
+        who.require("admin")
+        return self.change(
+            who,
+            "policy_propose",
+            lambda state, now: governance.propose(state, now, who, admins, revision, rules, suspended, checkpoint),
+        )
+
+    def decide_policy(self, who, admins, *, proposal, approve, checkpoint):
+        who.require("admin")
+        return self.change(
+            who,
+            "policy_approve" if approve else "policy_decline",
+            lambda state, now: governance.decide(state, now, who, admins, proposal, approve, checkpoint),
+        )
 
     def execute(self, who, req, dispatch):
         who.require("gateway", "submitter")
@@ -288,9 +273,7 @@ class Authority:
         def start(s, now):
             ops = s["ops"]
             if any(k in ops for k in keys):
-                if not all(
-                    k in ops and ops[k]["actor"] == who.actor and ops[k].get("batch") == batch_id for k in keys
-                ):
+                if not all(k in ops and ops[k]["actor"] == who.actor and ops[k].get("batch") == batch_id for k in keys):
                     raise Fault("batch contains a conflicting operation")
                 return result(s, True), dict(batch=batch_id, retry=True)
             known_questions = set(s["questions"])
@@ -299,7 +282,7 @@ class Authority:
                     # Keep the reviewer question, but no part of this proposal is reserved.
                     for key in keys[: position - 1]:
                         del ops[key]
-                    question_key, = s["questions"].keys() - known_questions
+                    (question_key,) = s["questions"].keys() - known_questions
                     question = s["questions"][question_key]
                     question.update(batch=batch_id, position=position, size=len(batch))
                     return (
@@ -422,7 +405,7 @@ class Authority:
 
         return self.change(who, "settle", close)
 
-    def snapshot(self, who):
+    def snapshot(self, who, *, admins=None):
         who.require("admin", "viewer", "auditor", "reviewer", "reconciler")
         with self.db(who, consistent=True) as db:
             s, now = self._read(db, who)
@@ -476,6 +459,7 @@ class Authority:
             head=s["head"],
             events=[e[0] for e in events],
             rules=s["rules"] if who.role == "admin" else None,
+            pending_policy=governance.view(s, now, who, admins or {}) if who.role == "admin" else None,
         )
 
     def verified_state(self, who):

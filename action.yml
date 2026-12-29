@@ -1,5 +1,5 @@
 name: BoundTally cumulative loss checks
-description: Run six synthetic checks and optionally review a policy. Requires Python 3.11 or later.
+description: Run six synthetic checks and optionally grade a policy with a job summary and SARIF. Requires Python 3.11+.
 inputs:
   policy:
     description: Optional TOML file relative to the workspace. Evidence files are never accessed.
@@ -14,6 +14,27 @@ inputs:
     required: false
     default: high
 outputs:
+  grade:
+    description: Policy grade from A through D.
+    value: ${{ steps.inspect.outputs.grade }}
+  findings:
+    description: Distinct flagged rules, one per SARIF result.
+    value: ${{ steps.inspect.outputs.findings }}
+  high:
+    description: Distinct high-severity rules flagged.
+    value: ${{ steps.inspect.outputs.high }}
+  medium:
+    description: Distinct medium-severity rules flagged.
+    value: ${{ steps.inspect.outputs.medium }}
+  info:
+    description: Distinct informational rules flagged.
+    value: ${{ steps.inspect.outputs.info }}
+  occurrences:
+    description: Total matches across all flagged rules, including repeated matches.
+    value: ${{ steps.inspect.outputs.occurrences }}
+  baseline-used:
+    description: Whether the inspection compared a baseline (true or false).
+    value: ${{ steps.inspect.outputs.baseline-used }}
   sarif:
     description: Runner-local SARIF path when a policy is inspected successfully.
     value: ${{ steps.inspect.outputs.sarif }}
@@ -27,44 +48,9 @@ runs:
 
     - name: Grade the selected policy
       id: inspect
-      if: inputs.policy != ''
       shell: bash
       env:
         POLICY_PATH: ${{ inputs.policy }}
         BASELINE_PATH: ${{ inputs.baseline }}
         FAIL_LEVEL: ${{ inputs.fail-on }}
-      run: |
-        python -I - <<'PY'
-        import os, sys
-        from pathlib import Path
-        sys.path.insert(0, os.path.join(os.environ["GITHUB_ACTION_PATH"], "src"))
-        from boundtally.cli import main
-        root = Path(os.environ["GITHUB_WORKSPACE"]).resolve()
-        path = (root / os.environ["POLICY_PATH"]).resolve()
-        if not path.is_relative_to(root) or not path.is_file() or path.suffix != ".toml":
-            sys.exit("Expected a TOML policy inside the workspace")
-        level = os.environ["FAIL_LEVEL"]
-        if level not in ("high", "medium", "never"):
-            sys.exit("Invalid fail-on setting")
-        from contextlib import redirect_stdout
-        from tempfile import NamedTemporaryFile
-        os.chdir(root)
-        sys.argv = ["boundtally", "inspect", str(path), "--sarif", "--fail-on", level]
-        if os.environ["BASELINE_PATH"]:
-            old = (root / os.environ["BASELINE_PATH"]).resolve()
-            if not old.is_relative_to(root) or not old.is_file() or old.suffix != ".toml":
-                sys.exit("Expected a baseline TOML policy inside the workspace")
-            sys.argv.extend(["--baseline", str(old)])
-        with NamedTemporaryFile("w", dir=os.environ["RUNNER_TEMP"], suffix=".sarif", delete=False, encoding="utf8") as f:
-            with redirect_stdout(f):
-                status = main()
-        if status in (0, 1):
-            import json
-            results = json.loads(Path(f.name).read_text(encoding="utf8"))["runs"][0]["results"]
-            print("BoundTally policy findings:", len(results))
-            for row in results:
-                print(row["level"], row["ruleId"], row["message"]["text"])
-            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf8") as output:
-                print("sarif=" + f.name, file=output)
-        sys.exit(status)
-        PY
+      run: python -I "$GITHUB_ACTION_PATH/scripts/action_summary.py"

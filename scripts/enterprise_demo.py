@@ -127,7 +127,7 @@ def setup():
     migrate(owner)
     cfg = ROOT / "access.json"
     if not cfg.exists():
-        config = dict(synthetic=True, members=[], adapters={})
+        config = dict(synthetic=True, dual_control=True, members=[], adapters={})
         tokens = {}
         for tenant in ("Northstar", "Summit"):
             config["adapters"][tenant] = {"simulation": True}
@@ -135,7 +135,7 @@ def setup():
                 exists = conn.execute("SELECT 1 FROM organizations WHERE tenant=%s", (tenant,)).fetchone()
             if not exists:
                 seed(owner, runtime, tenant)
-            for role in ("viewer", "reviewer", "reconciler", "auditor", "admin", "gateway", "gateway-west"):
+            for role in ("viewer", "reviewer", "reconciler", "auditor", "admin", "admin-west", "gateway", "gateway-west"):
                 token = secrets.token_urlsafe(32)
                 tokens[tenant + "/" + role] = token
                 actor = {"gateway": "edge-east", "gateway-west": "edge-west"}.get(role, role)
