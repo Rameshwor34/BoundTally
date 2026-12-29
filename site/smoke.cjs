@@ -1,5 +1,49 @@
 const {chromium}=require("playwright")
 const assert=require("node:assert/strict")
+// Exercise each saved pricing row through the same selectors a reader uses.
+async function compareStudy(page,url){
+  const data=await (await page.request.get(new URL("coverage.json",url).href)).json()
+  assert.equal(data.rows.length,64)
+  const fmt=n=>n.toLocaleString("en-US")
+  for(const row of data.rows){
+    await page.selectOption("#callMix",row.profile)
+    await page.selectOption("#coverCount",String(row.gamma))
+    await page.selectOption("#errorCount",String(row.wrong))
+    await page.selectOption("#tracePolicy",row.policy)
+    const bar=page.locator("#lossBars ."+row.policy)
+    assert.equal(await bar.locator("meter").getAttribute("value"),String(row.worst_loss))
+    assert.equal(await bar.locator(".meanCalls").textContent(),(row.admitted/row.orders).toFixed(2))
+    assert.equal(await bar.locator(".breachCases").textContent(),fmt(row.breaches)+" / "+fmt(row.cases))
+    const cells=await page.locator("#admissions span").allTextContents()
+    assert.deepEqual(cells,[...row.witness.admitted].map(k=>k+(row.witness.wrong.includes(k)?4:1)))
+    assert.ok((await page.innerText("#traceTotal")).startsWith(row.worst_loss+" units lost"))
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  }
+}
+
+async function checkStaticReader(browser,articles){
+  const reader=await browser.newPage({viewport:{width:375,height:720},javaScriptEnabled:false})
+  try{
+    for(const article of articles){
+      const response=await reader.goto(article)
+      assert.ok(response.ok() && response.headers()["content-type"].includes("text/html"),article)
+      await reader.evaluate(()=>document.fonts.ready)
+      assert.ok(await reader.evaluate(()=>{
+        const body=document.querySelector("article")
+        return body?.querySelector("h2") && document.querySelectorAll("h1").length===1 &&
+          !/\\(Gamma|leq|mathcal|operatorname|sum)\b/.test(body.innerText) &&
+          document.documentElement.scrollWidth<=innerWidth+1 &&
+          [...body.querySelectorAll(".equation>div")].every(el=>el.scrollWidth<=el.clientWidth+1) &&
+          [...body.querySelectorAll("table")].every(el=>el.parentElement.tabIndex===0)
+      }),article)
+      if(article.endsWith("/THEORY.html")){
+        assert.equal(await reader.locator(".equation math").count(),24)
+        assert.ok(await reader.locator("#gamma").isDisabled())
+      }
+    }
+  }finally{await reader.close()}
+}
+
 async function smoke(channel,width){
   const browser=await chromium.launch({channel})
   try{
@@ -152,6 +196,7 @@ async function smoke(channel,width){
     assert.match(await page.innerText("#reviewFinding"),/0 \/ 252/)
     await page.selectOption("#callMix","balanced")
     assert.equal(await page.innerText("#lossBars .grouped .breachCases"),"0 / 5,040")
+    if(width===390)await compareStudy(page,url)
     await page.waitForSelector("#sizes meter")
     await page.waitForSelector("#throughput meter")
     assert.match(await page.innerText("#throughput"),/17.31×/)
@@ -234,6 +279,7 @@ async function smoke(channel,width){
           .every(link=>document.getElementById(link.hash.slice(1)))))
     }
     if(width===390){
+      await checkStaticReader(browser,articles)
       const recovery=await browser.newPage({viewport:{width,height:900}})
       let injected=false
       await recovery.route("**/worker.js",route=>{
