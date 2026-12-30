@@ -1,10 +1,20 @@
 import {loadPyodide} from "./pyodide.mjs"
+async function resource(name,format){
+  const response=await fetch(name)
+  if(!response.ok)throw Error("Analysis resource unavailable")
+  return response[format]()
+}
 async function start() {
-  const py = await loadPyodide({indexURL:new URL(".",location.href).href})
-  py.unpackArchive(await (await fetch("engine.zip")).arrayBuffer(),"zip")
-  await py.runPythonAsync(await (await fetch("demo.py")).text())
+  const [py,engine,script]=await Promise.all([
+    loadPyodide({indexURL:new URL(".",location.href).href}),
+    resource("engine.zip","arrayBuffer"),
+    resource("demo.py","text")
+  ])
+  py.unpackArchive(engine,"zip")
+  await py.runPythonAsync(script)
+  const respond=py.globals.get("respond")
   postMessage({ready:true})
-  return py.globals.get("respond")
+  return respond
 }
 const ready = start().catch(error => postMessage({fatal:String(error)}))
 onmessage = async ({data}) => {

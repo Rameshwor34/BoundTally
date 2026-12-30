@@ -10,7 +10,7 @@ function route(){
   const hash=["#overview","#pilot","#lab","#inspect","#check","#results","#install"].includes(location.hash)?location.hash:"#overview"
   $("menu").setAttribute("aria-expanded","false")
   document.querySelector("nav").classList.remove("open")
-  $("engine").hidden=!["#check","#lab","#inspect","#results"].includes(hash)
+  $("engine").hidden=!["#check","#lab","#inspect"].includes(hash)
   document.title=({overview:"Loss limits for AI agents",pilot:"Pilot planner",lab:"Simulator",inspect:"Policy review",results:"Research",install:"Install",check:"Verify report"})[hash.slice(1)]+" | BoundTally"
   document.querySelectorAll("section").forEach(s=>s.hidden="#"+s.id!==hash)
   document.querySelectorAll("nav a").forEach(a=>{a.classList.toggle("active",a.hash===hash);if(a.hash===hash)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})
@@ -76,23 +76,23 @@ async function fetchJSON(name){
 function loadSaved(){
 fetchJSON("initial.json").then(data=>{
   if(!ran&&!dirty) render(data,"Pay cancelled orders · 2 wrong per type · Genuine evidence",2,"Two lanes")
-}).catch(()=>loadFailure("Saved run unavailable. Run a fresh simulation."))
-}
-function loadFailure(message){
-  $("status").textContent=message
-  $("retry").hidden=false
+}).catch(()=>{
+  if(!ran&&!dirty)$("source").textContent="Saved run unavailable. Run a simulation."
+})
 }
 function restart(){
   clearTimeout(timer)
-  if(worker)worker.terminate()
+  worker?.terminate()
+  current=null
   busy(true)
   $("run").textContent="Loading engine…"
-  $("status").textContent=""
+  $("status").textContent="Loading the analysis engine. You can edit your inputs while it starts."
   $("retry").hidden=true
   try{
-    worker=new Worker("worker.js",{type:"module"})
-    worker.onerror=unavailable
-    worker.onmessage=receive
+    const active=new Worker("worker.js",{type:"module"})
+    worker=active
+    active.onerror=()=>{if(worker===active)unavailable()}
+    active.onmessage=event=>{if(worker===active)receive(event)}
     timeout()
   }catch{unavailable()}
 }
@@ -103,12 +103,15 @@ function timeout(){
 function unavailable(){
   clearTimeout(timer)
   worker?.terminate()
+  worker=null
   busy(true)
   $("run").textContent="Engine unavailable"
   if(current==="check")$("answer").textContent="Check interrupted. Retry loading."
-  loadFailure("Browser engine unavailable. Check the local server and retry.")
+  if(current==="policy")$("policyResult").textContent="Review interrupted. Run the review again after reconnecting."
+  $("status").textContent="Analysis engine unavailable. Retry to reconnect without losing your inputs."
+  $("retry").hidden=false
 }
-$("retry").onclick=()=>location.reload()
+$("retry").onclick=restart
 
 function busy(b){
   for(const id of ["attack","wrong","forged","defence","file","head","draftPolicy","oldPolicy","comparePolicy","samplePolicy"])$(id).disabled=b && Boolean(current)
@@ -118,6 +121,7 @@ function busy(b){
 function receive({data}){
   clearTimeout(timer)
   if(data.fatal){unavailable();return}
+  if(data.ready)$("status").textContent=""
   busy(false)
   if(data.inspection||data.invalid_policy||(data.error&&current==="policy")){
     showReview(data.inspection)
@@ -148,8 +152,16 @@ $("verify").onclick=async()=>{
   busy(true)
   timeout()
   $("answer").textContent="Checking…"
-  try{worker.postMessage({file:await file.text(),head:$("head").value.trim()})}
-  catch{clearTimeout(timer);$("answer").textContent="Cannot read file.";busy(false)}
+  const active=worker
+  try{
+    const text=await file.text()
+    if(worker===active)active.postMessage({file:text,head:$("head").value.trim()})
+  }catch{
+    if(worker!==active)return
+    clearTimeout(timer)
+    $("answer").textContent="Cannot read file."
+    busy(false)
+  }
 }
 let labStarted=false, studiesStarted=false
 function startLab(){
@@ -158,12 +170,27 @@ function startLab(){
   loadSaved()
   restart()
 }
+function loadTable(file,id,label,renderTable){
+  const container=$(id)
+  async function load(){
+    container.textContent="Loading "+label+"…"
+    try{
+      const data=await fetchJSON(file)
+      container.replaceChildren()
+      renderTable(data)
+    }catch{
+      container.textContent=label+" unavailable. "
+      add(container,"button","Retry loading").onclick=load
+    }
+  }
+  load()
+}
 function startStudies(){
   if(studiesStarted)return
   studiesStarted=true
   loadMeasurements()
   loadCoverage()
-fetchJSON("banking.json").then(data=>{
+loadTable("banking.json","banktable","Banking results",data=>{
   const select=$("bankMode")
   function renderBanking(){
     const mode=select.value, base=data.policies.agentshield_x.summary, selected=data.policies[mode].summary
@@ -181,8 +208,8 @@ fetchJSON("banking.json").then(data=>{
   }
   select.addEventListener("change",renderBanking)
   renderBanking()
-}).catch(()=>loadFailure("Banking results unavailable."))
-fetchJSON("bench.json").then(data=>{
+})
+loadTable("bench.json","table","Benchmark data",data=>{
   const table=add($("table"),"table","")
   const header=add(table,"tr","")
   for(const title of ["Defence","Old orders","Folders","Forged orders","Forged folders"])add(header,"th",title)
@@ -194,16 +221,16 @@ fetchJSON("bench.json").then(data=>{
       add(tr,"td",x.max_loss.toFixed(2)+"× / "+Math.round(x.work[0]*100)+"%")
     }
   }
-}).catch(()=>loadFailure("Benchmark data unavailable."))
+})
 
-fetchJSON("model.json").then(data=>{
+loadTable("model.json","modeltable","Model results",data=>{
   $("modelnote").textContent=data.note
   const table=add($("modeltable"),"table","")
   for(const [i,row] of data.rows.entries()){
     const tr=add(table,"tr","")
     for(const value of row)add(tr,i===0?"th":"td",value.trim().replaceAll("AgentShield","BoundTally"))
   }
-}).catch(()=>loadFailure("Model results unavailable."))
+})
 
 Promise.all([fetchJSON("external.json"),fetchJSON("demand.json")]).then(([report,demand])=>{
   const policies=[
