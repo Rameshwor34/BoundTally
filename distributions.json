@@ -1,9 +1,14 @@
 {
-  "lock_sha256": "6706816df1ece9d3dea95b6c388fd76dd0e4c77d5a20908a654f27916f4320ca",
+  "lock_sha256": "7b8dea189a7f3bd75896c3dc3165807489c312f6ef02bc270a82ba463d2ef536",
   "packages": {
     "agentshield_x": {
       "archives": 7,
+      "commands": [
+        "agentshield"
+      ],
+      "dependencies": 2993386,
       "download": 3052078,
+      "files": 196,
       "own_download": 58692,
       "own_unpacked": 163983,
       "unpacked": 9062669,
@@ -11,20 +16,33 @@
     },
     "boundtally": {
       "archives": 1,
-      "download": 118172,
-      "own_download": 118172,
-      "own_unpacked": 309646,
-      "unpacked": 309646,
-      "version": "0.6.0a2"
+      "commands": [
+        "boundtally",
+        "boundtally-checkpoint",
+        "boundtally-db",
+        "boundtally-hub"
+      ],
+      "dependencies": 0,
+      "download": 127302,
+      "files": 57,
+      "own_download": 127302,
+      "own_unpacked": 338978,
+      "unpacked": 338978,
+      "version": "0.6.0a4"
     },
     "ecc-agentshield": {
       "archives": 61,
+      "commands": [
+        "agentshield"
+      ],
+      "dependencies": 3058762,
       "download": 3618137,
+      "files": 2287,
       "own_download": 559375,
       "own_unpacked": 2543162,
       "unpacked": 18501135,
       "version": "1.6.0"
     }
   },
-  "schema": 1
+  "schema": 2
 }

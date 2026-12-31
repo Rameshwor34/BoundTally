@@ -398,7 +398,7 @@ function loadMeasurements(){
       const max=Math.max(...Object.values(packages).map(p=>p[key]))
       for(const [id,name] of [["boundtally","BoundTally"],["agentshield_x","AgentShield-X"],["ecc-agentshield","ECC AgentShield"]]){
         const p=packages[id]
-        measureBar(target,name+" "+p.version,p[key],max,p[key].toLocaleString("en-US")+" bytes")
+        measureBar(target,name+" "+p.version,p[key],max,p[key].toLocaleString("en-US")+(key==="files"?" files":" bytes"))
       }
     }
     $("measure").onchange=display

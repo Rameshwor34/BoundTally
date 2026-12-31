@@ -9,7 +9,7 @@
 <header><div class="wrap"><a class="brand" href="./#overview"><img src="mark.svg" width="34" height="34" alt="">BoundTally</a>
 <a href="./#results">← Research</a><a class="sim" href="./#lab">Run simulator ↗</a></div></header>
 <main><div class="banner"><div class="wrap"><div><div class="eyebrow">Research library</div>
-<h1>Two measurements with different baselines</h1><div class="meta">4 min read</div></div></div></div>
+<h1>Two measurements with different baselines</h1><div class="meta">5 min read</div></div></div></div>
 <div class="wrap layout"><aside><div class="eyebrow">On this page</div><nav aria-label="Article sections"><a href="#default-distribution-size">Default distribution size</a><a href="#batch-throughput-and-request-latency">Batch throughput and request latency</a></nav>
 <div class="utilities"><button type="button" id="print" hidden>Print / Save PDF</button>
 <a href="https://github.com/Rameshwor34/BoundTally/blob/main/docs/MEASUREMENTS.md">Source on GitHub ↗</a></div></aside>
@@ -27,11 +27,11 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/Rameshwor34/BoundTally/releases/tag/v0.6.0a2">BoundTally 0.6.0a2</a></td>
+<td><a href="https://github.com/Rameshwor34/BoundTally/releases/tag/v0.6.0a4">BoundTally 0.6.0a4</a></td>
 <td class="align-right">1</td>
-<td class="align-right">118,172 B</td>
-<td class="align-right">118,172 B</td>
-<td class="align-right">309,646 B</td>
+<td class="align-right">127,302 B</td>
+<td class="align-right">127,302 B</td>
+<td class="align-right">338,978 B</td>
 </tr>
 <tr>
 <td><a href="https://pypi.org/project/agentshield-x/0.3.0/">AgentShield-X 0.3.0</a></td>
@@ -49,7 +49,39 @@
 </tr>
 </tbody>
 </table></div>
-<p>BoundTally's base download used 3.87% of AgentShield-X's and 3.27% of ECC AgentShield's bytes including dependencies. AgentShield-X's project archive alone was roughly half the size of BoundTally's. The Python and npm ecosystems use different packaging conventions. These results describe distribution cost only. They cannot establish equivalent capabilities, operational latency, installation time, security, or overall superiority. BoundTally's optional integrations, signing support and enterprise controller add dependencies.</p>
+<p>BoundTally's base download used 4.17% of AgentShield-X's and 3.52% of ECC AgentShield's bytes including dependencies. AgentShield-X's project archive alone was roughly half the size of BoundTally's. The Python and npm ecosystems use different packaging conventions. These results describe distribution cost only. They cannot establish equivalent capabilities, operational latency, installation time, security, or overall superiority. BoundTally's optional integrations, signing support and enterprise controller add dependencies.</p>
+<h3 id="dependencies-and-command-names">Dependencies and command names</h3>
+<div class="table" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th>Project</th>
+<th class="align-right">Dependency download</th>
+<th class="align-right">Files across archives</th>
+<th>Main command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BoundTally</td>
+<td class="align-right">0 B</td>
+<td class="align-right">57</td>
+<td><code>boundtally</code></td>
+</tr>
+<tr>
+<td>AgentShield-X</td>
+<td class="align-right">2,993,386 B</td>
+<td class="align-right">196</td>
+<td><code>agentshield</code></td>
+</tr>
+<tr>
+<td>ECC AgentShield</td>
+<td class="align-right">3,058,762 B</td>
+<td class="align-right">2,287</td>
+<td><code>agentshield</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Each file is counted once per archive before installation. Counts include documentation and metadata. They do not count generated launchers or represent lines of code. The two AgentShield packages declare the same command in their Python and npm manifests. Use separate environments or explicit executable paths when comparing them. BoundTally also declares three administrative commands that require the enterprise extra.</p>
 <p>The snapshot uses Windows x64 CPython 3.12 wheels and npm 11.13.0 resolution with Node 24.17.0. Resolution used <code>pip download --only-binary=:all: --platform win_amd64 --python-version 312 --implementation cp --abi cp312 agentshield-x==0.3.0</code> and <code>npm install --ignore-scripts --package-lock-only --omit=dev --save-exact ecc-agentshield@1.6.0</code> in clean directories. No optional npm packages appeared. The Python target and published BoundTally wheel are pinned. Re-resolving ranges later may change the result.</p>
 <p>Run <code>python scripts/distribution_study.py</code> from the source checkout. It verifies a <a href="https://github.com/Rameshwor34/BoundTally/blob/main/research/distributions.json">fixed list of public downloads</a>, reads archive metadata without extracting files and compares <a href="distributions.json">all recorded totals</a>. Repeat using <code>--offline</code> once cached. Uncompressed size is the sum of regular file payloads, excluding filesystem overhead, caches and environment setup.</p>
 <h2 id="batch-throughput-and-request-latency">Batch throughput and request latency</h2>
