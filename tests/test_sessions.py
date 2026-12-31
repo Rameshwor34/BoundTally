@@ -137,7 +137,7 @@ def test_langchain_agent_enforces_before_dispatch():
     assert guard.kernel.ledger.exposure("cash") == 80
 
 
-@pytest.mark.parametrize("index,expected", [(1, "success"), (2, "simulated")])
+@pytest.mark.parametrize("index,expected", [(1, "success"), (2, "session_closed"), (3, "simulated")])
 def test_documented_example_runs_in_a_clean_directory(tmp_path, index, expected):
     import subprocess
     import sys
@@ -218,3 +218,61 @@ def test_minimal_log_has_no_arguments_or_caller_names(tmp_path):
     assert "amount" not in log.path.read_text()
     assert AuditLog.verify(log.entries, log.head)
     assert [e["event"]["reason"] for e in log.entries] == ["unclassified", "effect_mismatch", "ok"]
+
+
+@pytest.mark.parametrize("value", [-1, True, 1.0, "3"])
+def test_task_limits_require_integers(value):
+    with pytest.raises(ValueError, match="call limit"):
+        example(max_calls=value)
+    with pytest.raises(ValueError, match="lifetime"):
+        example(lifetime_seconds=value)
+
+
+def test_lifetime_boundary_is_checked_after_lock_acquisition(monkeypatch):
+    now = 999
+    monkeypatch.setattr("boundtally.session.monotonic_ns", lambda: now)
+    with pytest.raises(ValueError, match="lifetime"):
+        example(lifetime_seconds=0)
+    guard = example(lifetime_seconds=1)
+    now += 999_999_999
+    assert guard.admit(ToolCall("read", {})).allowed
+    now += 1
+    assert guard.admit(ToolCall("pay", {"amount": 8})).reason == "session_expired"
+    assert guard.admit(ToolCall("notes", {})).reason == "session_expired"
+    assert guard.kernel.ledger.exposure("cash") == 0
+
+
+def test_read_and_effect_quota_is_shared_across_threads():
+    guard = example(max_calls=7)
+    assert example(max_calls=0).admit(ToolCall("read", {})).reason == "call_limit"
+    assert guard.admit(ToolCall("pay", {"amount": 101})).reason == "budget"
+    assert guard.admit(ToolCall("read", {})).allowed
+    assert guard.admit(ToolCall("pay", {"amount": 2})).allowed
+    with ThreadPoolExecutor(8) as pool:
+        results = list(pool.map(lambda _: guard.admit(ToolCall("notes", {})), range(40)))
+    assert sum(d.allowed for d in results) == 5
+    assert guard.admit(ToolCall("pay", {"amount": 3})).reason == "call_limit"
+    assert guard.kernel.ledger.exposure("cash") == 2
+
+
+def test_close_is_permanent_and_retains_committed_exposure():
+    guard = example()
+    assert guard.admit(ToolCall("pay", {"amount": 4})).allowed
+    guard.close()
+    guard.close()
+    assert guard.admit(ToolCall("read", {})).reason == "session_closed"
+    assert guard.admit(ToolCall("pay", {"amount": 2})).reason == "session_closed"
+    assert guard.kernel.ledger.exposure("cash") == 4
+
+
+def test_nested_admission_cannot_reuse_allowance():
+    guard = example(max_calls=1)
+    nested = []
+
+    def rule(call):
+        nested.append(guard.admit(ToolCall("read", {})).reason)
+
+    guard.kernel.rules = (rule,)
+    assert guard.admit(ToolCall("pay", {"amount": 1})).allowed
+    assert nested == ["admission_in_progress"]
+    assert guard.admit(ToolCall("read", {})).reason == "call_limit"

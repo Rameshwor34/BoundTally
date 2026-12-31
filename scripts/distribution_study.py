@@ -1,6 +1,7 @@
 """Compare pinned base package downloads. Read member sizes without installing or extracting code."""
 
 import argparse
+import configparser
 import hashlib
 import io
 import json
@@ -17,7 +18,7 @@ CACHE = Path("build/distribution-archives")
 REPORT = Path("results/distributions.json")
 
 
-def measure(row, offline):
+def measure(row, offline, primary=False):
     url = urlsplit(row["url"])
     if url.scheme != "https" or url.netloc not in {"github.com", "files.pythonhosted.org", "registry.npmjs.org"}:
         raise ValueError("unexpected package source")
@@ -37,15 +38,32 @@ def measure(row, offline):
         raise ValueError("archive differs from published digest")
     if not cached.exists():
         cached.write_bytes(data)
+    commands = []
     if url.path.endswith(".whl"):
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
-            size = sum(member.file_size for member in archive.infolist() if not member.is_dir())
+            files = [member.file_size for member in archive.infolist() if not member.is_dir()]
+            if primary:
+                (entry,) = [n for n in archive.namelist() if n.endswith(".dist-info/entry_points.txt")]
+                if archive.getinfo(entry).file_size > 65536:
+                    raise ValueError("oversized CLI manifest")
+                config = configparser.ConfigParser(interpolation=None)
+                config.optionxform = str
+                config.read_string(archive.read(entry).decode("utf8"))
+                commands = sorted(config["console_scripts"])
     elif url.path.endswith(".tgz"):
         with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
-            size = sum(member.size for member in archive if member.isfile())
+            files = [member.size for member in archive if member.isfile()]
+            if primary:
+                manifest = archive.getmember("package/package.json")
+                if not manifest.isfile() or manifest.size > 65536:
+                    raise ValueError("invalid CLI manifest")
+                metadata = json.load(archive.extractfile(manifest))
+                if (metadata["name"], metadata["version"]) != (row["project"], row["version"]):
+                    raise ValueError("package identity mismatch")
+                commands = sorted(metadata["bin"])
     else:
         raise ValueError("unsupported archive")
-    return len(data), size
+    return len(data), sum(files), len(files), commands
 
 
 def study(offline):
@@ -58,16 +76,19 @@ def study(offline):
             if len({p["url"] for p in packages}) != len(packages):
                 raise ValueError("duplicate archive")
             (own,) = [i for i, p in enumerate(packages) if p["project"] == name]
-            sizes = list(pool.map(lambda item: measure(item, offline), packages))
+            sizes = list(pool.map(measure, packages, [offline] * len(packages), [i == own for i in range(len(packages))]))
             rows[name] = dict(
                 version=packages[own]["version"],
                 archives=len(sizes),
+                files=sum(s[2] for s in sizes),
+                commands=sizes[own][3],
+                dependencies=sum(s[0] for i, s in enumerate(sizes) if i != own),
                 own_download=sizes[own][0],
                 own_unpacked=sizes[own][1],
                 download=sum(s[0] for s in sizes),
                 unpacked=sum(s[1] for s in sizes),
             )
-    return dict(schema=1, lock_sha256=hashlib.sha256(raw).hexdigest(), packages=rows)
+    return dict(schema=2, lock_sha256=hashlib.sha256(raw).hexdigest(), packages=rows)
 
 
 if __name__ == "__main__":

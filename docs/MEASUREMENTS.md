@@ -6,11 +6,21 @@ For each project, count the bytes a fresh installation needs for its published b
 
 | Release | Distinct archives | Project download | With required dependencies | Uncompressed file content |
 |---|---:|---:|---:|---:|
-| [BoundTally 0.6.0a2](https://github.com/Rameshwor34/BoundTally/releases/tag/v0.6.0a2) | 1 | 118,172 B | 118,172 B | 309,646 B |
+| [BoundTally 0.6.0a4](https://github.com/Rameshwor34/BoundTally/releases/tag/v0.6.0a4) | 1 | 127,302 B | 127,302 B | 338,978 B |
 | [AgentShield-X 0.3.0](https://pypi.org/project/agentshield-x/0.3.0/) | 7 | 58,692 B | 3,052,078 B | 9,062,669 B |
 | [ECC AgentShield 1.6.0](https://www.npmjs.com/package/ecc-agentshield/v/1.6.0) | 61 | 559,375 B | 3,618,137 B | 18,501,135 B |
 
-BoundTally's base download used 3.87% of AgentShield-X's and 3.27% of ECC AgentShield's bytes including dependencies. AgentShield-X's project archive alone was roughly half the size of BoundTally's. The Python and npm ecosystems use different packaging conventions. These results describe distribution cost only. They cannot establish equivalent capabilities, operational latency, installation time, security, or overall superiority. BoundTally's optional integrations, signing support and enterprise controller add dependencies.
+BoundTally's base download used 4.17% of AgentShield-X's and 3.52% of ECC AgentShield's bytes including dependencies. AgentShield-X's project archive alone was roughly half the size of BoundTally's. The Python and npm ecosystems use different packaging conventions. These results describe distribution cost only. They cannot establish equivalent capabilities, operational latency, installation time, security, or overall superiority. BoundTally's optional integrations, signing support and enterprise controller add dependencies.
+
+### Dependencies and command names
+
+| Project | Dependency download | Files across archives | Main command |
+|---|---:|---:|---|
+| BoundTally | 0 B | 57 | `boundtally` |
+| AgentShield-X | 2,993,386 B | 196 | `agentshield` |
+| ECC AgentShield | 3,058,762 B | 2,287 | `agentshield` |
+
+Each file is counted once per archive before installation. Counts include documentation and metadata. They do not count generated launchers or represent lines of code. The two AgentShield packages declare the same command in their Python and npm manifests. Use separate environments or explicit executable paths when comparing them. BoundTally also declares three administrative commands that require the enterprise extra.
 
 The snapshot uses Windows x64 CPython 3.12 wheels and npm 11.13.0 resolution with Node 24.17.0. Resolution used `pip download --only-binary=:all: --platform win_amd64 --python-version 312 --implementation cp --abi cp312 agentshield-x==0.3.0` and `npm install --ignore-scripts --package-lock-only --omit=dev --save-exact ecc-agentshield@1.6.0` in clean directories. No optional npm packages appeared. The Python target and published BoundTally wheel are pinned. Re-resolving ranges later may change the result.
 

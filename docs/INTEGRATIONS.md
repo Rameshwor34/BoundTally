@@ -53,6 +53,29 @@ The guard reserves and commits before dispatch. A failed handler still consumes 
 
 For optional traces supply `tracer=trace.get_tracer("my-service")` from `opentelemetry.trace`. Configure your own SDK and exporter. The decision span includes only the verdict, reason code and effect flag. Exporter errors do not authorize or retry a call. The separate kernel audit can include arguments. Store it privately.
 
+### End a task and limit reads
+
+The following options are available on the main branch after 0.6.0a4. Use a checkout installed with `python -m pip install -e .` for this example. The published 0.6.0a4 wheel predates these options.
+
+```python
+from boundtally import ToolCall
+from boundtally.policy import load
+from boundtally.session import SessionGuard
+
+policy = load("policy.toml", "synthetic-task.db")
+guard = SessionGuard(policy.kernel, effects={"pay"}, max_effects=1,
+                     max_calls=8, lifetime_seconds=300)
+try:
+    approved = guard.admit(ToolCall("pay", {"account": "DEMO-1", "amount": 500}))
+    assert approved.allowed
+finally:
+    guard.close()
+
+print(guard.admit(ToolCall("pay", {"account": "DEMO-1", "amount": 500})).reason)
+```
+
+Choose the limits in trusted host code. The shared call allowance counts admitted reads and effects, including calls whose handlers later fail. A refusal spends no allowance. Zero calls disables admission. Use a separate rate limiter to bound rejected traffic. The lifetime uses elapsed time from guard creation on the local monotonic clock. It is checked when a call enters admission under the guard lock. Waiting in a queue gives no exemption. Expiry and closure stop new admissions. They do not interrupt work already admitted or undo charges. Closing the same guard twice is safe. Nested admissions from policy callbacks on the same guard are refused.
+
 ## Grade policies in CI
 
 ```yaml

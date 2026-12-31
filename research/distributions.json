@@ -48,9 +48,9 @@
     "boundtally": [
       {
         "project": "boundtally",
-        "sha256": "5e5d64d414852c14dd981785331940e0b4a55a246566c4e6a890b16bac89a4f0",
-        "url": "https://github.com/Rameshwor34/BoundTally/releases/download/v0.6.0a2/boundtally-0.6.0a2-py3-none-any.whl",
-        "version": "0.6.0a2"
+        "sha256": "56fa29591410e3676a841ce43280666b230cfb4bec0cdbacce456f68f1d1760d",
+        "url": "https://github.com/Rameshwor34/BoundTally/releases/download/v0.6.0a4/boundtally-0.6.0a4-py3-none-any.whl",
+        "version": "0.6.0a4"
       }
     ],
     "ecc-agentshield": [

@@ -7,6 +7,7 @@ import functools
 import inspect
 import threading
 from collections.abc import Iterable
+from time import monotonic_ns
 from typing import Any
 
 from .kernel import Decision, Kernel, ToolCall, Verdict
@@ -49,10 +50,20 @@ class SessionGuard:
         untrusted: Iterable[str] = (),
         sensitive: Iterable[str] = (),
         max_effects: int | None = None,
+        max_calls: int | None = None,
+        lifetime_seconds: int | None = None,
         permitted_effects: Iterable[str] | None = None,
         authorized_calls: Iterable[ToolCall] | None = None,
         tracer: Any = None,
     ):
+        if max_calls is not None and (type(max_calls) is not int or max_calls < 0):
+            raise ValueError("invalid call limit")
+        if lifetime_seconds is not None and (type(lifetime_seconds) is not int or lifetime_seconds <= 0):
+            raise ValueError("invalid session lifetime")
+        self._deadline = None if lifetime_seconds is None else monotonic_ns() + lifetime_seconds * 1_000_000_000
+        self._remaining = max_calls
+        self._closed = False
+        self._admitting = False
         self.kernel = kernel
         self.reads = frozenset(reads)
         self.effects = frozenset(effects)
@@ -90,11 +101,22 @@ class SessionGuard:
         if not (self.untrusted | self.sensitive) <= classified:
             raise ValueError("unknown source")
 
+    def close(self) -> None:
+        """Stop new admissions permanently. Already admitted work can still run."""
+        with self._lock:
+            self._closed = True
+
     def _deny(self, call, reason):
         self.kernel.audit.append({"tool": call.tool, "reason": reason, "verdict": "deny"})
         return Decision(Verdict.DENY, reason)
 
     def _admit(self, call: ToolCall) -> Decision:
+        if self._closed:
+            return self._deny(call, "session_closed")
+        if self._deadline is not None and monotonic_ns() >= self._deadline:
+            return self._deny(call, "session_expired")
+        if self._remaining == 0:
+            return self._deny(call, "call_limit")
         name = call.tool
         if self._restricted and name not in self.reads | self.effects:
             return self._deny(call, "unclassified")
@@ -118,6 +140,8 @@ class SessionGuard:
         # commit before allowing the framework to invoke any real handler.
         decision = self.kernel.execute(call, lambda **args: ToolCall(name, args))
         if decision.allowed:
+            if self._remaining is not None:
+                self._remaining -= 1
             self._seen_untrusted |= name in self.untrusted
             self._seen_sensitive |= name in self.sensitive
             if name in self.effects:
@@ -130,7 +154,15 @@ class SessionGuard:
     def admit(self, call: ToolCall) -> Decision:
         """Charge exactly once. Dispatch only decision.result, never the original arguments."""
         with self._lock:
-            decision = self._admit(call)
+            # Host callbacks may run inside the reentrant lock. Never let a
+            # nested admission spend the same outstanding task allowance.
+            if self._admitting:
+                return self._deny(call, "admission_in_progress")
+            self._admitting = True
+            try:
+                decision = self._admit(call)
+            finally:
+                self._admitting = False
         if self._tracer is not None:
             try:
                 with self._tracer.start_as_current_span("boundtally.decision") as span:
